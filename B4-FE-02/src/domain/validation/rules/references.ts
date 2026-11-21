@@ -1,10 +1,14 @@
-import { findAncestors } from '../../graph';
+import { findUpstream } from '../../graph';
 import { collectNodeReferences } from '../../nodes/registry';
 import { readPath } from '../../paths';
 import type { WorkflowNode } from '../../types';
 import type { ValidationContext, ValidationRule } from '../context';
 import { createIssue, type ValidationIssue } from '../issues';
 import { quoteName } from '../naming';
+
+// Paths look like trigger.order.id or steps.<node id>.body.id.
+const rootOf = (path: string) => path.split('.')[0];
+const stepIdOf = (path: string) => path.split('.')[1] ?? '';
 
 function checkTriggerField(
   path: string,
@@ -28,10 +32,9 @@ function checkStepReference(
   path: string,
   node: WorkflowNode,
   { graph }: ValidationContext,
-  ancestors: ReadonlySet<string>,
+  upstreamIds: ReadonlySet<string>,
 ): ValidationIssue[] {
-  const [root, stepId = ''] = path.split('.');
-  if (root !== 'steps') {
+  if (rootOf(path) !== 'steps') {
     return [
       createIssue(
         'UNKNOWN_REFERENCE',
@@ -40,7 +43,7 @@ function checkStepReference(
       ),
     ];
   }
-  const step = graph.nodeById.get(stepId);
+  const step = graph.nodeById.get(stepIdOf(path));
   if (!step) {
     return [
       createIssue(
@@ -50,7 +53,7 @@ function checkStepReference(
       ),
     ];
   }
-  if (!ancestors.has(stepId)) {
+  if (!upstreamIds.has(step.id)) {
     return [
       createIssue(
         'REFERENCE_NOT_UPSTREAM',
@@ -65,13 +68,11 @@ function checkStepReference(
 export const checkReferences: ValidationRule = (context) =>
   context.nodes.flatMap((node) => {
     const paths = [...new Set(collectNodeReferences(node))];
-    if (paths.length === 0) {
-      return [];
-    }
-    const ancestors = findAncestors(context.graph, node.id);
+    const stepIds = paths.filter((path) => rootOf(path) === 'steps').map(stepIdOf);
+    const upstreamIds = new Set(findUpstream(context.graph, node.id, stepIds));
     return paths.flatMap((path) =>
-      path.split('.')[0] === 'trigger'
+      rootOf(path) === 'trigger'
         ? checkTriggerField(path, node, context.triggerPayload)
-        : checkStepReference(path, node, context, ancestors),
+        : checkStepReference(path, node, context, upstreamIds),
     );
   });

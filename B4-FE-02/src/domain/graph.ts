@@ -28,12 +28,19 @@ export function buildGraph({ nodes, edges }: Pick<Workflow, 'nodes' | 'edges'>):
 }
 
 // Breadth-first walk that returns every node reached, not counting the start nodes themselves
-// unless a path leads back to them.
-function walk(startIds: readonly string[], nextIds: (nodeId: string) => string[]): Set<string> {
+// unless a path leads back to them. `isDone` lets a caller stop once it has what it needs.
+function walk(
+  startIds: readonly string[],
+  nextIds: (nodeId: string) => string[],
+  isDone: (visited: ReadonlySet<string>) => boolean = () => false,
+): Set<string> {
   const visited = new Set<string>();
   const queue = [...startIds];
   // for...of also visits items pushed while looping.
   for (const current of queue) {
+    if (isDone(visited)) {
+      break;
+    }
     for (const next of nextIds(current)) {
       if (!visited.has(next)) {
         visited.add(next);
@@ -44,9 +51,27 @@ function walk(startIds: readonly string[], nextIds: (nodeId: string) => string[]
   return visited;
 }
 
+const previousIds = (graph: Graph) => (nodeId: string) =>
+  (graph.incoming.get(nodeId) ?? []).map((edge) => edge.source);
+
 /** Every node that can run before `nodeId`, found by walking incoming edges backwards. */
 export function findAncestors(graph: Graph, nodeId: string): Set<string> {
-  return walk([nodeId], (id) => (graph.incoming.get(id) ?? []).map((edge) => edge.source));
+  return walk([nodeId], previousIds(graph));
+}
+
+/**
+ * Which of `candidateIds` can run before `nodeId`. The walk stops once all of them are found,
+ * which is usually within a step or two, so checking every node stays fast on large workflows.
+ */
+export function findUpstream(
+  graph: Graph,
+  nodeId: string,
+  candidateIds: readonly string[],
+): string[] {
+  const visited = walk([nodeId], previousIds(graph), (seen) =>
+    candidateIds.every((id) => seen.has(id)),
+  );
+  return candidateIds.filter((id) => visited.has(id));
 }
 
 /** The start nodes plus every node a run can reach from them by following edges. */

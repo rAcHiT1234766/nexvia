@@ -1,4 +1,4 @@
-import { buildGraph, findAncestors, findCycles, findReachable } from './graph';
+import { buildGraph, findAncestors, findCycles, findReachable, findUpstream } from './graph';
 import { testEdge, testNode, testWorkflow } from './testing/testWorkflow';
 
 // start -> check -(yes)-> approve -> pay
@@ -124,5 +124,18 @@ describe('findCycles', () => {
       ['a', 'b'],
       ['c', 'd'],
     ]);
+  });
+});
+
+describe('findUpstream', () => {
+  it('keeps only the candidates that run before the node', () => {
+    expect(findUpstream(approvalGraph, 'approve', ['check', 'pay', 'start', 'missing'])).toEqual([
+      'check',
+      'start',
+    ]);
+  });
+
+  it('finds nothing when there are no candidates', () => {
+    expect(findUpstream(approvalGraph, 'pay', [])).toEqual([]);
   });
 });
