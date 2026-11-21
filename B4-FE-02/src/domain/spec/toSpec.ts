@@ -44,11 +44,12 @@ function orderFromEntry<TNode extends OrderableNode>(nodes: TNode[], entryNodeId
 }
 
 /**
- * Converts a workflow into the export spec: transitions come from the edges, design-time data
- * such as test payloads is left out, and positions go into the separate `layout` section.
- * The result is checked against the spec schema before it's returned.
+ * Converts a workflow into the export spec, apart from the export time: transitions come from
+ * the edges, design-time data such as test payloads is left out, and positions go into the
+ * separate `layout` section. The result isn't checked, so a draft in progress can still be
+ * compared with earlier versions.
  */
-export function toSpec(workflow: Workflow, exportedAt: string): ToSpecResult {
+export function buildSpec(workflow: Workflow) {
   const graph = buildGraph(workflow);
   const entryNodeId = workflow.nodes.find((node) => node.kind === 'trigger')?.id ?? '';
   const nodes = orderFromEntry(
@@ -69,16 +70,20 @@ export function toSpec(workflow: Workflow, exportedAt: string): ToSpecResult {
     }),
   );
 
-  const result = workflowSpecSchema.safeParse({
+  return {
     specVersion: SPEC_VERSION,
     id: workflow.id,
     name: workflow.name,
     description: workflow.description || undefined,
-    exportedAt,
     entryNodeId,
     nodes,
     layout,
-  });
+  };
+}
+
+/** Builds the export spec and checks it against the spec schema. */
+export function toSpec(workflow: Workflow, exportedAt: string): ToSpecResult {
+  const result = workflowSpecSchema.safeParse({ ...buildSpec(workflow), exportedAt });
   return result.success
     ? { ok: true, spec: result.data }
     : { ok: false, errors: formatSpecIssues(result.error) };
