@@ -1,6 +1,7 @@
 import { ReactFlowProvider } from '@xyflow/react';
 
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { PanelErrorBoundary } from '@/components/PanelErrorBoundary';
 import { Toaster } from '@/components/Toaster';
 import { NodePalette } from '@/features/canvas/NodePalette';
 import { SampleList } from '@/features/canvas/SampleList';
@@ -28,12 +29,16 @@ export function App() {
                   aria-label="Blocks and samples"
                   className="w-64 shrink-0 space-y-6 overflow-y-auto border-r border-neutral-200 bg-white p-3"
                 >
-                  <NodePalette />
-                  <SampleList />
+                  <PanelErrorBoundary>
+                    <NodePalette />
+                    <SampleList />
+                  </PanelErrorBoundary>
                 </aside>
               )}
               <main className="min-w-0 flex-1">
-                <WorkflowCanvas />
+                <PanelErrorBoundary>
+                  <WorkflowCanvas />
+                </PanelErrorBoundary>
               </main>
               {openPanels.inspector && <Inspector />}
             </div>

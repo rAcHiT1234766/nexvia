@@ -1,6 +1,7 @@
 import { BoxSelect } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { PanelErrorBoundary } from '@/components/PanelErrorBoundary';
 import { StepInspector } from '@/features/simulation/StepInspector';
 import { selectIsSimulating } from '@/store/simulationSlice';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
@@ -37,7 +38,9 @@ export function Inspector() {
       aria-label="Inspector"
       className="w-88 shrink-0 overflow-y-auto border-l border-neutral-200 bg-white"
     >
-      {isSimulating ? <StepInspector /> : <InspectorContent />}
+      <PanelErrorBoundary>
+        {isSimulating ? <StepInspector /> : <InspectorContent />}
+      </PanelErrorBoundary>
     </aside>
   );
 }

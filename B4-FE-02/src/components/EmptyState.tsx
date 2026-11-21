@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 const toneClassNames = {
   neutral: 'bg-neutral-100 text-neutral-500',
   success: 'bg-success-50 text-success-700',
+  danger: 'bg-danger-50 text-danger-700',
 } as const;
 
 interface EmptyStateProps {

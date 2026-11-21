@@ -1,6 +1,7 @@
 import { clsx } from 'clsx';
 import type { ComponentType } from 'react';
 
+import { PanelErrorBoundary } from '@/components/PanelErrorBoundary';
 import { Tabs } from '@/components/Tabs';
 import { HistoryPanel } from '@/features/history/HistoryPanel';
 import { SimulationPanel } from '@/features/simulation/SimulationPanel';
@@ -50,7 +51,12 @@ export function BottomPanel() {
         // Collapsed, only the tabs show, and choosing one opens the panel again.
         panelClassName={isOpen ? 'min-h-0 flex-1 overflow-y-auto' : 'hidden'}
       >
-        {isOpen && <ActivePanel />}
+        {isOpen && (
+          // Keyed by tab, so a tab that failed gets a fresh start when it is chosen again.
+          <PanelErrorBoundary key={activeTab}>
+            <ActivePanel />
+          </PanelErrorBoundary>
+        )}
       </Tabs>
     </section>
   );
