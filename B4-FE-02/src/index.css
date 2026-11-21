@@ -101,6 +101,9 @@
   }
 }
 
+/* Screens with room for a taller bottom panel. */
+@custom-variant tall (@media (min-height: 56rem));
+
 @layer base {
   /* One focus ring for every interactive element, shown for keyboard focus only. */
   :focus-visible {

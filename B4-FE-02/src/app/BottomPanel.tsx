@@ -39,7 +39,7 @@ export function BottomPanel() {
       aria-label="Problems, simulation and history"
       className={clsx(
         'flex shrink-0 flex-col border-t border-neutral-200 bg-white',
-        isOpen && 'h-60',
+        isOpen && 'h-56 tall:h-72',
       )}
     >
       <Tabs

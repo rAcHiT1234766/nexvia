@@ -28,7 +28,7 @@ function WorkflowNameField() {
         readOnly={isSimulating}
         onChange={(event) => updateWorkflowMeta({ name: event.target.value })}
         placeholder="Untitled workflow"
-        className="w-56 min-w-0 bg-transparent text-sm font-semibold text-neutral-900 outline-none placeholder:text-neutral-500"
+        className="field-sizing-content max-w-72 min-w-32 bg-transparent text-sm font-semibold text-neutral-900 outline-none placeholder:text-neutral-500"
       />
       <Pencil
         className="size-3.5 shrink-0 text-neutral-500 group-hover:text-neutral-700"
