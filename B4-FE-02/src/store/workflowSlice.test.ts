@@ -2,6 +2,8 @@
  * @jest-environment jsdom
  */
 
+import { testEdge, testNode, testWorkflow } from '@/domain/testing/testWorkflow';
+
 import { useWorkflowStore } from './useWorkflowStore';
 
 const store = () => useWorkflowStore.getState();
@@ -100,5 +102,26 @@ describe('onConnect', () => {
     expect(store().edges).toEqual([
       expect.objectContaining({ source: triggerId, target: actionId, sourceHandle: 'out' }),
     ]);
+  });
+});
+
+describe('selectNodes', () => {
+  it('selects exactly the given nodes and clears any selected edge', () => {
+    const nodes = [
+      testNode('start', 'trigger'),
+      testNode('send', 'action'),
+      testNode('wait', 'delay'),
+    ];
+    store().loadWorkflow(testWorkflow(nodes, [testEdge('start', 'send')]));
+    useWorkflowStore.setState({
+      edges: store().edges.map((edge) => ({ ...edge, selected: true })),
+    });
+
+    store().selectNodes(['start', 'send']);
+
+    const selectedIds = (items: { id: string; selected?: boolean }[]) =>
+      items.filter((item) => item.selected).map((item) => item.id);
+    expect(selectedIds(store().nodes)).toEqual(['start', 'send']);
+    expect(selectedIds(store().edges)).toEqual([]);
   });
 });

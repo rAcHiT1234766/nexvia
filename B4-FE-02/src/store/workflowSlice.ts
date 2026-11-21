@@ -36,6 +36,7 @@ export interface WorkflowSlice {
   onConnect: (connection: Connection) => void;
   addNode: (kind: NodeKind, position: Position) => void;
   duplicateSelectedNodes: () => void;
+  selectNodes: (ids: readonly string[]) => void;
   updateNodeData: <TKind extends NodeKind>(id: string, data: FlowNodeDataByKind[TKind]) => void;
   updateWorkflowMeta: (patch: Partial<Omit<WorkflowMeta, 'id'>>) => void;
   loadWorkflow: (workflow: Workflow) => void;
@@ -97,6 +98,11 @@ export const createWorkflowSlice: StateCreator<
     }
   },
 
+  selectNodes: (ids) => {
+    const { nodes, edges } = get();
+    set({ nodes: setSelection(nodes, new Set(ids)), edges: deselectAll(edges) });
+  },
+
   updateNodeData: (id, data) =>
     set({ nodes: get().nodes.map((node) => (node.id === id ? { ...node, data } : node)) }),
 
@@ -107,9 +113,20 @@ export const createWorkflowSlice: StateCreator<
 
 const nameOf = (node: FlowNode) => node.data.name;
 
-function deselectAll(nodes: FlowNode[]): FlowNode[] {
-  return nodes.map((node) => (node.selected ? { ...node, selected: false } : node));
+interface Selectable {
+  id: string;
+  selected?: boolean;
 }
+
+// Only items whose selection changes are copied, so React Flow can skip re-rendering the rest.
+function setSelection<TItem extends Selectable>(items: TItem[], selectedIds: ReadonlySet<string>) {
+  return items.map((item) => {
+    const isSelected = selectedIds.has(item.id);
+    return Boolean(item.selected) === isSelected ? item : { ...item, selected: isSelected };
+  });
+}
+
+const deselectAll = <TItem extends Selectable>(items: TItem[]) => setSelection(items, new Set());
 
 // "Action", "Action 2", "Action 3"... so problem messages can tell nodes apart.
 function pickUnusedName(name: string, usedNames: ReadonlySet<string>): string {
