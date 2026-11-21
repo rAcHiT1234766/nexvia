@@ -1,15 +1,19 @@
 import type { Config } from 'jest';
 
 const config: Config = {
-  testEnvironment: 'jsdom',
+  // Domain tests run without a DOM, which also keeps browser APIs out of the domain layer.
+  // Store and component tests opt into jsdom with a `@jest-environment jsdom` docblock.
+  testEnvironment: 'node',
   roots: ['<rootDir>/src'],
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
   },
   transform: {
-    '^.+\\.tsx?$': ['@swc/jest', { jsc: { transform: { react: { runtime: 'automatic' } } } }],
+    '^.+\\.(t|j)sx?$': ['@swc/jest', { jsc: { transform: { react: { runtime: 'automatic' } } } }],
   },
+  // nanoid only ships ES modules, so it has to go through the transform like our own code.
+  transformIgnorePatterns: ['/node_modules/(?!nanoid/)'],
   collectCoverageFrom: ['src/domain/**/*.ts', '!src/**/*.test.ts'],
 };
 
