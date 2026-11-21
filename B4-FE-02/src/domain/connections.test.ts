@@ -1,4 +1,4 @@
-import { canConnect } from './connections';
+import { canConnect, nextStepOptions } from './connections';
 import { createNode } from './nodes/createNode';
 import type { NodeKind, WorkflowEdge } from './types';
 
@@ -63,5 +63,20 @@ describe('canConnect', () => {
     expect(canConnect(buildGraph(), { source: 'start', sourceHandle: 'out', target: 'gone' })).toBe(
       false,
     );
+  });
+});
+
+describe('nextStepOptions', () => {
+  const ids = (nodes: { id: string }[]) => nodes.map((node) => node.id);
+
+  it('offers every node that takes input, except the node itself', () => {
+    expect(ids(nextStepOptions(buildGraph(), 'check', 'true'))).toEqual(['notify']);
+    expect(ids(nextStepOptions(buildGraph(), 'start', 'out'))).toEqual(['check', 'notify']);
+  });
+
+  it("still offers the output's current step, which a new choice replaces", () => {
+    const graph = buildGraph([edge('start', 'out', 'check')]);
+
+    expect(ids(nextStepOptions(graph, 'start', 'out'))).toEqual(['check', 'notify']);
   });
 });

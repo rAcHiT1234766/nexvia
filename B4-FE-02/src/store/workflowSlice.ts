@@ -7,7 +7,7 @@ import {
 } from '@xyflow/react';
 import type { StateCreator } from 'zustand';
 
-import { canConnect, type ConnectionAttempt } from '@/domain/connections';
+import { canConnect, leavesOutput, type ConnectionAttempt } from '@/domain/connections';
 import { createNode } from '@/domain/nodes/createNode';
 import { nodeDefinitions } from '@/domain/nodes/registry';
 import type { NodeKind, Position, Workflow } from '@/domain/types';
@@ -35,6 +35,7 @@ export interface WorkflowSlice {
   onEdgesChange: OnEdgesChange<FlowEdge>;
   isValidConnection: (connection: ConnectionAttempt) => boolean;
   onConnect: (connection: Connection) => void;
+  setNextStep: (source: string, sourceHandle: string, target: string | null) => void;
   addNode: (kind: NodeKind, position: Position) => void;
   duplicateSelectedNodes: () => void;
   selectNodes: (ids: readonly string[]) => void;
@@ -66,6 +67,18 @@ export const createWorkflowSlice: StateCreator<
       return;
     }
     set({ edges: [...get().edges, { id: createId('e'), source, target, sourceHandle }] });
+  },
+
+  // The keyboard alternative to drawing an edge, so it replaces whatever the output led to.
+  setNextStep: (source, sourceHandle, target) => {
+    const otherEdges = get().edges.filter((edge) => !leavesOutput(edge, source, sourceHandle));
+    if (target === null) {
+      set({ edges: otherEdges });
+    } else if (
+      canConnect(toWorkflow({ ...get(), edges: otherEdges }), { source, sourceHandle, target })
+    ) {
+      set({ edges: [...otherEdges, { id: createId('e'), source, target, sourceHandle }] });
+    }
   },
 
   addNode: (kind, position) => {

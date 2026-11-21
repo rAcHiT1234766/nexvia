@@ -14,6 +14,7 @@ import { TextAreaField } from './fields/TextAreaField';
 import { TextField } from './fields/TextField';
 import { nodeForms } from './forms';
 import type { NodeFormProps } from './forms/types';
+import { NextStepFields } from './NextStepFields';
 import { NodeActions } from './NodeActions';
 import { InspectedNodeContext } from './variables/inspectedNode';
 
@@ -66,6 +67,9 @@ export function NodeInspector({ nodeId, data }: NodeInspectorProps) {
         />
         <FormSection title="Settings">
           <NodeSettingsForm nodeId={nodeId} data={data} errorFor={errorFor} />
+        </FormSection>
+        <FormSection title="Connections" description="The same as drawing an edge on the canvas.">
+          <NextStepFields nodeId={nodeId} kind={data.kind} />
         </FormSection>
         <FormSection title="Notes">
           <TextAreaField

@@ -105,6 +105,40 @@ describe('onConnect', () => {
   });
 });
 
+describe('setNextStep', () => {
+  const edgeTargets = () => store().edges.map((edge) => `${edge.sourceHandle}->${edge.target}`);
+
+  beforeEach(() => {
+    const nodes = [
+      testNode('check', 'condition'),
+      testNode('send', 'action'),
+      testNode('wait', 'delay'),
+      testNode('start', 'trigger'),
+    ];
+    store().loadWorkflow(testWorkflow(nodes, [testEdge('check', 'send', 'true')]));
+  });
+
+  it("replaces the output's current step, leaving the other outputs alone", () => {
+    store().setNextStep('check', 'false', 'send');
+    store().setNextStep('check', 'true', 'wait');
+
+    expect(edgeTargets()).toEqual(['false->send', 'true->wait']);
+  });
+
+  it('ends the path when no step is chosen', () => {
+    store().setNextStep('check', 'true', null);
+
+    expect(store().edges).toEqual([]);
+  });
+
+  it('ignores steps the connection rules reject', () => {
+    store().setNextStep('check', 'true', 'start');
+    store().setNextStep('check', 'true', 'check');
+
+    expect(edgeTargets()).toEqual(['true->send']);
+  });
+});
+
 describe('selectNodes', () => {
   it('selects exactly the given nodes and clears any selected edge', () => {
     const nodes = [
