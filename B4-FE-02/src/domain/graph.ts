@@ -7,6 +7,12 @@ export interface Graph {
   incoming: Map<string, WorkflowEdge[]>;
 }
 
+export interface Cycle {
+  // In the order the loop runs, starting anywhere in it.
+  nodeIds: string[];
+  edgeIds: string[];
+}
+
 export function buildGraph({ nodes, edges }: Pick<Workflow, 'nodes' | 'edges'>): Graph {
   const graph: Graph = {
     nodeIds: nodes.map((node) => node.id),
@@ -21,18 +27,72 @@ export function buildGraph({ nodes, edges }: Pick<Workflow, 'nodes' | 'edges'>):
   return graph;
 }
 
-/** Every node that can run before `nodeId`, found by walking incoming edges backwards. */
-export function findAncestors(graph: Graph, nodeId: string): Set<string> {
-  const ancestors = new Set<string>();
-  const queue = [nodeId];
-  // for...of also visits items pushed while looping, which makes this a breadth-first walk.
+// Breadth-first walk that returns every node reached, not counting the start nodes themselves
+// unless a path leads back to them.
+function walk(startIds: readonly string[], nextIds: (nodeId: string) => string[]): Set<string> {
+  const visited = new Set<string>();
+  const queue = [...startIds];
+  // for...of also visits items pushed while looping.
   for (const current of queue) {
-    for (const edge of graph.incoming.get(current) ?? []) {
-      if (!ancestors.has(edge.source)) {
-        ancestors.add(edge.source);
-        queue.push(edge.source);
+    for (const next of nextIds(current)) {
+      if (!visited.has(next)) {
+        visited.add(next);
+        queue.push(next);
       }
     }
   }
-  return ancestors;
+  return visited;
+}
+
+/** Every node that can run before `nodeId`, found by walking incoming edges backwards. */
+export function findAncestors(graph: Graph, nodeId: string): Set<string> {
+  return walk([nodeId], (id) => (graph.incoming.get(id) ?? []).map((edge) => edge.source));
+}
+
+/** The start nodes plus every node a run can reach from them by following edges. */
+export function findReachable(graph: Graph, startIds: readonly string[]): Set<string> {
+  const reached = walk(startIds, (id) => (graph.outgoing.get(id) ?? []).map((edge) => edge.target));
+  return new Set([...startIds, ...reached]);
+}
+
+/**
+ * Finds loops with a depth-first search: reaching a node that is still on the current path means
+ * the path has come back to itself. Recursion is fine for workflows of a few hundred nodes.
+ */
+export function findCycles(graph: Graph): Cycle[] {
+  const states = new Map<string, 'visiting' | 'done'>();
+  const pathNodeIds: string[] = [];
+  // pathEdgeIds[i] is the edge from pathNodeIds[i] to pathNodeIds[i + 1].
+  const pathEdgeIds: string[] = [];
+  const cycles: Cycle[] = [];
+
+  const visit = (nodeId: string) => {
+    states.set(nodeId, 'visiting');
+    pathNodeIds.push(nodeId);
+
+    for (const edge of graph.outgoing.get(nodeId) ?? []) {
+      const nextState = states.get(edge.target);
+      if (nextState === 'visiting') {
+        const start = pathNodeIds.indexOf(edge.target);
+        cycles.push({
+          nodeIds: pathNodeIds.slice(start),
+          edgeIds: [...pathEdgeIds.slice(start), edge.id],
+        });
+      } else if (nextState === undefined && graph.nodeById.has(edge.target)) {
+        pathEdgeIds.push(edge.id);
+        visit(edge.target);
+        pathEdgeIds.pop();
+      }
+    }
+
+    pathNodeIds.pop();
+    states.set(nodeId, 'done');
+  };
+
+  for (const nodeId of graph.nodeIds) {
+    if (!states.has(nodeId)) {
+      visit(nodeId);
+    }
+  }
+  return cycles;
 }

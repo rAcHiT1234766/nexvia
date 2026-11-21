@@ -14,7 +14,7 @@ const config: Config = {
   },
   // nanoid only ships ES modules, so it has to go through the transform like our own code.
   transformIgnorePatterns: ['/node_modules/(?!nanoid/)'],
-  collectCoverageFrom: ['src/domain/**/*.ts', '!src/**/*.test.ts'],
+  collectCoverageFrom: ['src/domain/**/*.ts', '!src/**/*.test.ts', '!src/domain/testing/**'],
 };
 
 export default config;
