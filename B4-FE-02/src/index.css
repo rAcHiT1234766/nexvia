@@ -1,1 +1,6 @@
+/* React Flow's styles sit in their own layer so Tailwind's reset can't break them, while
+   Tailwind utilities can still override them. */
+@layer theme, base, xyflow, components, utilities;
+
 @import 'tailwindcss';
+@import '@xyflow/react/dist/style.css' layer(xyflow);

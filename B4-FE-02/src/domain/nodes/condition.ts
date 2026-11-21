@@ -18,6 +18,10 @@ export const conditionOperators = [
 
 export type ConditionOperator = (typeof conditionOperators)[number];
 
+export function operatorTakesValue(operator: ConditionOperator): boolean {
+  return operator !== 'is_empty' && operator !== 'is_not_empty';
+}
+
 const conditionRuleSchema = z.object({
   id: z.string(),
   field: z.string(),
