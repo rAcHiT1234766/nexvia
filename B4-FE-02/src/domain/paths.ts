@@ -2,7 +2,7 @@
 // referenced, so they aren't offered.
 const PATH_SEGMENT = /^\w+$/;
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
@@ -35,4 +35,13 @@ export function readPath(value: unknown, path: string): unknown {
     // hasOwn keeps keys like "constructor" from finding built-in properties.
     return isRecord(current) && Object.hasOwn(current, key) ? current[key] : undefined;
   }, value);
+}
+
+/** A path such as ['nodes', 2, 'config', 'url'] written as `nodes[2].config.url`. */
+export function formatPath(path: readonly PropertyKey[]): string {
+  return path
+    .map((key, index) =>
+      typeof key === 'number' ? `[${key}]` : `${index > 0 ? '.' : ''}${String(key)}`,
+    )
+    .join('');
 }
