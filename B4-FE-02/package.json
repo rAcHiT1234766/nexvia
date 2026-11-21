@@ -14,6 +14,7 @@
     "test:coverage": "jest --coverage",
     "test:e2e": "playwright test",
     "benchmark": "tsx --tsconfig tsconfig.scripts.json scripts/benchmark.ts",
+    "measure:canvas": "tsx --tsconfig tsconfig.scripts.json scripts/measure-canvas.ts",
     "schema": "tsx --tsconfig tsconfig.scripts.json scripts/generate-schema.ts && prettier --write schema"
   },
   "dependencies": {
