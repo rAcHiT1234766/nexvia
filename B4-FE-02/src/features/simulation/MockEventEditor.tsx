@@ -6,6 +6,7 @@ import { selectMockEventText } from '@/store/simulationSlice';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
 import { parseMockEvent } from './mockEvent';
+import { TestCaseList } from './TestCaseList';
 import { useStartSimulation } from './useStartSimulation';
 
 export function MockEventEditor() {
@@ -14,7 +15,8 @@ export function MockEventEditor() {
   const setMockEventDraft = useWorkflowStore((state) => state.setMockEventDraft);
   const { blockedReason, startSimulation } = useStartSimulation();
   const event = parseMockEvent(text);
-  const runBlockedReason = event.ok ? blockedReason : 'Fix the mock event first.';
+  const invalidEventReason = event.ok ? undefined : 'Fix the mock event first.';
+  const runBlockedReason = invalidEventReason ?? blockedReason;
 
   return (
     <div className="flex gap-6 p-3">
@@ -28,7 +30,7 @@ export function MockEventEditor() {
           isCode
         />
       </div>
-      <div className="w-72 shrink-0 space-y-3 pt-5">
+      <div className="w-60 shrink-0 space-y-3 pt-5">
         <p className="text-xs text-slate-600">
           Nothing is sent for real: actions answer with their mock responses, and delays pass in an
           instant on a simulated clock.
@@ -55,6 +57,7 @@ export function MockEventEditor() {
           )}
         </div>
       </div>
+      <TestCaseList event={text} saveBlockedReason={invalidEventReason} />
     </div>
   );
 }

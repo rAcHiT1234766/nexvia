@@ -80,6 +80,26 @@ describe('workflow persistence', () => {
     expect(store().meta.id).toBe(invoiceApproval.id);
   });
 
+  it('keeps saved test cases after a reload', async () => {
+    store().loadWorkflow(invoiceApproval);
+    store().saveTestCase('Large invoice', '{ "invoice": { "amount": 20000 } }');
+    const testCases = store().testCasesByWorkflowId;
+
+    await reloadFromStorage(localStorage.getItem(STORAGE_KEY));
+
+    expect(store().testCasesByWorkflowId).toEqual(testCases);
+  });
+
+  it('reads data saved before test cases existed', async () => {
+    const saved = { state: { workflow: invoiceApproval, versionsByWorkflowId: {} }, version: 2 };
+
+    await reloadFromStorage(JSON.stringify(saved));
+
+    expect(toWorkflow(store())).toEqual(invoiceApproval);
+    expect(store().testCasesByWorkflowId).toEqual({});
+    expect(toastMessages()).toEqual([]);
+  });
+
   it('upgrades a workflow saved before version history existed', async () => {
     const saved = { state: { workflow: invoiceApproval }, version: 1 };
 

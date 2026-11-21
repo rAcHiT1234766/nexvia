@@ -77,6 +77,22 @@ describe('SimulationPanel', () => {
     expect(screen.getByText('Step 3 of 6')).toBeInTheDocument();
   });
 
+  it('saves the mock event as a named test case and runs it again later', () => {
+    renderPanel(invoiceApproval);
+    const smallInvoice = JSON.stringify({ invoice: { id: 'INV-2', amount: 5000 } });
+    fireEvent.change(screen.getByLabelText('Mock event'), { target: { value: smallInvoice } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save current event' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Save test case' }));
+    fireEvent.change(dialog.getByLabelText('Name'), { target: { value: 'Small invoice' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Save test case' }));
+
+    fireEvent.change(screen.getByLabelText('Mock event'), { target: { value: '{}' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Run Small invoice' }));
+
+    expect(stepNames()[1]).toMatch(/Amount over 10,000\?No/);
+  });
+
   it("doesn't run a mock event that isn't valid JSON", () => {
     renderPanel(invoiceApproval);
 

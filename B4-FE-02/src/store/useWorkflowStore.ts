@@ -2,20 +2,24 @@ import { z } from 'zod';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import { testCaseSchema } from '@/domain/simulation/testCase';
 import { workflowSchema } from '@/domain/types';
 import { workflowVersionSchema } from '@/domain/versioning/version';
 import { showToast } from '@/lib/toast';
 
 import { createSimulationSlice, type SimulationSlice } from './simulationSlice';
+import { createTestCasesSlice, type TestCasesSlice } from './testCasesSlice';
 import { createVersionsSlice, type VersionsSlice } from './versionsSlice';
 import { fromWorkflow, toWorkflow } from './workflowMapping';
 import { createWorkflowSlice, type WorkflowSlice } from './workflowSlice';
 
-export type WorkflowStore = WorkflowSlice & VersionsSlice & SimulationSlice;
+export type WorkflowStore = WorkflowSlice & VersionsSlice & SimulationSlice & TestCasesSlice;
 
 const persistedStateSchema = z.object({
   workflow: workflowSchema,
   versionsByWorkflowId: z.record(z.string(), z.array(workflowVersionSchema)),
+  // Added later without a new version, so data saved before then defaults to none.
+  testCasesByWorkflowId: z.record(z.string(), z.array(testCaseSchema)).default({}),
 });
 type PersistedState = z.infer<typeof persistedStateSchema>;
 
@@ -28,6 +32,7 @@ export const useWorkflowStore = create<WorkflowStore>()(
       ...createWorkflowSlice(...args),
       ...createVersionsSlice(...args),
       ...createSimulationSlice(...args),
+      ...createTestCasesSlice(...args),
     }),
     {
       name: 'flowcanvas',
@@ -37,6 +42,7 @@ export const useWorkflowStore = create<WorkflowStore>()(
       partialize: (state): PersistedState => ({
         workflow: toWorkflow(state),
         versionsByWorkflowId: state.versionsByWorkflowId,
+        testCasesByWorkflowId: state.testCasesByWorkflowId,
       }),
       migrate: (persisted) => ({ ...persistedV1Schema.parse(persisted), versionsByWorkflowId: {} }),
       // Saved data that doesn't match the schema is treated as corrupt. Throwing here (like a
@@ -45,8 +51,8 @@ export const useWorkflowStore = create<WorkflowStore>()(
         if (persisted === undefined) {
           return current;
         }
-        const { workflow, versionsByWorkflowId } = persistedStateSchema.parse(persisted);
-        return { ...current, ...fromWorkflow(workflow), versionsByWorkflowId };
+        const { workflow, ...savedLists } = persistedStateSchema.parse(persisted);
+        return { ...current, ...fromWorkflow(workflow), ...savedLists };
       },
       onRehydrateStorage: () => (_state, error) => {
         if (error) {
