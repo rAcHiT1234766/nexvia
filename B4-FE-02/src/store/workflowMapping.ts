@@ -1,10 +1,16 @@
 import type { Edge, Node } from '@xyflow/react';
 
-import type { NodeKind, Workflow, WorkflowEdge, WorkflowNode } from '@/domain/types';
+import type { ConfigByKind, NodeKind, Workflow, WorkflowEdge, WorkflowNode } from '@/domain/types';
 
-type WithoutLayout<TNode> = TNode extends WorkflowNode ? Omit<TNode, 'id' | 'position'> : never;
-
-export type FlowNodeData = WithoutLayout<WorkflowNode>;
+// Spelled out per kind so generic code, like the inspector's forms, can keep a node's kind and
+// config paired without casts.
+export type FlowNodeDataByKind = {
+  [TKind in NodeKind]: Pick<WorkflowNode, 'name' | 'description'> & {
+    kind: TKind;
+    config: ConfigByKind[TKind];
+  };
+};
+export type FlowNodeData = FlowNodeDataByKind[NodeKind];
 export type FlowNode = Node<FlowNodeData, NodeKind>;
 export type FlowEdge = Edge & Pick<WorkflowEdge, 'sourceHandle'>;
 export type WorkflowMeta = Omit<Workflow, 'nodes' | 'edges'>;

@@ -4,6 +4,7 @@ import { Toaster } from '@/components/Toaster';
 import { NodePalette } from '@/features/canvas/NodePalette';
 import { SampleList } from '@/features/canvas/SampleList';
 import { WorkflowCanvas } from '@/features/canvas/WorkflowCanvas';
+import { Inspector } from '@/features/inspector/Inspector';
 
 import { TopBar } from './TopBar';
 
@@ -20,6 +21,7 @@ export function App() {
           <main className="min-w-0 flex-1">
             <WorkflowCanvas />
           </main>
+          <Inspector />
         </div>
       </div>
       <Toaster />

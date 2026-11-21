@@ -20,7 +20,7 @@ import {
   toWorkflow,
   type FlowEdge,
   type FlowNode,
-  type FlowNodeData,
+  type FlowNodeDataByKind,
   type WorkflowMeta,
 } from './workflowMapping';
 
@@ -36,7 +36,7 @@ export interface WorkflowSlice {
   onConnect: (connection: Connection) => void;
   addNode: (kind: NodeKind, position: Position) => void;
   duplicateSelectedNodes: () => void;
-  updateNodeData: (id: string, data: FlowNodeData) => void;
+  updateNodeData: <TKind extends NodeKind>(id: string, data: FlowNodeDataByKind[TKind]) => void;
   updateWorkflowMeta: (patch: Partial<Omit<WorkflowMeta, 'id'>>) => void;
   loadWorkflow: (workflow: Workflow) => void;
 }
