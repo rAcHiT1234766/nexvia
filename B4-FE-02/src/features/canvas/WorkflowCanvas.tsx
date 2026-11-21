@@ -18,6 +18,7 @@ import type { FlowNode } from '@/store/workflowMapping';
 import { CanvasNode } from './CanvasNode';
 import { nodeAppearance } from './nodeAppearance';
 import { allowPaletteDrop, readPaletteDrop } from './paletteDrag';
+import { useDuplicateShortcut } from './useDuplicateShortcut';
 import { useNodePlacement } from './useNodePlacement';
 
 // React Flow re-mounts every node if these objects change, so they live outside the component.
@@ -41,6 +42,7 @@ const minimapNodeColor = (node: FlowNode) => nodeAppearance[node.data.kind].mini
 export function WorkflowCanvas() {
   const canvasState = useWorkflowStore(useShallow(selectCanvasState));
   const { addNodeAtScreenPoint } = useNodePlacement();
+  useDuplicateShortcut();
 
   const handleDrop = (event: DragEvent) => {
     const kind = readPaletteDrop(event);
