@@ -25,6 +25,8 @@ import { useNodePlacement } from './useNodePlacement';
 const nodeTypes: NodeTypes = Object.fromEntries(nodeKinds.map((kind) => [kind, CanvasNode]));
 const defaultEdgeOptions: DefaultEdgeOptions = { markerEnd: { type: MarkerType.ArrowClosed } };
 const deleteKeys = ['Delete', 'Backspace'];
+// React Flow's default of 0.5 is too close to fit a mid-sized workflow between the side panels.
+const MIN_ZOOM = 0.2;
 
 const selectCanvasState = (state: WorkflowStore) => ({
   nodes: state.nodes,
@@ -65,6 +67,7 @@ export function WorkflowCanvas() {
       nodeTypes={nodeTypes}
       defaultEdgeOptions={defaultEdgeOptions}
       deleteKeyCode={deleteKeys}
+      minZoom={MIN_ZOOM}
       onInit={handleInit}
       onDragOver={allowPaletteDrop}
       onDrop={handleDrop}
