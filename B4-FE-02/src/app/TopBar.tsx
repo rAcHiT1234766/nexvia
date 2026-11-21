@@ -1,39 +1,68 @@
-import { Pencil } from 'lucide-react';
+import { Pencil, Workflow } from 'lucide-react';
 
 import { ExportButton } from '@/features/export/ExportButton';
 import { ImportButton } from '@/features/export/ImportButton';
 import { SaveVersionButton } from '@/features/history/SaveVersionButton';
+import { UnsavedChangesIndicator } from '@/features/history/UnsavedChangesIndicator';
 import { SimulateButton } from '@/features/simulation/SimulateButton';
 import { ValidationStatus } from '@/features/validation/ValidationStatus';
 import { selectIsSimulating } from '@/store/simulationSlice';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
-export function TopBar() {
+import { PanelToggles } from './PanelToggles';
+
+function Divider() {
+  return <span aria-hidden className="h-6 w-px shrink-0 bg-neutral-200" />;
+}
+
+function WorkflowNameField() {
   const name = useWorkflowStore((state) => state.meta.name);
   const updateWorkflowMeta = useWorkflowStore((state) => state.updateWorkflowMeta);
   const isSimulating = useWorkflowStore(selectIsSimulating);
 
   return (
-    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-neutral-200 bg-white px-4">
-      <h1 className="text-sm font-semibold">FlowCanvas</h1>
-      <span aria-hidden className="h-5 w-px bg-neutral-200" />
-      <label className="group flex items-center gap-1.5 rounded-md border border-transparent px-2 py-1 focus-within:border-accent-500 hover:border-neutral-200">
-        <span className="sr-only">Workflow name</span>
-        <input
-          value={name}
-          readOnly={isSimulating}
-          onChange={(event) => updateWorkflowMeta({ name: event.target.value })}
-          placeholder="Untitled workflow"
-          className="w-64 bg-transparent text-sm font-medium outline-none"
-        />
-        <Pencil className="size-3.5 text-neutral-400 group-hover:text-neutral-600" aria-hidden />
-      </label>
+    <label className="group flex min-w-0 items-center gap-1.5 rounded-md border border-transparent px-2 py-1 transition-colors focus-within:border-accent-600 focus-within:outline-3 focus-within:outline-accent-600/20 hover:border-neutral-200">
+      <span className="sr-only">Workflow name</span>
+      <input
+        value={name}
+        readOnly={isSimulating}
+        onChange={(event) => updateWorkflowMeta({ name: event.target.value })}
+        placeholder="Untitled workflow"
+        className="w-56 min-w-0 bg-transparent text-sm font-semibold text-neutral-900 outline-none placeholder:text-neutral-500"
+      />
+      <Pencil
+        className="size-3.5 shrink-0 text-neutral-500 group-hover:text-neutral-700"
+        aria-hidden
+      />
+    </label>
+  );
+}
+
+export function TopBar() {
+  return (
+    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-neutral-200 bg-white px-3">
+      <div className="flex shrink-0 items-center gap-2">
+        <span className="flex size-7 items-center justify-center rounded-md bg-accent-700 text-white shadow-sm">
+          <Workflow className="size-4" aria-hidden />
+        </span>
+        <h1 className="text-sm font-semibold tracking-tight">FlowCanvas</h1>
+      </div>
+      <Divider />
+      <WorkflowNameField />
       <ValidationStatus />
-      <div className="ml-auto flex items-center gap-2">
-        <SaveVersionButton />
-        <SimulateButton />
-        <ImportButton />
-        <ExportButton />
+      <UnsavedChangesIndicator />
+      <div className="ml-auto flex shrink-0 items-center gap-2">
+        <PanelToggles />
+        <Divider />
+        <div role="group" aria-label="Versions and files" className="flex items-center gap-2">
+          <ImportButton />
+          <SaveVersionButton />
+        </div>
+        <Divider />
+        <div role="group" aria-label="Run and export" className="flex items-center gap-2">
+          <SimulateButton />
+          <ExportButton />
+        </div>
       </div>
     </header>
   );

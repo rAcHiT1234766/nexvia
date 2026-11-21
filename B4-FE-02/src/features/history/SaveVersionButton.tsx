@@ -22,16 +22,8 @@ export function SaveVersionButton() {
     }
   };
 
-  // The draft itself is saved in the browser as you edit; this tracks changes since the last
-  // version.
   return (
     <>
-      {hasUnsavedChanges && (
-        <span className="flex items-center gap-1.5 text-xs text-neutral-600">
-          <span aria-hidden className="size-2 rounded-full bg-warning-500" />
-          {latest ? `Changes since v${latest.number}` : 'No versions yet'}
-        </span>
-      )}
       <Button
         icon={Save}
         blockedReason={hasUnsavedChanges ? undefined : nothingToSave}

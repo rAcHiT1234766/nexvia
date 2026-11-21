@@ -2,7 +2,7 @@ import { useCanvasComparison } from '@/features/history/canvasComparisonContext'
 import { useErrorGate } from '@/features/validation/useErrorGate';
 import { showToast } from '@/lib/toast';
 import { selectMockEventText } from '@/store/simulationSlice';
-import { useBottomPanelStore } from '@/store/useBottomPanelStore';
+import { useLayoutStore } from '@/store/useLayoutStore';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
 import { parseMockEvent } from './mockEvent';
@@ -11,7 +11,7 @@ import { parseMockEvent } from './mockEvent';
 export function useStartSimulation() {
   const { blockedReason, getValidWorkflow } = useErrorGate('simulating');
   const { hide: hideComparison } = useCanvasComparison();
-  const showTab = useBottomPanelStore((state) => state.showTab);
+  const showTab = useLayoutStore((state) => state.showTab);
 
   const startSimulation = () => {
     if (!getValidWorkflow()) {

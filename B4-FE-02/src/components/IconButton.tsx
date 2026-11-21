@@ -39,7 +39,7 @@ export function IconButton({
       <button
         type={type}
         className={clsx(
-          'inline-flex shrink-0 items-center justify-center rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent',
+          'inline-flex shrink-0 items-center justify-center rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent aria-pressed:bg-accent-50 aria-pressed:text-accent-700',
           sizeClassNames[size],
           toneClassNames[tone],
           className,
