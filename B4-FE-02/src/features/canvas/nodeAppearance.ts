@@ -11,6 +11,8 @@ import type { DelayConfig } from '@/domain/nodes/delay';
 import type { TriggerConfig } from '@/domain/nodes/trigger';
 import type { ConfigByKind, NodeKind } from '@/domain/types';
 
+export const NODE_WIDTH = 240;
+
 interface NodeAppearance<TConfig> {
   icon: LucideIcon;
   description: string;

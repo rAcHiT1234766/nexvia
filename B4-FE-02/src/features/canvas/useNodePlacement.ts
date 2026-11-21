@@ -4,7 +4,7 @@ import type { NodeKind } from '@/domain/types';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 import type { FlowNode } from '@/store/workflowMapping';
 
-import { NODE_WIDTH } from './CanvasNode';
+import { NODE_WIDTH } from './nodeAppearance';
 
 // Roughly half a node, so a clicked node lands centred in the view.
 const HALF_NODE_SIZE = { x: NODE_WIDTH / 2, y: 40 };
