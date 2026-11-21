@@ -5,7 +5,6 @@ import {
   MiniMap,
   ReactFlow,
   type DefaultEdgeOptions,
-  type FitViewOptions,
   type NodeTypes,
 } from '@xyflow/react';
 import type { DragEvent } from 'react';
@@ -19,14 +18,13 @@ import { CanvasNode } from './CanvasNode';
 import { nodeAppearance } from './nodeAppearance';
 import { allowPaletteDrop, readPaletteDrop } from './paletteDrag';
 import { useDuplicateShortcut } from './useDuplicateShortcut';
+import { fitViewOptions, useFitWorkflow } from './useFitWorkflow';
 import { useNodePlacement } from './useNodePlacement';
 
 // React Flow re-mounts every node if these objects change, so they live outside the component.
 const nodeTypes: NodeTypes = Object.fromEntries(nodeKinds.map((kind) => [kind, CanvasNode]));
 const defaultEdgeOptions: DefaultEdgeOptions = { markerEnd: { type: MarkerType.ArrowClosed } };
 const deleteKeys = ['Delete', 'Backspace'];
-// Without a cap, fitting a single new node zooms the canvas right in on it.
-const fitViewOptions: FitViewOptions = { maxZoom: 1 };
 
 const selectCanvasState = (state: WorkflowStore) => ({
   nodes: state.nodes,
@@ -42,7 +40,16 @@ const minimapNodeColor = (node: FlowNode) => nodeAppearance[node.data.kind].mini
 export function WorkflowCanvas() {
   const canvasState = useWorkflowStore(useShallow(selectCanvasState));
   const { addNodeAtScreenPoint } = useNodePlacement();
+  const fitWorkflow = useFitWorkflow();
   useDuplicateShortcut();
+
+  // Only fit a restored workflow. React Flow's `fitView` prop would wait for the first node on
+  // an empty canvas and then jump the view away from where it was dropped.
+  const handleInit = () => {
+    if (canvasState.nodes.length > 0) {
+      fitWorkflow();
+    }
+  };
 
   const handleDrop = (event: DragEvent) => {
     const kind = readPaletteDrop(event);
@@ -58,13 +65,12 @@ export function WorkflowCanvas() {
       nodeTypes={nodeTypes}
       defaultEdgeOptions={defaultEdgeOptions}
       deleteKeyCode={deleteKeys}
+      onInit={handleInit}
       onDragOver={allowPaletteDrop}
       onDrop={handleDrop}
-      fitView
-      fitViewOptions={fitViewOptions}
     >
       <Background />
-      <Controls />
+      <Controls fitViewOptions={fitViewOptions} />
       <MiniMap nodeColor={minimapNodeColor} pannable zoomable />
     </ReactFlow>
   );
