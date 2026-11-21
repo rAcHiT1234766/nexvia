@@ -71,6 +71,9 @@ describe('describeDiff', () => {
       `Changed 'Check total': rules[0].value "10000" → empty`,
       `Changed 'Check total': added rules[1]`,
     ]);
+    expect(describeChanges(after, before).map((line) => line.text)).toContain(
+      `Changed 'Check total': removed rules[1]`,
+    );
   });
 
   it('describes changes to the workflow itself', () => {
