@@ -40,7 +40,7 @@ export function HistoryPanel() {
             // Restoring the latest version only makes sense to discard unsaved changes.
             canRestore={version !== latest || hasUnsavedChanges}
             onCompare={() => setComparedVersionId(version.id)}
-            onRestore={() => restoreVersion(version, hasUnsavedChanges)}
+            onRestore={() => void restoreVersion(version, hasUnsavedChanges)}
           />
         ))}
       </ul>

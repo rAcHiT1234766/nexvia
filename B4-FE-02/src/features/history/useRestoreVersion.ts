@@ -1,13 +1,20 @@
 import type { WorkflowVersion } from '@/domain/versioning/version';
+import { confirmAction } from '@/lib/confirm';
 import { showToast } from '@/lib/toast';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
 export function useRestoreVersion() {
   const rollbackTo = useWorkflowStore((state) => state.rollbackTo);
 
-  return (version: WorkflowVersion, hasUnsavedChanges: boolean) => {
-    const message = `Restore v${version.number}? Changes that aren't saved in a version will be lost.`;
-    if (hasUnsavedChanges && !window.confirm(message)) {
+  return async (version: WorkflowVersion, hasUnsavedChanges: boolean) => {
+    const isConfirmed =
+      !hasUnsavedChanges ||
+      (await confirmAction({
+        title: `Restore v${version.number}?`,
+        message: "Changes that aren't saved in a version will be lost.",
+        confirmLabel: 'Restore version',
+      }));
+    if (!isConfirmed) {
       return;
     }
     const created = rollbackTo(version.id);

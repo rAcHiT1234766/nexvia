@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 import { Button } from '@/components/Button';
 import { IconButton } from '@/components/IconButton';
 import type { TestCase } from '@/domain/simulation/testCase';
+import { confirmAction } from '@/lib/confirm';
 import { showToast } from '@/lib/toast';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
@@ -28,6 +29,17 @@ export function TestCaseList({ event, saveBlockedReason }: TestCaseListProps) {
   const { startSimulation } = useStartSimulation();
   const [isSaving, setIsSaving] = useState(false);
   const headingId = useId();
+
+  const handleDelete = async (testCase: TestCase) => {
+    const isConfirmed = await confirmAction({
+      title: `Delete "${testCase.name}"?`,
+      message: "The saved test case can't be brought back.",
+      confirmLabel: 'Delete test case',
+    });
+    if (isConfirmed) {
+      deleteTestCase(testCase.id);
+    }
+  };
 
   const runTestCase = (testCase: TestCase) => {
     setMockEventDraft(testCase.event);
@@ -70,7 +82,7 @@ export function TestCaseList({ event, saveBlockedReason }: TestCaseListProps) {
                 icon={Trash2}
                 tone="danger"
                 size="sm"
-                onClick={() => deleteTestCase(testCase.id)}
+                onClick={() => void handleDelete(testCase)}
               />
             </li>
           ))}

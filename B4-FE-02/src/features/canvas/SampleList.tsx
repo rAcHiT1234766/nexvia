@@ -8,7 +8,7 @@ export function SampleList() {
   const replaceWorkflow = useReplaceWorkflow();
 
   // A fresh id makes each load its own workflow instead of a copy of an earlier one.
-  const handleLoad = (sample: Workflow) => replaceWorkflow({ ...sample, id: createId('wf') });
+  const handleLoad = (sample: Workflow) => void replaceWorkflow({ ...sample, id: createId('wf') });
 
   return (
     <section aria-labelledby="samples-heading">

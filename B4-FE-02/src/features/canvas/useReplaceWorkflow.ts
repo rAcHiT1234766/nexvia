@@ -1,4 +1,5 @@
 import type { Workflow } from '@/domain/types';
+import { confirmAction } from '@/lib/confirm';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
 import { useFitWorkflow } from './useFitWorkflow';
@@ -9,10 +10,16 @@ export function useReplaceWorkflow() {
   const loadWorkflow = useWorkflowStore((state) => state.loadWorkflow);
   const fitWorkflow = useFitWorkflow();
 
-  return (workflow: Workflow): boolean => {
+  return async (workflow: Workflow): Promise<boolean> => {
     const hasNodes = useWorkflowStore.getState().nodes.length > 0;
-    const message = `Replace the current workflow with "${workflow.name}"? The current canvas will be cleared.`;
-    if (hasNodes && !window.confirm(message)) {
+    const isConfirmed =
+      !hasNodes ||
+      (await confirmAction({
+        title: `Replace the workflow with "${workflow.name}"?`,
+        message: 'The current canvas will be cleared.',
+        confirmLabel: 'Replace workflow',
+      }));
+    if (!isConfirmed) {
       return false;
     }
     loadWorkflow(workflow);

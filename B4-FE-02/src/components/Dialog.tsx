@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 
 import { Button } from './Button';
 
@@ -7,11 +7,11 @@ interface DialogProps {
   title: string;
   description?: ReactNode;
   size?: 'small' | 'large';
-  // Shown before the close button, such as a form's submit button.
+  // Shown after the close button, such as a form's submit button.
   actions?: ReactNode;
   closeLabel?: string;
   onClose: () => void;
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 const sizeClassNames = {
@@ -31,22 +31,34 @@ export function Dialog({
 }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const descriptionId = useId();
 
-  // React's development mode runs effects twice, and a second showModal would throw.
-  useEffect(() => {
+  // Closing on unmount puts focus back on what opened the dialog, even when it goes away without
+  // being closed, such as after a form is submitted. A layout effect, so the dialog is still in
+  // the page when it closes.
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
-    if (dialog && !dialog.open) {
-      dialog.showModal();
-    }
+    dialog?.showModal();
+    return () => dialog?.close();
   }, []);
+
+  // The close event arrives after the fact, so one from unmounting, or from React's development
+  // remount that opens the dialog again, mustn't count as the user closing it.
+  const handleClose = () => {
+    const dialog = dialogRef.current;
+    if (dialog?.isConnected && !dialog.open) {
+      onClose();
+    }
+  };
 
   return (
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      onClose={onClose}
+      aria-describedby={description ? descriptionId : undefined}
+      onClose={handleClose}
       className={clsx(
-        'm-auto rounded-lg bg-white p-5 shadow-xl backdrop:bg-neutral-900/40',
+        'm-auto rounded-xl bg-white p-6 shadow-xl backdrop:bg-neutral-900/40',
         sizeClassNames[size],
       )}
     >
@@ -55,12 +67,16 @@ export function Dialog({
           <h2 id={titleId} className="text-base font-semibold text-neutral-900">
             {title}
           </h2>
-          {description && <p className="text-sm text-neutral-600">{description}</p>}
+          {description && (
+            <p id={descriptionId} className="text-sm text-neutral-600">
+              {description}
+            </p>
+          )}
         </header>
         {children}
-        <footer className="flex justify-end gap-2">
-          {actions}
+        <footer className="flex justify-end gap-2 pt-1">
           <Button onClick={() => dialogRef.current?.close()}>{closeLabel}</Button>
+          {actions}
         </footer>
       </div>
     </dialog>

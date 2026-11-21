@@ -6,15 +6,21 @@ import { ReactFlowProvider } from '@xyflow/react';
 import { act, renderHook } from '@testing-library/react';
 
 import { toSpec } from '@/domain/spec/toSpec';
+import { answerConfirmation, useConfirmStore } from '@/lib/confirm';
 import { useToastStore } from '@/lib/toast';
 import { invoiceApproval } from '@/samples/invoiceApproval';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
 import { useImportWorkflow } from './useImportWorkflow';
 
-function importText(fileName: string, text: string) {
+// Answers the question about replacing the canvas, when there is one.
+async function importText(fileName: string, text: string, answer = true) {
   const { result } = renderHook(useImportWorkflow, { wrapper: ReactFlowProvider });
-  act(() => result.current(fileName, text));
+  await act(async () => {
+    const imported = result.current(fileName, text);
+    answerConfirmation(answer);
+    await imported;
+  });
 }
 
 const lastToast = () => useToastStore.getState().toasts.at(-1)?.message;
@@ -25,41 +31,49 @@ const invoiceJson = JSON.stringify(invoiceSpec.ok ? invoiceSpec.spec : null);
 beforeEach(() => {
   useWorkflowStore.setState(useWorkflowStore.getInitialState(), true);
   useToastStore.setState({ toasts: [] });
-});
-
-afterEach(() => {
-  jest.restoreAllMocks();
+  useConfirmStore.setState({ pending: null });
 });
 
 describe('useImportWorkflow', () => {
-  it('loads a valid file and says so', () => {
-    importText('invoice-approval.json', invoiceJson);
+  it('loads a valid file and says so', async () => {
+    await importText('invoice-approval.json', invoiceJson);
 
     expect(useWorkflowStore.getState().meta.name).toBe('Invoice approval');
     expect(useWorkflowStore.getState().nodes).toHaveLength(invoiceApproval.nodes.length);
     expect(lastToast()).toBe('Imported "Invoice approval".');
   });
 
-  it('explains a file that is not JSON without changing the workflow', () => {
-    importText('notes.json', 'not json');
+  it('explains a file that is not JSON without changing the workflow', async () => {
+    await importText('notes.json', 'not json');
 
     expect(useWorkflowStore.getState().nodes).toHaveLength(0);
     expect(lastToast()).toMatch(/^Couldn't import notes\.json\. It isn't valid JSON: /);
   });
 
-  it('shows the first problem in a file that does not match the spec and counts the rest', () => {
-    importText('old.json', JSON.stringify({ specVersion: '0.9.0', nodes: 'none' }));
+  it('shows the first problem in a file that does not match the spec and counts the rest', async () => {
+    await importText('old.json', JSON.stringify({ specVersion: '0.9.0', nodes: 'none' }));
 
     expect(lastToast()).toBe(
       'Couldn\'t import old.json. specVersion: Invalid input: expected "1.0.0" (and 5 more problems)',
     );
   });
 
-  it('keeps the current workflow when replacing it is cancelled', () => {
+  it('asks before replacing a workflow that has steps', () => {
     useWorkflowStore.getState().addNode('trigger', { x: 0, y: 0 });
-    jest.spyOn(window, 'confirm').mockReturnValue(false);
+    const { result } = renderHook(useImportWorkflow, { wrapper: ReactFlowProvider });
 
-    importText('invoice-approval.json', invoiceJson);
+    act(() => void result.current('invoice-approval.json', invoiceJson));
+
+    expect(useConfirmStore.getState().pending?.title).toBe(
+      'Replace the workflow with "Invoice approval"?',
+    );
+    expect(useWorkflowStore.getState().nodes).toHaveLength(1);
+  });
+
+  it('keeps the current workflow when replacing it is cancelled', async () => {
+    useWorkflowStore.getState().addNode('trigger', { x: 0, y: 0 });
+
+    await importText('invoice-approval.json', invoiceJson, false);
 
     expect(useWorkflowStore.getState().nodes).toHaveLength(1);
     expect(lastToast()).toBeUndefined();

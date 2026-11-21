@@ -21,11 +21,11 @@ function describeErrors(fileName: string, [firstError, ...otherErrors]: string[]
 export function useImportWorkflow() {
   const replaceWorkflow = useReplaceWorkflow();
 
-  return (fileName: string, text: string) => {
+  return async (fileName: string, text: string) => {
     const result = readSpec(text);
     if (!result.ok) {
       showToast(describeErrors(fileName, result.errors));
-    } else if (replaceWorkflow(result.workflow)) {
+    } else if (await replaceWorkflow(result.workflow)) {
       showToast(`Imported "${result.workflow.name}".`);
     }
   };

@@ -1,5 +1,6 @@
 import { ReactFlowProvider } from '@xyflow/react';
 
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Toaster } from '@/components/Toaster';
 import { NodePalette } from '@/features/canvas/NodePalette';
 import { SampleList } from '@/features/canvas/SampleList';
@@ -33,6 +34,7 @@ export function App() {
         </CanvasComparisonProvider>
       </ValidationProvider>
       <Toaster />
+      <ConfirmDialog />
     </ReactFlowProvider>
   );
 }
