@@ -1,9 +1,11 @@
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import { clsx } from 'clsx';
 import { CircleAlert } from 'lucide-react';
-import { memo, useMemo } from 'react';
+import { memo } from 'react';
 
-import { nodeDefinitions, validateNodeConfig } from '@/domain/nodes/registry';
+import { nodeDefinitions } from '@/domain/nodes/registry';
+import type { Severity, ValidationIssue } from '@/domain/validation/issues';
+import { useValidation } from '@/features/validation/validationContext';
 import type { FlowNode } from '@/store/workflowMapping';
 
 import { NodeIcon } from './NodeIcon';
@@ -11,32 +13,43 @@ import { NODE_WIDTH, summarizeNode } from './nodeAppearance';
 
 const handleClassName = 'size-3 border-2 border-white bg-slate-400';
 
-function borderClassName(hasIssues: boolean, isSelected: boolean): string {
-  if (hasIssues) {
-    return 'border-red-400';
+const severityClassNames = {
+  error: { border: 'border-red-400', badge: 'bg-red-50 text-red-700' },
+  warning: { border: 'border-amber-400', badge: 'bg-amber-50 text-amber-800' },
+} as const satisfies Record<Severity, { border: string; badge: string }>;
+
+function borderClassName(severity: Severity | undefined, isSelected: boolean): string {
+  if (severity) {
+    return severityClassNames[severity].border;
   }
   return isSelected ? 'border-sky-500' : 'border-slate-200';
 }
 
-// A count with an icon, so the problem doesn't rely on the red border alone.
-function IssueBadge({ count }: { count: number }) {
-  const description = `${count} ${count === 1 ? 'setting needs' : 'settings need'} attention`;
+// A count with an icon, so the problem doesn't rely on the border colour alone. Hovering shows
+// the messages; the Problems panel lists them in full.
+function IssueBadge({ issues, severity }: { issues: ValidationIssue[]; severity: Severity }) {
+  const count = issues.length;
   return (
     <span
-      title={description}
-      className="ml-auto inline-flex shrink-0 items-center gap-0.5 rounded-full bg-red-50 px-1.5 py-0.5 text-[10px] font-semibold text-red-700"
+      title={issues.map((issue) => issue.message).join('\n')}
+      className={clsx(
+        'ml-auto inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold',
+        severityClassNames[severity].badge,
+      )}
     >
       <CircleAlert className="size-3" aria-hidden />
       <span aria-hidden>{count}</span>
-      <span className="sr-only">{description}</span>
+      <span className="sr-only">{count === 1 ? '1 problem' : `${count} problems`}</span>
     </span>
   );
 }
 
-function CanvasNodeView({ data, selected }: NodeProps<FlowNode>) {
+function CanvasNodeView({ id, data, selected }: NodeProps<FlowNode>) {
   const { label, acceptsInput, outputHandles, outputLabels } = nodeDefinitions[data.kind];
   const summary = summarizeNode(data);
-  const issueCount = useMemo(() => validateNodeConfig(data).length, [data]);
+  const issues = useValidation().byNodeId.get(id) ?? [];
+  // Each node's issues keep the result's order, so the first is the most severe.
+  const severity = issues[0]?.severity;
 
   return (
     <div
@@ -44,7 +57,7 @@ function CanvasNodeView({ data, selected }: NodeProps<FlowNode>) {
       className={clsx(
         'rounded-lg border bg-white shadow-sm',
         selected && 'ring-2 ring-sky-200',
-        borderClassName(issueCount > 0, selected),
+        borderClassName(severity, selected),
       )}
     >
       {acceptsInput && (
@@ -59,7 +72,7 @@ function CanvasNodeView({ data, selected }: NodeProps<FlowNode>) {
           </p>
           <p className="truncate text-sm font-medium text-slate-900">{data.name}</p>
         </div>
-        {issueCount > 0 && <IssueBadge count={issueCount} />}
+        {severity && <IssueBadge issues={issues} severity={severity} />}
       </div>
       <p className="truncate px-3 pt-1 pb-2.5 text-xs text-slate-600" title={summary}>
         {summary}

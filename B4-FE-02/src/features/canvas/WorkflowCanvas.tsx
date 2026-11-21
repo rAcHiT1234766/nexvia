@@ -19,6 +19,7 @@ import { nodeAppearance } from './nodeAppearance';
 import { allowPaletteDrop, readPaletteDrop } from './paletteDrag';
 import { useDuplicateShortcut } from './useDuplicateShortcut';
 import { fitViewOptions, useFitWorkflow } from './useFitWorkflow';
+import { useHighlightedEdges } from './useHighlightedEdges';
 import { useNodePlacement } from './useNodePlacement';
 
 // React Flow re-mounts every node if these objects change, so they live outside the component.
@@ -41,6 +42,7 @@ const minimapNodeColor = (node: FlowNode) => nodeAppearance[node.data.kind].mini
 
 export function WorkflowCanvas() {
   const canvasState = useWorkflowStore(useShallow(selectCanvasState));
+  const edges = useHighlightedEdges(canvasState.edges);
   const { addNodeAtScreenPoint } = useNodePlacement();
   const fitWorkflow = useFitWorkflow();
   useDuplicateShortcut();
@@ -64,6 +66,7 @@ export function WorkflowCanvas() {
   return (
     <ReactFlow
       {...canvasState}
+      edges={edges}
       nodeTypes={nodeTypes}
       defaultEdgeOptions={defaultEdgeOptions}
       deleteKeyCode={deleteKeys}
