@@ -70,6 +70,18 @@ describe('toSpec', () => {
     expect(exportSpec(testWorkflow([...nodes].reverse(), [...edges].reverse()))).toEqual(spec);
   });
 
+  it('lists nodes the trigger cannot reach last, by id', () => {
+    const nodes = [
+      testNode('wait_b', 'delay'),
+      testNode('start', 'trigger'),
+      testNode('wait_a', 'delay'),
+      testNode('wait_c', 'delay'),
+    ];
+    const spec = exportSpec(testWorkflow(nodes, [testEdge('start', 'wait_c')]));
+
+    expect(spec.nodes.map((node) => node.id)).toEqual(['start', 'wait_c', 'wait_a', 'wait_b']);
+  });
+
   it('leaves out design-time data and the settings of unchosen types', () => {
     const spec = exportSpec(invoiceApproval);
 
