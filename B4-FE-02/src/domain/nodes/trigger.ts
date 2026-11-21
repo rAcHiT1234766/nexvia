@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 import { tryParseJson } from '@/lib/json';
 
+import type { SimulateInput, SimulateResult } from '../simulation/types';
+
 import {
   checkJson,
   collectIssues,
@@ -70,6 +72,24 @@ function validateTrigger({
   ]);
 }
 
+function describeStart({ triggerType, eventName, cron }: TriggerConfig): string {
+  switch (triggerType) {
+    case 'manual':
+      return 'Started by hand.';
+    case 'webhook':
+      return `Received a call to the webhook ${eventName}.`;
+    case 'event':
+      return `Received the event ${eventName}.`;
+    case 'schedule':
+      return `Started on the schedule ${cron}.`;
+  }
+}
+
+// The trigger passes the mock event on as its output.
+function simulateTrigger({ config, context }: SimulateInput<TriggerConfig>): SimulateResult {
+  return { output: context.trigger, logs: [describeStart(config)] };
+}
+
 export const triggerDefinition: NodeDefinition<TriggerConfig, TriggerSpecConfig> = {
   label: 'Trigger',
   acceptsInput: false,
@@ -80,4 +100,5 @@ export const triggerDefinition: NodeDefinition<TriggerConfig, TriggerSpecConfig>
   collectReferences: () => [],
   toSpecConfig: toTriggerSpec,
   fromSpecConfig: (specConfig) => ({ ...createDefaultTrigger(), ...specConfig }),
+  simulate: simulateTrigger,
 };

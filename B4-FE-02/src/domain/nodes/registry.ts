@@ -1,3 +1,4 @@
+import type { RunContext, SimulateInput, SimulateResult } from '../simulation/types';
 import type { ConfigByKind, NodeKind } from '../types';
 
 import { actionDefinition, type ActionSpecConfig } from './action';
@@ -22,6 +23,8 @@ export interface NodeDefinition<TConfig, TSpecConfig> {
   // the design-time settings, such as test data, with defaults.
   toSpecConfig: (config: TConfig) => TSpecConfig;
   fromSpecConfig: (specConfig: TSpecConfig) => TConfig;
+  // What the node does in a simulated run. Nothing is called for real.
+  simulate: (input: SimulateInput<TConfig>) => SimulateResult;
 }
 
 export interface SpecConfigByKind {
@@ -70,4 +73,12 @@ export function nodeConfigFromSpec<TKind extends NodeKind>(
   specConfig: SpecConfigByKind[TKind],
 ): ConfigByKind[TKind] {
   return nodeDefinitions[kind].fromSpecConfig(specConfig);
+}
+
+export function simulateNode<TKind extends NodeKind>(
+  node: NodeSettings<TKind>,
+  context: RunContext,
+  nowMs: number,
+): SimulateResult {
+  return nodeDefinitions[node.kind].simulate({ config: node.config, context, nowMs });
 }

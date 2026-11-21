@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+import { formatDuration } from '@/lib/formatDuration';
+
+import type { SimulateInput, SimulateResult } from '../simulation/types';
+
 import { isBlank, type ConfigIssue } from './configChecks';
 import type { NodeDefinition } from './registry';
 
@@ -49,15 +53,46 @@ function validateDelay({ mode, amount, until }: DelayConfig): ConfigIssue[] {
     : [{ field: 'amount', message: 'Enter a whole number of 1 or more.' }];
 }
 
+const unitMs = {
+  minutes: 60_000,
+  hours: 3_600_000,
+  days: 86_400_000,
+} as const satisfies Record<DelayConfig['unit'], number>;
+
+// A date that has already passed, or isn't valid, lets the run carry on straight away.
+function delayMsFor({ mode, amount, unit, until }: DelayConfig, nowMs: number): number {
+  if (mode === 'duration') {
+    return (amount ?? 0) * unitMs[unit];
+  }
+  const untilMs = Date.parse(until);
+  return Number.isNaN(untilMs) ? 0 : Math.max(0, untilMs - nowMs);
+}
+
+// The run doesn't really wait: the virtual clock moves on instead.
+function simulateDelay({ config, nowMs }: SimulateInput<DelayConfig>): SimulateResult {
+  const delayMs = delayMsFor(config, nowMs);
+  const resumedAt = new Date(nowMs + delayMs).toISOString();
+  return {
+    output: { resumedAt },
+    delayMs,
+    logs: [
+      delayMs > 0
+        ? `Waited ${formatDuration(delayMs)}, until ${resumedAt}.`
+        : 'Nothing to wait for, so the run carried on straight away.',
+    ],
+  };
+}
+
 export const delayDefinition: NodeDefinition<DelayConfig, DelaySpecConfig> = {
   label: 'Delay',
   acceptsInput: true,
   outputHandles: ['out'],
   createDefaultConfig: createDefaultDelay,
   validateConfig: validateDelay,
-  // The time the run carries on, filled in by the simulator.
+  // The time the run carries on, filled in by the simulation.
   describeOutput: () => ({ resumedAt: '' }),
   collectReferences: () => [],
   toSpecConfig: toDelaySpec,
   fromSpecConfig: (specConfig) => ({ ...createDefaultDelay(), ...specConfig }),
+  simulate: simulateDelay,
 };

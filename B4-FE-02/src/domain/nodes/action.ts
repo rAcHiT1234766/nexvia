@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-import { tryParseJson } from '@/lib/json';
-
 import { extractReferences } from '../templates';
 
 import {
@@ -14,6 +12,7 @@ import {
   type ConfigIssue,
 } from './configChecks';
 import type { NodeDefinition } from './registry';
+import { mockResponseOutput, simulateAction } from './simulateAction';
 
 export const actionTypes = ['http_request', 'send_email', 'update_record'] as const;
 export const httpMethods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
@@ -171,12 +170,9 @@ export const actionDefinition: NodeDefinition<ActionConfig, ActionSpecConfig> = 
   outputHandles: ['out'],
   createDefaultConfig: createDefaultAction,
   validateConfig: validateAction,
-  // In a run, an action outputs its mock response with the body parsed.
-  describeOutput: ({ mockResponse }) => ({
-    status: mockResponse.status,
-    body: tryParseJson(mockResponse.body),
-  }),
+  describeOutput: ({ mockResponse }) => mockResponseOutput(mockResponse),
   collectReferences: (config) => listTemplates(config).flatMap(extractReferences),
   toSpecConfig: toActionSpec,
   fromSpecConfig: (specConfig) => ({ ...createDefaultAction(), ...specConfig }),
+  simulate: simulateAction,
 };
