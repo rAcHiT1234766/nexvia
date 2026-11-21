@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { createId } from '@/lib/ids';
 
+import { collectIssues, isBlank, isNumeric, type ConfigIssue } from './configChecks';
 import type { NodeDefinition } from './registry';
 
 export const conditionOperators = [
@@ -21,6 +22,13 @@ export type ConditionOperator = (typeof conditionOperators)[number];
 export function operatorTakesValue(operator: ConditionOperator): boolean {
   return operator !== 'is_empty' && operator !== 'is_not_empty';
 }
+
+const amountOperators: ReadonlySet<ConditionOperator> = new Set([
+  'greater_than',
+  'greater_or_equal',
+  'less_than',
+  'less_or_equal',
+]);
 
 const conditionRuleSchema = z.object({
   id: z.string(),
@@ -42,9 +50,31 @@ export function createEmptyRule(): ConditionRule {
   return { id: createId('r'), field: '', operator: 'equals', value: '' };
 }
 
+function validateRule({ field, operator, value }: ConditionRule, index: number): ConfigIssue[] {
+  const valueField = `rules.${index}.value`;
+  return collectIssues([
+    isBlank(field) && {
+      field: `rules.${index}.field`,
+      message: 'Choose the data this rule checks.',
+    },
+    operatorTakesValue(operator) &&
+      isBlank(value) && { field: valueField, message: 'Enter the value to compare with.' },
+    amountOperators.has(operator) &&
+      !isBlank(value) &&
+      !isNumeric(value) && { field: valueField, message: 'Enter a number, such as 10000.' },
+  ]);
+}
+
+function validateCondition({ rules }: ConditionConfig): ConfigIssue[] {
+  return rules.length === 0
+    ? [{ field: 'rules', message: 'Add at least one rule.' }]
+    : rules.flatMap(validateRule);
+}
+
 export const conditionDefinition: NodeDefinition<ConditionConfig> = {
   label: 'Condition',
   acceptsInput: true,
   outputHandles: ['true', 'false'],
   createDefaultConfig: () => ({ match: 'all', rules: [createEmptyRule()] }),
+  validateConfig: validateCondition,
 };

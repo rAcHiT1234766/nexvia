@@ -121,5 +121,8 @@ function summarizeDelay({ mode, amount, unit, until }: DelayConfig): string {
       ? 'Wait until (no date)'
       : `Wait until ${date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`;
   }
+  if (amount === null) {
+    return 'Wait (no amount)';
+  }
   return `Wait ${amount} ${amount === 1 ? unit.replace(/s$/, '') : unit}`;
 }

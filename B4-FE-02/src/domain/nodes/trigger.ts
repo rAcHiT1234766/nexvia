@@ -1,5 +1,12 @@
 import { z } from 'zod';
 
+import {
+  checkJson,
+  collectIssues,
+  isBlank,
+  isCronExpression,
+  type ConfigIssue,
+} from './configChecks';
 import type { NodeDefinition } from './registry';
 
 export const triggerTypes = ['manual', 'webhook', 'schedule', 'event'] as const;
@@ -15,6 +22,32 @@ export const triggerConfigSchema = z.object({
 
 export type TriggerConfig = z.infer<typeof triggerConfigSchema>;
 
+function validateTrigger({
+  triggerType,
+  eventName,
+  cron,
+  samplePayload,
+}: TriggerConfig): ConfigIssue[] {
+  return collectIssues([
+    triggerType === 'webhook' &&
+      isBlank(eventName) && {
+        field: 'eventName',
+        message: 'Enter the path the webhook listens on, such as orders/created.',
+      },
+    triggerType === 'event' &&
+      isBlank(eventName) && {
+        field: 'eventName',
+        message: 'Enter the event that starts the workflow, such as invoice.received.',
+      },
+    triggerType === 'schedule' &&
+      !isCronExpression(cron) && {
+        field: 'cron',
+        message: 'Enter a cron schedule with five fields, such as 0 9 * * 1 for Mondays at 9:00.',
+      },
+    checkJson('samplePayload', 'The sample payload', samplePayload),
+  ]);
+}
+
 export const triggerDefinition: NodeDefinition<TriggerConfig> = {
   label: 'Trigger',
   acceptsInput: false,
@@ -25,4 +58,5 @@ export const triggerDefinition: NodeDefinition<TriggerConfig> = {
     cron: '',
     samplePayload: '{}',
   }),
+  validateConfig: validateTrigger,
 };

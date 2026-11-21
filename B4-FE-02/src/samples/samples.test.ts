@@ -1,4 +1,5 @@
 import { canConnect } from '@/domain/connections';
+import { validateNodeConfig } from '@/domain/nodes/registry';
 import type { WorkflowEdge } from '@/domain/types';
 
 import { sampleWorkflows } from '.';
@@ -12,6 +13,13 @@ describe.each(sampleWorkflows.map((sample) => [sample.name, sample] as const))(
         expect(canConnect({ nodes: sample.nodes, edges: drawnEdges }, edge)).toBe(true);
         drawnEdges.push(edge);
       }
+    });
+
+    it('has every node fully configured', () => {
+      const issues = sample.nodes.flatMap((node) =>
+        validateNodeConfig(node).map((issue) => `${node.name}: ${issue.message}`),
+      );
+      expect(issues).toEqual([]);
     });
 
     it('uses unique node and edge ids', () => {

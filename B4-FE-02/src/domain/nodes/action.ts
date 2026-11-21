@@ -1,5 +1,14 @@
 import { z } from 'zod';
 
+import {
+  checkJson,
+  checkKeyNames,
+  collectIssues,
+  isBlank,
+  isEmailList,
+  isHttpUrl,
+  type ConfigIssue,
+} from './configChecks';
 import type { NodeDefinition } from './registry';
 
 export const actionTypes = ['http_request', 'send_email', 'update_record'] as const;
@@ -20,10 +29,84 @@ export const actionConfigSchema = z.object({
   }),
   email: z.object({ to: z.string(), subject: z.string(), body: z.string() }),
   record: z.object({ entity: z.string(), recordId: z.string(), fields: keyValueListSchema }),
-  mockResponse: z.object({ status: z.number(), body: z.string() }),
+  // status is null while its field is empty, so a cleared input isn't stored as a made-up code.
+  mockResponse: z.object({ status: z.number().nullable(), body: z.string() }),
 });
 
 export type ActionConfig = z.infer<typeof actionConfigSchema>;
+
+function validateHttp({ url, headers, query, body }: ActionConfig['http']): ConfigIssue[] {
+  return [
+    ...collectIssues([
+      isBlank(url) && { field: 'http.url', message: 'Enter the URL to call.' },
+      !isBlank(url) &&
+        !isHttpUrl(url) && {
+          field: 'http.url',
+          message: 'Enter a full URL that starts with https:// or http://.',
+        },
+      checkJson('http.body', 'The body', body),
+    ]),
+    ...checkKeyNames('http.headers', headers, 'header'),
+    ...checkKeyNames('http.query', query, 'query parameter'),
+  ];
+}
+
+function validateEmail({ to, subject }: ActionConfig['email']): ConfigIssue[] {
+  return collectIssues([
+    isBlank(to) && { field: 'email.to', message: 'Enter who the email goes to.' },
+    !isBlank(to) &&
+      !isEmailList(to) && {
+        field: 'email.to',
+        message: 'Enter email addresses separated by commas, or a variable.',
+      },
+    isBlank(subject) && { field: 'email.subject', message: 'Enter a subject.' },
+  ]);
+}
+
+function validateRecord({ entity, recordId, fields }: ActionConfig['record']): ConfigIssue[] {
+  return [
+    ...collectIssues([
+      isBlank(entity) && {
+        field: 'record.entity',
+        message: 'Enter the type of record, such as invoice.',
+      },
+      isBlank(recordId) && {
+        field: 'record.recordId',
+        message: 'Enter the ID of the record to update.',
+      },
+      fields.length === 0 && { field: 'record.fields', message: 'Add at least one field to set.' },
+    ]),
+    ...checkKeyNames('record.fields', fields, 'field'),
+  ];
+}
+
+function validateMockResponse({ status, body }: ActionConfig['mockResponse']): ConfigIssue[] {
+  return collectIssues([
+    status === null && { field: 'mockResponse.status', message: 'Enter a status code.' },
+    status !== null &&
+      !(Number.isInteger(status) && status >= 100 && status <= 599) && {
+        field: 'mockResponse.status',
+        message: 'Enter a status code between 100 and 599.',
+      },
+    checkJson('mockResponse.body', 'The response body', body),
+  ]);
+}
+
+// Only the chosen action type's settings count; the others are kept as drafts.
+function validateSettings({ actionType, http, email, record }: ActionConfig): ConfigIssue[] {
+  switch (actionType) {
+    case 'http_request':
+      return validateHttp(http);
+    case 'send_email':
+      return validateEmail(email);
+    case 'update_record':
+      return validateRecord(record);
+  }
+}
+
+function validateAction(config: ActionConfig): ConfigIssue[] {
+  return [...validateSettings(config), ...validateMockResponse(config.mockResponse)];
+}
 
 export const actionDefinition: NodeDefinition<ActionConfig> = {
   label: 'Action',
@@ -36,4 +119,5 @@ export const actionDefinition: NodeDefinition<ActionConfig> = {
     record: { entity: '', recordId: '', fields: [] },
     mockResponse: { status: 200, body: '{}' },
   }),
+  validateConfig: validateAction,
 };

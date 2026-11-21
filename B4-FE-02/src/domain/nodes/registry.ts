@@ -2,6 +2,7 @@ import type { ConfigByKind, NodeKind } from '../types';
 
 import { actionDefinition } from './action';
 import { conditionDefinition } from './condition';
+import type { ConfigIssue } from './configChecks';
 import { delayDefinition } from './delay';
 import { triggerDefinition } from './trigger';
 
@@ -10,6 +11,7 @@ export interface NodeDefinition<TConfig> {
   acceptsInput: boolean;
   outputHandles: readonly string[];
   createDefaultConfig: () => TConfig;
+  validateConfig: (config: TConfig) => ConfigIssue[];
 }
 
 // Keyed by kind, so TypeScript complains if a node type is missing.
@@ -19,3 +21,13 @@ export const nodeDefinitions: { [TKind in NodeKind]: NodeDefinition<ConfigByKind
   action: actionDefinition,
   delay: delayDefinition,
 };
+
+// The generic keeps each node's kind and config paired, so no cast is needed.
+interface NodeSettings<TKind extends NodeKind> {
+  kind: TKind;
+  config: ConfigByKind[TKind];
+}
+
+export function validateNodeConfig<TKind extends NodeKind>(node: NodeSettings<TKind>) {
+  return nodeDefinitions[node.kind].validateConfig(node.config);
+}
