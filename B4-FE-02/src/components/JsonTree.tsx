@@ -40,7 +40,7 @@ function JsonNode({ name, value, depth }: JsonNodeProps) {
     return (
       <div>
         {label}
-        <span className="text-neutral-400">{size}</span>
+        <span className="text-neutral-500">{size}</span>
       </div>
     );
   }
@@ -49,7 +49,7 @@ function JsonNode({ name, value, depth }: JsonNodeProps) {
     <details open={depth < 3}>
       <summary className="cursor-pointer rounded-sm hover:bg-neutral-100">
         {label}
-        <span className="text-neutral-400">{size}</span>
+        <span className="text-neutral-500">{size}</span>
       </summary>
       <div className="ml-1.5 border-l border-neutral-200 pl-3">
         {entries.map(([key, child]) => (

@@ -35,7 +35,8 @@ function ComparisonDetails({ before, after }: { before: Workflow; after: Workflo
         <h3 id={`${headingId}-changes`} className="text-sm font-semibold text-neutral-900">
           Changes
         </h3>
-        <div className="max-h-[25vh] overflow-y-auto">
+        {/* Focusable, so keyboard users can scroll a long list. */}
+        <div tabIndex={0} className="max-h-[25vh] overflow-y-auto">
           <DiffSummary lines={lines} />
         </div>
       </section>

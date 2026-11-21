@@ -40,7 +40,9 @@ export function JsonDiff({ before, after }: JsonDiffProps) {
         />
         Show unchanged parts
       </label>
+      {/* Focusable, so keyboard users can scroll it. */}
       <div
+        tabIndex={0}
         className={clsx(
           'max-h-[40vh] overflow-auto rounded-md border border-neutral-200 p-3 text-xs',
           showsUnchanged ? 'jsondiffpatch-unchanged-visible' : 'jsondiffpatch-unchanged-hidden',

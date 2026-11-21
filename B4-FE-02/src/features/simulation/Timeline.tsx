@@ -42,7 +42,7 @@ function TimelineStep({
         isCurrent ? 'bg-accent-50 ring-1 ring-accent-300' : 'hover:bg-neutral-50',
       )}
     >
-      <span className="w-6 shrink-0 text-right text-xs text-neutral-500 tabular-nums">
+      <span className="w-6 shrink-0 text-right text-xs text-neutral-600 tabular-nums">
         {step.index + 1}
       </span>
       <StepStatusIcon status={step.status} />
@@ -50,7 +50,7 @@ function TimelineStep({
       <span className="truncate font-medium text-neutral-900">{data?.name ?? step.nodeId}</span>
       {branchLabel && <Badge size="sm">{branchLabel}</Badge>}
       {isTimeShown && (
-        <span className="ml-auto shrink-0 text-xs text-neutral-500 tabular-nums">
+        <span className="ml-auto shrink-0 text-xs text-neutral-600 tabular-nums">
           {formatStepTime(step.startedAtMs)}
         </span>
       )}

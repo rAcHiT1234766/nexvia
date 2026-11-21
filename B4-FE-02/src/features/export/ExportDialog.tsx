@@ -29,7 +29,11 @@ function ExportPreview({ json, fileName }: { json: string; fileName: string }) {
 
   return (
     <>
-      <pre className="max-h-[50vh] overflow-auto rounded-md border border-neutral-200 bg-neutral-50 p-3 font-mono text-xs text-neutral-800">
+      {/* Focusable, so keyboard users can scroll it. */}
+      <pre
+        tabIndex={0}
+        className="max-h-[50vh] overflow-auto rounded-md border border-neutral-200 bg-neutral-50 p-3 font-mono text-xs text-neutral-800"
+      >
         {json}
       </pre>
       <div className="flex flex-wrap items-center gap-2">

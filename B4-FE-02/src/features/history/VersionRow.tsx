@@ -23,7 +23,7 @@ export function VersionRow({
     <li className="flex items-center gap-3 px-4 py-1.5 text-sm">
       <span className="w-10 shrink-0 font-semibold text-neutral-900">v{number}</span>
       <span className="min-w-0 flex-1 truncate text-neutral-700">
-        {message ?? <span className="text-neutral-400">No description</span>}
+        {message ?? <span className="text-neutral-500">No description</span>}
       </span>
       {isCurrent && <Badge tone="accent">Current</Badge>}
       <time dateTime={createdAt} className="shrink-0 text-xs text-neutral-500">
