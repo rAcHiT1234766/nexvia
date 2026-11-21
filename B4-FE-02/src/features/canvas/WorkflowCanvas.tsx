@@ -5,8 +5,10 @@ import {
   MiniMap,
   ReactFlow,
   type DefaultEdgeOptions,
+  type FitViewOptions,
   type NodeTypes,
 } from '@xyflow/react';
+import type { DragEvent } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 
 import { nodeKinds } from '@/domain/types';
@@ -15,11 +17,15 @@ import type { FlowNode } from '@/store/workflowMapping';
 
 import { CanvasNode } from './CanvasNode';
 import { nodeAppearance } from './nodeAppearance';
+import { allowPaletteDrop, readPaletteDrop } from './paletteDrag';
+import { useNodePlacement } from './useNodePlacement';
 
 // React Flow re-mounts every node if these objects change, so they live outside the component.
 const nodeTypes: NodeTypes = Object.fromEntries(nodeKinds.map((kind) => [kind, CanvasNode]));
 const defaultEdgeOptions: DefaultEdgeOptions = { markerEnd: { type: MarkerType.ArrowClosed } };
 const deleteKeys = ['Delete', 'Backspace'];
+// Without a cap, fitting a single new node zooms the canvas right in on it.
+const fitViewOptions: FitViewOptions = { maxZoom: 1 };
 
 const selectCanvasState = (state: WorkflowStore) => ({
   nodes: state.nodes,
@@ -34,6 +40,15 @@ const minimapNodeColor = (node: FlowNode) => nodeAppearance[node.data.kind].mini
 
 export function WorkflowCanvas() {
   const canvasState = useWorkflowStore(useShallow(selectCanvasState));
+  const { addNodeAtScreenPoint } = useNodePlacement();
+
+  const handleDrop = (event: DragEvent) => {
+    const kind = readPaletteDrop(event);
+    if (kind) {
+      event.preventDefault();
+      addNodeAtScreenPoint(kind, { x: event.clientX, y: event.clientY });
+    }
+  };
 
   return (
     <ReactFlow
@@ -41,7 +56,10 @@ export function WorkflowCanvas() {
       nodeTypes={nodeTypes}
       defaultEdgeOptions={defaultEdgeOptions}
       deleteKeyCode={deleteKeys}
+      onDragOver={allowPaletteDrop}
+      onDrop={handleDrop}
       fitView
+      fitViewOptions={fitViewOptions}
     >
       <Background />
       <Controls />

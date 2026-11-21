@@ -5,6 +5,7 @@ import { memo } from 'react';
 import { nodeDefinitions } from '@/domain/nodes/registry';
 import type { FlowNode } from '@/store/workflowMapping';
 
+import { NodeIcon } from './NodeIcon';
 import { nodeAppearance, summarizeNode } from './nodeAppearance';
 
 export const NODE_WIDTH = 240;
@@ -13,7 +14,7 @@ const handleClassName = 'size-3 border-2 border-white bg-slate-400';
 
 function CanvasNodeView({ data, selected }: NodeProps<FlowNode>) {
   const { label, acceptsInput, outputHandles } = nodeDefinitions[data.kind];
-  const { icon: Icon, iconClassName, outputLabels } = nodeAppearance[data.kind];
+  const { outputLabels } = nodeAppearance[data.kind];
   const summary = summarizeNode(data);
 
   return (
@@ -29,14 +30,7 @@ function CanvasNodeView({ data, selected }: NodeProps<FlowNode>) {
       )}
 
       <div className="flex items-center gap-2 px-3 pt-2.5">
-        <span
-          className={clsx(
-            'flex size-7 shrink-0 items-center justify-center rounded-md',
-            iconClassName,
-          )}
-        >
-          <Icon className="size-4" aria-hidden />
-        </span>
+        <NodeIcon kind={data.kind} />
         <div className="min-w-0">
           <p className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
             {label}
