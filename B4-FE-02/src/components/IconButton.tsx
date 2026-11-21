@@ -2,6 +2,7 @@ import { clsx } from 'clsx';
 import type { LucideIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
+import { Kbd } from './Kbd';
 import { Tooltip, useTooltip } from './Tooltip';
 
 const toneClassNames = {
@@ -14,6 +15,8 @@ const sizeClassNames = { sm: 'size-7', md: 'size-8' } as const;
 interface IconButtonProps extends Omit<ComponentProps<'button'>, 'children'> {
   // The button's name for screen readers, also shown as its tooltip.
   label: string;
+  // A keyboard shortcut for the same action, named in the tooltip.
+  shortcut?: string;
   icon: LucideIcon;
   tone?: keyof typeof toneClassNames;
   size?: keyof typeof sizeClassNames;
@@ -21,6 +24,7 @@ interface IconButtonProps extends Omit<ComponentProps<'button'>, 'children'> {
 
 export function IconButton({
   label,
+  shortcut,
   icon: Icon,
   tone = 'neutral',
   size = 'md',
@@ -46,7 +50,12 @@ export function IconButton({
         <Icon className="size-4" aria-hidden />
         <span className="sr-only">{label}</span>
       </button>
-      <Tooltip anchor={anchor}>{label}</Tooltip>
+      <Tooltip anchor={anchor}>
+        <span className="flex items-center gap-1.5">
+          {label}
+          {shortcut && <Kbd>{shortcut}</Kbd>}
+        </span>
+      </Tooltip>
     </>
   );
 }

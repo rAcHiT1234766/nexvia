@@ -9,6 +9,9 @@ function isTypingTarget(target: EventTarget | null): boolean {
   );
 }
 
+// For tooltips. The shortcut itself accepts Ctrl or Cmd on any system.
+export const duplicateShortcutLabel = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘D' : 'Ctrl+D';
+
 export function useDuplicateShortcut() {
   const duplicateSelectedNodes = useWorkflowStore((state) => state.duplicateSelectedNodes);
 
