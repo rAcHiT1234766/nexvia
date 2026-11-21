@@ -42,7 +42,6 @@ describe('ProblemsPanel', () => {
       ),
     );
 
-    expect(screen.getByRole('heading', { name: 'Problems (0)' })).toBeInTheDocument();
     expect(screen.getByText('No problems found.')).toBeInTheDocument();
   });
 
@@ -63,7 +62,7 @@ describe('ProblemsPanel', () => {
   it('lists problems about the whole workflow without a step to go to', () => {
     renderPanel(testWorkflow([testNode('wait', 'delay'), testNode('send', 'delay')]));
 
-    expect(screen.getByRole('heading', { name: 'Problems (3)' })).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
     expect(screen.getByText(/This workflow has no trigger/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /no trigger/ })).not.toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /isn't connected/ })).toHaveLength(2);

@@ -4,3 +4,4 @@
 
 @import 'tailwindcss';
 @import '@xyflow/react/dist/style.css' layer(xyflow);
+@import 'jsondiffpatch/formatters/styles/html.css' layer(components);

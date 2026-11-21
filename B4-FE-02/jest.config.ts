@@ -12,8 +12,8 @@ const config: Config = {
   transform: {
     '^.+\\.(t|j)sx?$': ['@swc/jest', { jsc: { transform: { react: { runtime: 'automatic' } } } }],
   },
-  // nanoid only ships ES modules, so it has to go through the transform like our own code.
-  transformIgnorePatterns: ['/node_modules/(?!nanoid/)'],
+  // nanoid and jsondiffpatch only ship ES modules, so they go through the transform like our code.
+  transformIgnorePatterns: ['/node_modules/(?!(nanoid|jsondiffpatch)/)'],
   collectCoverageFrom: ['src/domain/**/*.ts', '!src/**/*.test.ts', '!src/domain/testing/**'],
 };
 

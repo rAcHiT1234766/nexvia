@@ -2,6 +2,7 @@ import { Pencil } from 'lucide-react';
 
 import { ExportButton } from '@/features/export/ExportButton';
 import { ImportButton } from '@/features/export/ImportButton';
+import { SaveVersionButton } from '@/features/history/SaveVersionButton';
 import { ValidationStatus } from '@/features/validation/ValidationStatus';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
@@ -25,6 +26,7 @@ export function TopBar() {
       </label>
       <ValidationStatus />
       <div className="ml-auto flex items-center gap-2">
+        <SaveVersionButton />
         <ImportButton />
         <ExportButton />
       </div>
