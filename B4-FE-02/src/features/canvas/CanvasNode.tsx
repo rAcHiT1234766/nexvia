@@ -7,6 +7,11 @@ import { nodeDefinitions } from '@/domain/nodes/registry';
 import type { Severity, ValidationIssue } from '@/domain/validation/issues';
 import { useCanvasComparison } from '@/features/history/canvasComparisonContext';
 import { ChangeTag, changeOutlineClassName } from '@/features/history/ChangeTag';
+import {
+  RunStatusTag,
+  runStatusClassName,
+  useNodeRunStatus,
+} from '@/features/simulation/RunStatusTag';
 import { useValidation } from '@/features/validation/validationContext';
 import { formatCount } from '@/lib/formatCount';
 import type { FlowNode } from '@/store/workflowMapping';
@@ -54,18 +59,21 @@ function CanvasNodeView({ id, data, selected }: NodeProps<FlowNode>) {
   // Each node's issues keep the result's order, so the first is the most severe.
   const severity = issues[0]?.severity;
   const change = useCanvasComparison().changeById.get(id);
+  const runStatus = useNodeRunStatus(id);
 
   return (
     <div
       style={{ width: NODE_WIDTH }}
       className={clsx(
         'relative rounded-lg border bg-white shadow-sm',
-        selected && 'ring-2 ring-sky-200',
-        borderClassName(severity, selected),
+        runStatus
+          ? runStatusClassName(runStatus)
+          : [selected && 'ring-2 ring-sky-200', borderClassName(severity, selected)],
         change && changeOutlineClassName(change),
       )}
     >
       {change && <ChangeTag change={change} />}
+      {runStatus && <RunStatusTag status={runStatus} />}
       {acceptsInput && (
         <Handle type="target" position={Position.Left} className={handleClassName} />
       )}

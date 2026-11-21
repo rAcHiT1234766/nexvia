@@ -1,5 +1,7 @@
 import { nodeDefinitions } from '@/domain/nodes/registry';
 import { nodeKinds, type NodeKind } from '@/domain/types';
+import { selectIsSimulating } from '@/store/simulationSlice';
+import { useWorkflowStore } from '@/store/useWorkflowStore';
 
 import { NodeIcon } from './NodeIcon';
 import { nodeAppearance } from './nodeAppearance';
@@ -8,6 +10,7 @@ import { useNodePlacement } from './useNodePlacement';
 
 export function NodePalette() {
   const { addNodeAtViewportCenter } = useNodePlacement();
+  const isSimulating = useWorkflowStore(selectIsSimulating);
 
   return (
     <section aria-labelledby="palette-heading">
@@ -20,25 +23,34 @@ export function NodePalette() {
       <ul className="space-y-1.5">
         {nodeKinds.map((kind) => (
           <li key={kind}>
-            <PaletteItem kind={kind} onAdd={addNodeAtViewportCenter} />
+            <PaletteItem kind={kind} isDisabled={isSimulating} onAdd={addNodeAtViewportCenter} />
           </li>
         ))}
       </ul>
       <p className="px-1 pt-2 text-xs text-slate-500">
-        Drag a block onto the canvas, or click it to add it in the middle of the view.
+        {isSimulating
+          ? 'Exit the simulation to add blocks.'
+          : 'Drag a block onto the canvas, or click it to add it in the middle of the view.'}
       </p>
     </section>
   );
 }
 
-function PaletteItem({ kind, onAdd }: { kind: NodeKind; onAdd: (kind: NodeKind) => void }) {
+interface PaletteItemProps {
+  kind: NodeKind;
+  isDisabled: boolean;
+  onAdd: (kind: NodeKind) => void;
+}
+
+function PaletteItem({ kind, isDisabled, onAdd }: PaletteItemProps) {
   return (
     <button
       type="button"
-      draggable
+      disabled={isDisabled}
+      draggable={!isDisabled}
       onDragStart={(event) => startPaletteDrag(event, kind)}
       onClick={() => onAdd(kind)}
-      className="flex w-full cursor-grab items-start gap-3 rounded-lg border border-slate-200 bg-white p-2.5 text-left hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-sky-500 active:cursor-grabbing"
+      className="flex w-full cursor-grab items-start gap-3 rounded-lg border border-slate-200 bg-white p-2.5 text-left hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-sky-500 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-slate-200 disabled:hover:bg-white"
     >
       <NodeIcon kind={kind} />
       <span>

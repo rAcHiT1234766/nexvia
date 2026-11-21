@@ -21,6 +21,8 @@ export interface SimulationSlice {
   startSimulation: (mockEvent: unknown) => void;
   // Jumping to a step pauses playback, so the step stays on show.
   setCursor: (index: number) => void;
+  // Shows the first step a node ran in. Nodes the run skipped have none.
+  showNodeStep: (nodeId: string) => void;
   // Moves playback on by a step, and pauses at the last one.
   advancePlayback: () => void;
   setPlaying: (isPlaying: boolean) => void;
@@ -45,11 +47,20 @@ export const createSimulationSlice: StateCreator<
 
   startSimulation: (mockEvent) => {
     const run = simulateWorkflow(toWorkflow(get()), mockEvent, Date.now());
+    // Nodes can't be selected during a run, so nothing stays selected underneath it.
+    get().selectNodes([]);
     set({ run, cursor: 0, isPlaying: run.steps.length > 1 });
   },
 
   setCursor: (index) =>
     set({ cursor: Math.min(Math.max(index, 0), lastIndexOf(get().run)), isPlaying: false }),
+
+  showNodeStep: (nodeId) => {
+    const index = get().run?.steps.findIndex((step) => step.nodeId === nodeId) ?? -1;
+    if (index !== -1) {
+      get().setCursor(index);
+    }
+  },
 
   advancePlayback: () => {
     const lastIndex = lastIndexOf(get().run);

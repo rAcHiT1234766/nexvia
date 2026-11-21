@@ -49,6 +49,27 @@ describe('the simulation slice', () => {
     expect(store().cursor).toBe(lastIndex());
   });
 
+  it('shows the step a node ran in, and ignores nodes the run skipped', () => {
+    store().startSimulation(largeInvoice);
+
+    store().showNodeStep('n_request_approval');
+    expect(store()).toMatchObject({ cursor: 2, isPlaying: false });
+    store().showNodeStep('n_prepare_transfer');
+    expect(store().cursor).toBe(4);
+
+    store().startSimulation({ invoice: { id: 'INV-2', amount: 50 } });
+    store().showNodeStep('n_request_approval');
+    expect(store().cursor).toBe(0);
+  });
+
+  it('clears the selection, since nodes cannot be selected during a run', () => {
+    store().selectNodes(['n_check_amount']);
+
+    store().startSimulation(largeInvoice);
+
+    expect(store().nodes.some((node) => node.selected)).toBe(false);
+  });
+
   it('replays from the start when playing from the last step', () => {
     store().startSimulation(largeInvoice);
     store().setCursor(lastIndex());

@@ -5,3 +5,18 @@
 @import 'tailwindcss';
 @import '@xyflow/react/dist/style.css' layer(xyflow);
 @import 'jsondiffpatch/formatters/styles/html.css' layer(components);
+
+/* A ring that breathes around the step a simulation is showing. */
+@theme {
+  --animate-simulation-pulse: simulation-pulse 1.4s ease-in-out infinite;
+
+  @keyframes simulation-pulse {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgb(14 165 233 / 0.45);
+    }
+    50% {
+      box-shadow: 0 0 0 8px rgb(14 165 233 / 0);
+    }
+  }
+}

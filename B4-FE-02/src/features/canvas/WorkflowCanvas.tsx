@@ -13,6 +13,8 @@ import { useShallow } from 'zustand/react/shallow';
 import { nodeKinds } from '@/domain/types';
 import { ComparisonBanner } from '@/features/history/ComparisonBanner';
 import { RemovedNodeOutlines } from '@/features/history/RemovedNodeOutlines';
+import { useSimulationEdges } from '@/features/simulation/useSimulationEdges';
+import { selectIsSimulating } from '@/store/simulationSlice';
 import { useWorkflowStore, type WorkflowStore } from '@/store/useWorkflowStore';
 import type { FlowNode } from '@/store/workflowMapping';
 
@@ -44,7 +46,9 @@ const minimapNodeColor = (node: FlowNode) => nodeAppearance[node.data.kind].mini
 
 export function WorkflowCanvas() {
   const canvasState = useWorkflowStore(useShallow(selectCanvasState));
-  const edges = useHighlightedEdges(canvasState.edges);
+  const edges = useSimulationEdges(useHighlightedEdges(canvasState.edges));
+  const isSimulating = useWorkflowStore(selectIsSimulating);
+  const showNodeStep = useWorkflowStore((state) => state.showNodeStep);
   const { addNodeAtScreenPoint } = useNodePlacement();
   const fitWorkflow = useFitWorkflow();
   useDuplicateShortcut();
@@ -65,17 +69,22 @@ export function WorkflowCanvas() {
     }
   };
 
+  // Editing is locked during a simulation, and clicking a node shows its step instead.
   return (
     <ReactFlow
       {...canvasState}
       edges={edges}
       nodeTypes={nodeTypes}
       defaultEdgeOptions={defaultEdgeOptions}
-      deleteKeyCode={deleteKeys}
+      deleteKeyCode={isSimulating ? null : deleteKeys}
       minZoom={MIN_ZOOM}
+      nodesDraggable={!isSimulating}
+      nodesConnectable={!isSimulating}
+      elementsSelectable={!isSimulating}
+      onNodeClick={isSimulating ? (_event, node) => showNodeStep(node.id) : undefined}
       onInit={handleInit}
       onDragOver={allowPaletteDrop}
-      onDrop={handleDrop}
+      onDrop={isSimulating ? undefined : handleDrop}
     >
       <Background />
       <Controls fitViewOptions={fitViewOptions} />

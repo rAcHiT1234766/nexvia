@@ -5,11 +5,13 @@ import { ImportButton } from '@/features/export/ImportButton';
 import { SaveVersionButton } from '@/features/history/SaveVersionButton';
 import { SimulateButton } from '@/features/simulation/SimulateButton';
 import { ValidationStatus } from '@/features/validation/ValidationStatus';
+import { selectIsSimulating } from '@/store/simulationSlice';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
 export function TopBar() {
   const name = useWorkflowStore((state) => state.meta.name);
   const updateWorkflowMeta = useWorkflowStore((state) => state.updateWorkflowMeta);
+  const isSimulating = useWorkflowStore(selectIsSimulating);
 
   return (
     <header className="flex h-12 shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4">
@@ -19,6 +21,7 @@ export function TopBar() {
         <span className="sr-only">Workflow name</span>
         <input
           value={name}
+          readOnly={isSimulating}
           onChange={(event) => updateWorkflowMeta({ name: event.target.value })}
           placeholder="Untitled workflow"
           className="w-64 bg-transparent text-sm font-medium outline-none"
