@@ -1,7 +1,7 @@
 # FlowCanvas
 
 Visual workflow designer (Vite, React, TypeScript, React Flow, Zustand, Zod v4).
-The spec lives in `docs/PROJECT_REQUIREMENTS.md` (what to build) and `docs/IMPLEMENTATION_GUIDE.md` (how to build it). Requirements win on *what*, the guide wins on *how*. Flag conflicts or ambiguity instead of improvising.
+The spec lives in `docs/PROJECT_REQUIREMENTS.md` (what to build) and `docs/IMPLEMENTATION_GUIDE.md` (how to build it). Requirements win on _what_, the guide wins on _how_. Flag conflicts or ambiguity instead of improvising.
 
 ## Architecture
 
@@ -22,7 +22,7 @@ The spec lives in `docs/PROJECT_REQUIREMENTS.md` (what to build) and `docs/IMPLE
 - Lean components: logic goes into hooks or domain functions. Similar files share the same shape.
 - TypeScript: no `any` (use `unknown` and narrow), no unjustified `!`, infer types with `z.infer`, prefer discriminated unions and `as const`.
 - Names are natural and descriptive (`findUnreachableNodes`, `hasUnsavedChanges`, `handleDrop`). Booleans read as questions. No cryptic abbreviations or vague names.
-- Comments explain *why*, briefly, like a note to a teammate. No banners, no boilerplate JSDoc, no emojis, no comments on every line. JSDoc only on exported domain functions whose behaviour isn't obvious.
+- Comments explain _why_, briefly, like a note to a teammate. No banners, no boilerplate JSDoc, no emojis, no comments on every line. JSDoc only on exported domain functions whose behaviour isn't obvious.
 - Prettier, zero ESLint warnings, consistent import order, named exports (default only where a tool needs it).
 - `data-testid` only where E2E tests need it.
 - Domain logic gets unit tests in the same phase it is written. Tests must be meaningful.

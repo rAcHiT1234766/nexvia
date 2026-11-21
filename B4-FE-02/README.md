@@ -4,7 +4,7 @@ A browser-based visual workflow designer: build business processes from triggers
 
 ## Quick start
 
-Requires Node.js 22 or newer.
+Requires Node.js 22.12 or newer.
 
 ```bash
 npm install
@@ -19,5 +19,7 @@ npm run dev
 | `npm run build`     | Type-check and build for production        |
 | `npm run preview`   | Serve the production build                 |
 | `npm run typecheck` | Run the TypeScript compiler without output |
+| `npm run lint`      | Lint with ESLint (warnings fail the run)   |
+| `npm run format`    | Format the codebase with Prettier          |
 
 The full specification lives in [`docs/PROJECT_REQUIREMENTS.md`](docs/PROJECT_REQUIREMENTS.md) and [`docs/IMPLEMENTATION_GUIDE.md`](docs/IMPLEMENTATION_GUIDE.md).
