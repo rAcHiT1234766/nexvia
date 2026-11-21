@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { tryParseJson } from '@/lib/json';
+
 import {
   checkJson,
   collectIssues,
@@ -59,4 +61,5 @@ export const triggerDefinition: NodeDefinition<TriggerConfig> = {
     samplePayload: '{}',
   }),
   validateConfig: validateTrigger,
+  describeOutput: ({ samplePayload }) => tryParseJson(samplePayload),
 };

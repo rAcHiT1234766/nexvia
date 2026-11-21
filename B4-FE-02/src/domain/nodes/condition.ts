@@ -77,4 +77,6 @@ export const conditionDefinition: NodeDefinition<ConditionConfig> = {
   outputHandles: ['true', 'false'],
   createDefaultConfig: () => ({ match: 'all', rules: [createEmptyRule()] }),
   validateConfig: validateCondition,
+  // A condition only picks the next path; it adds no data to the run.
+  describeOutput: () => undefined,
 };

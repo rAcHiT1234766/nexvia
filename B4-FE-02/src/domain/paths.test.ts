@@ -26,9 +26,9 @@ describe('listPaths', () => {
   });
 
   it('skips keys that a template path could not reference', () => {
-    expect(listPaths({ 'content-type': 'json', 'first name': 'Ada', 'a.b': 1 })).toEqual([
-      'content-type',
-    ]);
+    expect(
+      listPaths({ first_name: 'Ada', 'content-type': 'json', 'last name': 'L', 'a.b': 1 }),
+    ).toEqual(['first_name']);
   });
 
   it('returns nothing for plain values', () => {

@@ -12,6 +12,8 @@ export interface NodeDefinition<TConfig> {
   outputHandles: readonly string[];
   createDefaultConfig: () => TConfig;
   validateConfig: (config: TConfig) => ConfigIssue[];
+  // Example of the data the node adds to a run, so later steps can be offered its fields.
+  describeOutput: (config: TConfig) => unknown;
 }
 
 // Keyed by kind, so TypeScript complains if a node type is missing.
@@ -30,4 +32,8 @@ interface NodeSettings<TKind extends NodeKind> {
 
 export function validateNodeConfig<TKind extends NodeKind>(node: NodeSettings<TKind>) {
   return nodeDefinitions[node.kind].validateConfig(node.config);
+}
+
+export function describeNodeOutput<TKind extends NodeKind>(node: NodeSettings<TKind>): unknown {
+  return nodeDefinitions[node.kind].describeOutput(node.config);
 }

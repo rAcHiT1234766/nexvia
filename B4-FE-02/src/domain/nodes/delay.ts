@@ -39,4 +39,6 @@ export const delayDefinition: NodeDefinition<DelayConfig> = {
   outputHandles: ['out'],
   createDefaultConfig: () => ({ mode: 'duration', amount: 1, unit: 'hours', until: '' }),
   validateConfig: validateDelay,
+  // The time the run carries on, filled in by the simulator.
+  describeOutput: () => ({ resumedAt: '' }),
 };

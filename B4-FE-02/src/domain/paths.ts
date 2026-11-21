@@ -1,5 +1,6 @@
-// Keys that can appear in a {{template.path}}. Others (with spaces or dots) can't be referenced.
-const PATH_SEGMENT = /^[\w-]+$/;
+// Keys that can appear in a {{template.path}}. Others (with spaces, dots or dashes) can't be
+// referenced, so they aren't offered.
+const PATH_SEGMENT = /^\w+$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

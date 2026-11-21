@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { tryParseJson } from '@/lib/json';
+
 import {
   checkJson,
   checkKeyNames,
@@ -120,4 +122,9 @@ export const actionDefinition: NodeDefinition<ActionConfig> = {
     mockResponse: { status: 200, body: '{}' },
   }),
   validateConfig: validateAction,
+  // In a run, an action outputs its mock response with the body parsed.
+  describeOutput: ({ mockResponse }) => ({
+    status: mockResponse.status,
+    body: tryParseJson(mockResponse.body),
+  }),
 };

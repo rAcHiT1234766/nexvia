@@ -11,3 +11,9 @@ export function parseJson(text: string): JsonParseResult {
     return { ok: false, error: error instanceof Error ? error.message : String(error) };
   }
 }
+
+// For data that is only useful when it's valid, like a sample payload offered as variables.
+export function tryParseJson(text: string): unknown {
+  const result = parseJson(text);
+  return result.ok ? result.value : undefined;
+}
