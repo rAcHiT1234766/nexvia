@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+
 import {
   operatorTakesValue,
   type ConditionOperator,
@@ -9,6 +11,7 @@ import { controlClassName, Field } from '../fields/Field';
 import { RemoveButton } from '../fields/ListButtons';
 import { SelectField, type Option } from '../fields/SelectField';
 import { TextField } from '../fields/TextField';
+import { VariableMenu } from '../variables/VariableMenu';
 
 const operatorOptions: readonly Option<ConditionOperator>[] = [
   { value: 'equals', label: 'equals' },
@@ -33,8 +36,16 @@ interface RuleRowProps {
 }
 
 export function RuleRow({ rule, position, isNew, errorFor, onChange, onRemove }: RuleRowProps) {
+  const fieldInputRef = useRef<HTMLInputElement>(null);
   const update = (changes: Partial<ConditionRule>) => onChange({ ...rule, ...changes });
   const fieldError = errorFor('field');
+
+  // Rules compare a plain path, so the picked variable replaces the text instead of being
+  // inserted in braces.
+  const pickField = (path: string) => {
+    update({ field: path });
+    fieldInputRef.current?.focus();
+  };
 
   return (
     <div
@@ -48,14 +59,18 @@ export function RuleRow({ rule, position, isNew, errorFor, onChange, onRemove }:
       </div>
       <Field label="Data to check" error={fieldError}>
         {(control) => (
-          <input
-            {...control}
-            autoFocus={isNew}
-            value={rule.field}
-            placeholder="trigger.order.total"
-            onChange={(event) => update({ field: event.target.value })}
-            className={controlClassName(fieldError, 'font-mono text-xs')}
-          />
+          <div className="flex flex-wrap items-start gap-1">
+            <input
+              {...control}
+              ref={fieldInputRef}
+              autoFocus={isNew}
+              value={rule.field}
+              placeholder="trigger.order.total"
+              onChange={(event) => update({ field: event.target.value })}
+              className={controlClassName(fieldError, 'flex-1 font-mono text-xs')}
+            />
+            <VariableMenu fieldLabel="Data to check" onPick={pickField} />
+          </div>
         )}
       </Field>
       <div className="grid grid-cols-2 items-start gap-2">

@@ -2,8 +2,7 @@ import { httpMethods, type ActionConfig } from '@/domain/nodes/action';
 
 import { KeyValueList } from '../../fields/KeyValueList';
 import { SelectField } from '../../fields/SelectField';
-import { TextAreaField } from '../../fields/TextAreaField';
-import { TextField } from '../../fields/TextField';
+import { TemplateField } from '../../fields/TemplateField';
 import type { SettingsFieldsProps } from '../types';
 
 type HttpSettings = ActionConfig['http'];
@@ -26,7 +25,7 @@ export function HttpRequestFields({
           options={methodOptions}
           onChange={(method) => update({ method })}
         />
-        <TextField
+        <TemplateField
           label="URL"
           placeholder="https://api.example.com/orders"
           value={settings.url}
@@ -50,7 +49,8 @@ export function HttpRequestFields({
         errorFor={errorFor}
         onChange={(query) => update({ query })}
       />
-      <TextAreaField
+      <TemplateField
+        isMultiline
         isCode
         label="Body"
         hint='Optional JSON. Put variables inside strings, like "{{trigger.order.id}}".'

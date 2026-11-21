@@ -14,6 +14,7 @@ import { TextField } from './fields/TextField';
 import { nodeForms } from './forms';
 import type { NodeFormProps } from './forms/types';
 import { InspectorHeader } from './InspectorHeader';
+import { InspectedNodeContext } from './variables/inspectedNode';
 
 interface NodeSettingsFormProps<TKind extends NodeKind> {
   nodeId: string;
@@ -49,7 +50,7 @@ export function NodeInspector({ nodeId, data }: NodeInspectorProps) {
   const errorFor = useMemo(() => createErrorLookup(validateNodeConfig(data)), [data]);
 
   return (
-    <>
+    <InspectedNodeContext value={nodeId}>
       <InspectorHeader
         icon={<NodeIcon kind={data.kind} />}
         title={nodeDefinitions[data.kind].label}
@@ -71,6 +72,6 @@ export function NodeInspector({ nodeId, data }: NodeInspectorProps) {
           <NodeSettingsForm nodeId={nodeId} data={data} errorFor={errorFor} />
         </FormSection>
       </div>
-    </>
+    </InspectedNodeContext>
   );
 }

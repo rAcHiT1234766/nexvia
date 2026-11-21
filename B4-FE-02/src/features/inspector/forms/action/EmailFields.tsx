@@ -1,7 +1,6 @@
 import type { ActionConfig } from '@/domain/nodes/action';
 
-import { TextAreaField } from '../../fields/TextAreaField';
-import { TextField } from '../../fields/TextField';
+import { TemplateField } from '../../fields/TemplateField';
 import type { SettingsFieldsProps } from '../types';
 
 type EmailSettings = ActionConfig['email'];
@@ -11,7 +10,7 @@ export function EmailFields({ settings, errorFor, onChange }: SettingsFieldsProp
 
   return (
     <>
-      <TextField
+      <TemplateField
         label="To"
         placeholder="finance@example.com"
         hint="Separate several addresses with commas."
@@ -19,13 +18,18 @@ export function EmailFields({ settings, errorFor, onChange }: SettingsFieldsProp
         error={errorFor('email.to')}
         onChange={(to) => update({ to })}
       />
-      <TextField
+      <TemplateField
         label="Subject"
         value={settings.subject}
         error={errorFor('email.subject')}
         onChange={(subject) => update({ subject })}
       />
-      <TextAreaField label="Message" value={settings.body} onChange={(body) => update({ body })} />
+      <TemplateField
+        isMultiline
+        label="Message"
+        value={settings.body}
+        onChange={(body) => update({ body })}
+      />
     </>
   );
 }

@@ -6,6 +6,7 @@ import type { ErrorLookup } from '../errorLookup';
 
 import { controlClassName, FieldError } from './Field';
 import { AddButton, RemoveButton } from './ListButtons';
+import { TemplateInput } from './TemplateInput';
 
 interface KeyValueListProps {
   label: string;
@@ -62,12 +63,12 @@ export function KeyValueList({
                 onChange={(event) => updateRow(index, { key: event.target.value })}
                 className={controlClassName(keyError)}
               />
-              <input
+              <TemplateInput
                 aria-label={`Value of ${itemName} ${position}`}
+                fieldLabel={`the value of ${itemName} ${position}`}
                 value={row.value}
                 placeholder="Value"
-                onChange={(event) => updateRow(index, { value: event.target.value })}
-                className={controlClassName(undefined)}
+                onChange={(value) => updateRow(index, { value })}
               />
               <RemoveButton
                 label={`Remove ${itemName} ${position}`}

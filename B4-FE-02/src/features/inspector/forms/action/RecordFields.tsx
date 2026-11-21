@@ -1,6 +1,7 @@
 import type { ActionConfig } from '@/domain/nodes/action';
 
 import { KeyValueList } from '../../fields/KeyValueList';
+import { TemplateField } from '../../fields/TemplateField';
 import { TextField } from '../../fields/TextField';
 import type { SettingsFieldsProps } from '../types';
 
@@ -23,7 +24,7 @@ export function RecordFields({
           error={errorFor('record.entity')}
           onChange={(entity) => update({ entity })}
         />
-        <TextField
+        <TemplateField
           label="Record ID"
           placeholder="INV-1042"
           value={settings.recordId}
