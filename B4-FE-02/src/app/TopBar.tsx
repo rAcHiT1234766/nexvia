@@ -1,5 +1,7 @@
 import { Pencil } from 'lucide-react';
 
+import { ExportButton } from '@/features/export/ExportButton';
+import { ImportButton } from '@/features/export/ImportButton';
 import { ValidationStatus } from '@/features/validation/ValidationStatus';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
@@ -22,6 +24,10 @@ export function TopBar() {
         <Pencil className="size-3.5 text-slate-400 group-hover:text-slate-600" aria-hidden />
       </label>
       <ValidationStatus />
+      <div className="ml-auto flex items-center gap-2">
+        <ImportButton />
+        <ExportButton />
+      </div>
     </header>
   );
 }
