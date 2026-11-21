@@ -1,4 +1,7 @@
+import { History } from 'lucide-react';
 import { useState } from 'react';
+
+import { EmptyState } from '@/components/EmptyState';
 
 import { MAX_VERSIONS } from '@/domain/versioning/version';
 
@@ -14,9 +17,11 @@ export function HistoryPanel() {
 
   if (!latest) {
     return (
-      <p className="px-4 py-3 text-sm text-neutral-600">
-        No versions yet. Use Save version to keep a copy you can compare with or restore later.
-      </p>
+      <EmptyState
+        icon={History}
+        title="No versions yet"
+        description="Use Save version to keep a copy you can compare with or restore later."
+      />
     );
   }
   return (

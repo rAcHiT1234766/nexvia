@@ -3,6 +3,7 @@ import { clsx } from 'clsx';
 import { CircleAlert } from 'lucide-react';
 import { memo } from 'react';
 
+import { Badge } from '@/components/Badge';
 import { nodeDefinitions } from '@/domain/nodes/registry';
 import type { Severity, ValidationIssue } from '@/domain/validation/issues';
 import { useCanvasComparison } from '@/features/history/canvasComparisonContext';
@@ -21,14 +22,14 @@ import { NODE_WIDTH, summarizeNode } from './nodeAppearance';
 
 const handleClassName = 'size-3 border-2 border-white bg-neutral-400';
 
-const severityClassNames = {
-  error: { border: 'border-danger-400', badge: 'bg-danger-50 text-danger-700' },
-  warning: { border: 'border-warning-400', badge: 'bg-warning-50 text-warning-800' },
-} as const satisfies Record<Severity, { border: string; badge: string }>;
+const severityBorders = {
+  error: 'border-danger-400',
+  warning: 'border-warning-400',
+} as const satisfies Record<Severity, string>;
 
 function borderClassName(severity: Severity | undefined, isSelected: boolean): string {
   if (severity) {
-    return severityClassNames[severity].border;
+    return severityBorders[severity];
   }
   return isSelected ? 'border-accent-500' : 'border-neutral-200';
 }
@@ -38,17 +39,16 @@ function borderClassName(severity: Severity | undefined, isSelected: boolean): s
 function IssueBadge({ issues, severity }: { issues: ValidationIssue[]; severity: Severity }) {
   const count = issues.length;
   return (
-    <span
+    <Badge
+      size="sm"
+      tone={severity === 'error' ? 'danger' : 'warning'}
+      icon={CircleAlert}
       title={issues.map((issue) => issue.message).join('\n')}
-      className={clsx(
-        'ml-auto inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-2xs font-semibold',
-        severityClassNames[severity].badge,
-      )}
+      className="ml-auto"
     >
-      <CircleAlert className="size-3" aria-hidden />
       <span aria-hidden>{count}</span>
       <span className="sr-only">{formatCount(count, 'problem')}</span>
-    </span>
+    </Badge>
   );
 }
 

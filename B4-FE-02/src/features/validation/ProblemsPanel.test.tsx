@@ -42,7 +42,7 @@ describe('ProblemsPanel', () => {
       ),
     );
 
-    expect(screen.getByText('No problems found.')).toBeInTheDocument();
+    expect(screen.getByText('No problems found')).toBeInTheDocument();
   });
 
   it('selects every step in a loop when its problem is clicked', () => {

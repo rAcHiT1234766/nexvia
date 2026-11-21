@@ -1,6 +1,7 @@
 import { clsx } from 'clsx';
 import { CircleAlert, CircleCheck, TriangleAlert, type LucideIcon } from 'lucide-react';
 
+import { EmptyState } from '@/components/EmptyState';
 import type { Severity, ValidationIssue } from '@/domain/validation/issues';
 import { useRevealNodes } from '@/features/canvas/useRevealNodes';
 
@@ -55,10 +56,12 @@ export function ProblemsPanel() {
 
   if (issues.length === 0) {
     return (
-      <p className="flex items-center gap-2 px-4 py-3 text-sm text-neutral-600">
-        <CircleCheck className="size-4 text-success-600" aria-hidden />
-        No problems found.
-      </p>
+      <EmptyState
+        icon={CircleCheck}
+        tone="success"
+        title="No problems found"
+        description="The workflow is ready to simulate and export."
+      />
     );
   }
   return (

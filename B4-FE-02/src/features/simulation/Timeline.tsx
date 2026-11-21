@@ -1,6 +1,7 @@
 import { clsx } from 'clsx';
 import { useEffect, useRef } from 'react';
 
+import { Badge } from '@/components/Badge';
 import { nodeDefinitions } from '@/domain/nodes/registry';
 import type { SimulationRun } from '@/domain/simulation/types';
 import { NodeIcon } from '@/features/canvas/NodeIcon';
@@ -47,11 +48,7 @@ export function Timeline({ run }: { run: SimulationRun }) {
               <span className="truncate font-medium text-neutral-900">
                 {data?.name ?? step.nodeId}
               </span>
-              {branchLabel && (
-                <span className="shrink-0 rounded-sm bg-neutral-100 px-1.5 text-xs font-medium text-neutral-700">
-                  {branchLabel}
-                </span>
-              )}
+              {branchLabel && <Badge size="sm">{branchLabel}</Badge>}
               <span className="ml-auto shrink-0 text-xs text-neutral-500 tabular-nums">
                 {formatStepTime(step.startedAtMs)}
               </span>

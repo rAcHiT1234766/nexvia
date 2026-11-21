@@ -17,6 +17,9 @@ interface NodeAppearance<TConfig> {
   summarize: (config: TConfig) => string;
 }
 
+// Tags such as "Completed" or "Changed" sit on the node's top edge, clear of its title.
+export const NODE_TAG_CLASS_NAME = 'absolute -top-2.5 right-3';
+
 export const nodeAppearance: { [TKind in NodeKind]: NodeAppearance<ConfigByKind[TKind]> } = {
   trigger: {
     icon: Play,

@@ -1,8 +1,8 @@
+import { PanelHeader } from '@/components/PanelHeader';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
 import { TextAreaField } from './fields/TextAreaField';
 import { TextField } from './fields/TextField';
-import { InspectorHeader } from './InspectorHeader';
 
 export function WorkflowSettings() {
   const meta = useWorkflowStore((state) => state.meta);
@@ -10,7 +10,7 @@ export function WorkflowSettings() {
 
   return (
     <>
-      <InspectorHeader
+      <PanelHeader
         title="Workflow settings"
         description="Select a step on the canvas to edit its settings."
       />

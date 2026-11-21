@@ -1,3 +1,4 @@
+import { Badge } from '@/components/Badge';
 import { Button } from '@/components/Button';
 import type { WorkflowVersion } from '@/domain/versioning/version';
 import { formatDateTime } from '@/lib/formatDateTime';
@@ -24,11 +25,7 @@ export function VersionRow({
       <span className="min-w-0 flex-1 truncate text-neutral-700">
         {message ?? <span className="text-neutral-400">No description</span>}
       </span>
-      {isCurrent && (
-        <span className="rounded-full bg-accent-50 px-2 py-0.5 text-xs font-medium text-accent-700">
-          Current
-        </span>
-      )}
+      {isCurrent && <Badge tone="accent">Current</Badge>}
       <time dateTime={createdAt} className="shrink-0 text-xs text-neutral-500">
         {formatDateTime(createdAt)}
       </time>

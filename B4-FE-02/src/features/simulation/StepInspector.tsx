@@ -1,10 +1,12 @@
+import { ListX } from 'lucide-react';
 import { useState } from 'react';
 
+import { EmptyState } from '@/components/EmptyState';
 import { JsonTree } from '@/components/JsonTree';
+import { PanelHeader } from '@/components/PanelHeader';
 import { Tabs } from '@/components/Tabs';
 import type { SimulationStep } from '@/domain/simulation/types';
 import { NodeIcon } from '@/features/canvas/NodeIcon';
-import { InspectorHeader } from '@/features/inspector/InspectorHeader';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
 import { formatStepTime, StepStatusIcon } from './stepDisplay';
@@ -59,13 +61,13 @@ export function StepInspector() {
   const step = run?.steps[cursor];
 
   if (!run || !step) {
-    return <p className="p-4 text-sm text-neutral-600">The run has no steps to show.</p>;
+    return <EmptyState icon={ListX} title="The run has no steps to show." />;
   }
   const data = nodeDataById.get(step.nodeId);
 
   return (
     <>
-      <InspectorHeader
+      <PanelHeader
         icon={data && <NodeIcon kind={data.kind} />}
         title={data?.name ?? step.nodeId}
         description={`Step ${cursor + 1} of ${run.steps.length}, ${formatStepTime(step.startedAtMs)}`}

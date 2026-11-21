@@ -1,5 +1,7 @@
 import { useMemo, type ComponentType } from 'react';
 
+import { PanelHeader } from '@/components/PanelHeader';
+
 import { nodeDefinitions, validateNodeConfig } from '@/domain/nodes/registry';
 import type { NodeKind } from '@/domain/types';
 import { NodeIcon } from '@/features/canvas/NodeIcon';
@@ -13,7 +15,6 @@ import { TextAreaField } from './fields/TextAreaField';
 import { TextField } from './fields/TextField';
 import { nodeForms } from './forms';
 import type { NodeFormProps } from './forms/types';
-import { InspectorHeader } from './InspectorHeader';
 import { InspectedNodeContext } from './variables/inspectedNode';
 
 interface NodeSettingsFormProps<TKind extends NodeKind> {
@@ -51,7 +52,7 @@ export function NodeInspector({ nodeId, data }: NodeInspectorProps) {
 
   return (
     <InspectedNodeContext value={nodeId}>
-      <InspectorHeader
+      <PanelHeader
         icon={<NodeIcon kind={data.kind} />}
         title={nodeDefinitions[data.kind].label}
         description={nodeAppearance[data.kind].description}

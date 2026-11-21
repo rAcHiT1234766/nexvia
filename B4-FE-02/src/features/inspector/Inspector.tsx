@@ -1,3 +1,6 @@
+import { BoxSelect } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
 import { StepInspector } from '@/features/simulation/StepInspector';
 import { selectIsSimulating } from '@/store/simulationSlice';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
@@ -15,9 +18,11 @@ function InspectorContent() {
   }
   if (selectedCount > 1) {
     return (
-      <p className="p-4 text-sm text-neutral-600">
-        {selectedCount} steps are selected. Select a single step to edit its settings.
-      </p>
+      <EmptyState
+        icon={BoxSelect}
+        title={`${selectedCount} steps are selected`}
+        description="Select a single step to edit its settings."
+      />
     );
   }
   return <WorkflowSettings />;
