@@ -3,6 +3,7 @@
  */
 
 import { useToastStore } from '@/lib/toast';
+import { invoiceApproval } from '@/samples/invoiceApproval';
 
 import { useWorkflowStore } from './useWorkflowStore';
 import { toWorkflow } from './workflowMapping';
@@ -59,12 +60,34 @@ describe('workflow persistence', () => {
   });
 
   it('starts fresh when the saved workflow has the wrong shape', async () => {
-    const corrupt = { state: { workflow: { id: 'wf_1', nodes: 'not a list' } }, version: 1 };
+    const workflow = { id: 'wf_1', nodes: 'not a list' };
+    const corrupt = { state: { workflow, versionsByWorkflowId: {} }, version: 2 };
 
     await reloadFromStorage(JSON.stringify(corrupt));
 
     expect(store().meta.id).not.toBe('wf_1');
     expect(toastMessages()).toHaveLength(1);
+  });
+
+  it('keeps saved versions after a reload', async () => {
+    store().loadWorkflow(invoiceApproval);
+    store().saveVersion('First draft');
+    const versions = store().versionsByWorkflowId;
+
+    await reloadFromStorage(localStorage.getItem(STORAGE_KEY));
+
+    expect(store().versionsByWorkflowId).toEqual(versions);
+    expect(store().meta.id).toBe(invoiceApproval.id);
+  });
+
+  it('upgrades a workflow saved before version history existed', async () => {
+    const saved = { state: { workflow: invoiceApproval }, version: 1 };
+
+    await reloadFromStorage(JSON.stringify(saved));
+
+    expect(toWorkflow(store())).toEqual(invoiceApproval);
+    expect(store().versionsByWorkflowId).toEqual({});
+    expect(toastMessages()).toEqual([]);
   });
 
   it('starts with an empty workflow when nothing has been saved yet', async () => {
