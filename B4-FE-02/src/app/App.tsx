@@ -2,6 +2,7 @@ import { ReactFlowProvider } from '@xyflow/react';
 
 import { Toaster } from '@/components/Toaster';
 import { NodePalette } from '@/features/canvas/NodePalette';
+import { SampleList } from '@/features/canvas/SampleList';
 import { WorkflowCanvas } from '@/features/canvas/WorkflowCanvas';
 
 import { TopBar } from './TopBar';
@@ -14,6 +15,7 @@ export function App() {
         <div className="flex min-h-0 flex-1">
           <aside className="w-64 shrink-0 space-y-6 overflow-y-auto border-r border-slate-200 bg-white p-3">
             <NodePalette />
+            <SampleList />
           </aside>
           <main className="min-w-0 flex-1">
             <WorkflowCanvas />
