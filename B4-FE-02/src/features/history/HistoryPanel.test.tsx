@@ -25,13 +25,6 @@ function saveTwoVersions() {
   render(<HistoryPanel />, { wrapper: CanvasComparisonProvider });
 }
 
-beforeAll(() => {
-  // jsdom doesn't implement modal dialogs, so opening one just marks it open.
-  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.open = true;
-  };
-});
-
 beforeEach(() => {
   useWorkflowStore.setState(useWorkflowStore.getInitialState(), true);
   useToastStore.setState({ toasts: [] });

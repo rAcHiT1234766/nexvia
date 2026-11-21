@@ -24,13 +24,6 @@ function renderButton(workflow: Workflow) {
   return screen.getByRole('button', { name: 'Export' });
 }
 
-beforeAll(() => {
-  // jsdom doesn't implement modal dialogs, so opening one just marks it open.
-  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.open = true;
-  };
-});
-
 beforeEach(() => {
   useToastStore.setState({ toasts: [] });
 });
