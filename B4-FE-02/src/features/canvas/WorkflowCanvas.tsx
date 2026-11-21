@@ -19,6 +19,7 @@ import { useWorkflowStore, type WorkflowStore } from '@/store/useWorkflowStore';
 import type { FlowNode } from '@/store/workflowMapping';
 
 import { CanvasNode } from './CanvasNode';
+import { CanvasOnboarding } from './CanvasOnboarding';
 import { nodeAppearance } from './nodeAppearance';
 import { allowPaletteDrop, readPaletteDrop } from './paletteDrag';
 import { useDuplicateShortcut } from './useDuplicateShortcut';
@@ -89,6 +90,7 @@ export function WorkflowCanvas() {
       <Background />
       <Controls fitViewOptions={fitViewOptions} />
       <MiniMap nodeColor={minimapNodeColor} pannable zoomable />
+      <CanvasOnboarding />
       <ComparisonBanner />
       <RemovedNodeOutlines />
     </ReactFlow>

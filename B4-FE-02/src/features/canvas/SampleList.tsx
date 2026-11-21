@@ -1,14 +1,9 @@
-import type { Workflow } from '@/domain/types';
-import { createId } from '@/lib/ids';
 import { sampleWorkflows } from '@/samples';
 
-import { useReplaceWorkflow } from './useReplaceWorkflow';
+import { useLoadSample } from './useLoadSample';
 
 export function SampleList() {
-  const replaceWorkflow = useReplaceWorkflow();
-
-  // A fresh id makes each load its own workflow instead of a copy of an earlier one.
-  const handleLoad = (sample: Workflow) => void replaceWorkflow({ ...sample, id: createId('wf') });
+  const loadSample = useLoadSample();
 
   return (
     <section aria-labelledby="samples-heading">
@@ -23,7 +18,7 @@ export function SampleList() {
           <li key={sample.id}>
             <button
               type="button"
-              onClick={() => handleLoad(sample)}
+              onClick={() => loadSample(sample)}
               className="w-full rounded-lg border border-neutral-200 bg-white p-2.5 text-left hover:border-neutral-300 hover:bg-neutral-50"
             >
               <span className="block text-sm font-medium text-neutral-900">{sample.name}</span>
