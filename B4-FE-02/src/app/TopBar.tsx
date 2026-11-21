@@ -1,5 +1,6 @@
 import { Pencil } from 'lucide-react';
 
+import { ValidationStatus } from '@/features/validation/ValidationStatus';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
 export function TopBar() {
@@ -20,6 +21,7 @@ export function TopBar() {
         />
         <Pencil className="size-3.5 text-slate-400 group-hover:text-slate-600" aria-hidden />
       </label>
+      <ValidationStatus />
     </header>
   );
 }

@@ -6,6 +6,7 @@ import { memo } from 'react';
 import { nodeDefinitions } from '@/domain/nodes/registry';
 import type { Severity, ValidationIssue } from '@/domain/validation/issues';
 import { useValidation } from '@/features/validation/validationContext';
+import { formatCount } from '@/lib/formatCount';
 import type { FlowNode } from '@/store/workflowMapping';
 
 import { NodeIcon } from './NodeIcon';
@@ -39,7 +40,7 @@ function IssueBadge({ issues, severity }: { issues: ValidationIssue[]; severity:
     >
       <CircleAlert className="size-3" aria-hidden />
       <span aria-hidden>{count}</span>
-      <span className="sr-only">{count === 1 ? '1 problem' : `${count} problems`}</span>
+      <span className="sr-only">{formatCount(count, 'problem')}</span>
     </span>
   );
 }
