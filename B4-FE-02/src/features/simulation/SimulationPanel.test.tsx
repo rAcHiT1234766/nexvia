@@ -67,6 +67,21 @@ describe('SimulationPanel', () => {
     expect(stepNames()[2]).toMatch(/Prepare bank transfer/);
   });
 
+  it('shows each moment on the simulated clock once, so the wait stands out', () => {
+    renderPanel(invoiceApproval);
+
+    runWith({ invoice: { id: 'INV-1', amount: 15000 }, approver: { email: 'a@b.co' } });
+
+    expect(stepNames()).toEqual([
+      '1CompletedInvoice receivedStart',
+      '2CompletedAmount over 10,000?Yes',
+      '3CompletedAsk manager to approve',
+      '4CompletedWait for approval',
+      '5CompletedPrepare bank transfer+2 days',
+      '6CompletedArchive invoice',
+    ]);
+  });
+
   it('shows the step that was clicked and pauses there', () => {
     renderPanel(invoiceApproval);
     runWith({ invoice: { id: 'INV-1', amount: 15000 }, approver: { email: 'a@b.co' } });
