@@ -62,4 +62,5 @@ export const triggerDefinition: NodeDefinition<TriggerConfig> = {
   }),
   validateConfig: validateTrigger,
   describeOutput: ({ samplePayload }) => tryParseJson(samplePayload),
+  collectReferences: () => [],
 };

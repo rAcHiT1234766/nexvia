@@ -41,4 +41,5 @@ export const delayDefinition: NodeDefinition<DelayConfig> = {
   validateConfig: validateDelay,
   // The time the run carries on, filled in by the simulator.
   describeOutput: () => ({ resumedAt: '' }),
+  collectReferences: () => [],
 };

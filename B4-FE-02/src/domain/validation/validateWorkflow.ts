@@ -2,6 +2,7 @@ import type { Workflow } from '../types';
 
 import { buildValidationContext, type ValidationRule } from './context';
 import type { ValidationIssue } from './issues';
+import { checkNodeSettings } from './rules/config';
 import { checkCycles } from './rules/cycles';
 import {
   checkDisconnectedNodes,
@@ -9,6 +10,7 @@ import {
   checkMultipleOutgoing,
   checkUnreachableNodes,
 } from './rules/connectivity';
+import { checkReferences } from './rules/references';
 import { checkEmptyWorkflow, checkTriggerCount, checkTriggerInputs } from './rules/structure';
 
 export interface ValidationResult {
@@ -29,6 +31,8 @@ const rules: ValidationRule[] = [
   checkMissingBranches,
   checkMultipleOutgoing,
   checkCycles,
+  checkNodeSettings,
+  checkReferences,
 ];
 
 function indexIssues(

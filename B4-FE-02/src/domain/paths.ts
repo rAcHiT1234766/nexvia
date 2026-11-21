@@ -25,3 +25,14 @@ export function listPaths(value: unknown, prefix = ''): string[] {
       return [path, ...listPaths(child, path)];
     });
 }
+
+/** The value at a dot path such as `order.items.0.sku`, or undefined when any part is missing. */
+export function readPath(value: unknown, path: string): unknown {
+  return path.split('.').reduce<unknown>((current, key) => {
+    if (Array.isArray(current)) {
+      return current[Number(key)];
+    }
+    // hasOwn keeps keys like "constructor" from finding built-in properties.
+    return isRecord(current) && Object.hasOwn(current, key) ? current[key] : undefined;
+  }, value);
+}

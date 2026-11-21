@@ -3,7 +3,7 @@ import { testEdge, testNode, testWorkflow } from '../testing/testWorkflow';
 import { validateWorkflow } from './validateWorkflow';
 
 // start -> check -(yes)-> approve, with check's No path left open (a warning).
-const startNode = testNode('start', 'trigger');
+const startNode = testNode('start', 'trigger', { samplePayload: '{"amount": 250}' });
 const checkNode = testNode('check', 'condition', {
   rules: [{ id: 'r_1', field: 'trigger.amount', operator: 'greater_than', value: '100' }],
 });

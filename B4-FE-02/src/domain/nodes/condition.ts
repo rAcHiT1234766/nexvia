@@ -80,4 +80,7 @@ export const conditionDefinition: NodeDefinition<ConditionConfig> = {
   validateConfig: validateCondition,
   // A condition only picks the next path; it adds no data to the run.
   describeOutput: () => undefined,
+  // Rule fields are variable paths themselves, picked without the {{ }}.
+  collectReferences: ({ rules }) =>
+    rules.map((rule) => rule.field).filter((field) => !isBlank(field)),
 };

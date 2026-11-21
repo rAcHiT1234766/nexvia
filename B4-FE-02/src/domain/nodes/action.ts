@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 import { tryParseJson } from '@/lib/json';
 
+import { extractReferences } from '../templates';
+
 import {
   checkJson,
   checkKeyNames,
@@ -112,6 +114,20 @@ function validateAction(config: ActionConfig): ConfigIssue[] {
   return [...validateSettings(config), ...validateMockResponse(config.mockResponse)];
 }
 
+const valuesOf = (rows: KeyValuePair[]) => rows.map((row) => row.value);
+
+// Text that may contain {{variables}}, for the chosen action type only.
+function listTemplates({ actionType, http, email, record }: ActionConfig): string[] {
+  switch (actionType) {
+    case 'http_request':
+      return [http.url, ...valuesOf(http.headers), ...valuesOf(http.query), http.body];
+    case 'send_email':
+      return [email.to, email.subject, email.body];
+    case 'update_record':
+      return [record.recordId, ...valuesOf(record.fields)];
+  }
+}
+
 export const actionDefinition: NodeDefinition<ActionConfig> = {
   label: 'Action',
   acceptsInput: true,
@@ -129,4 +145,5 @@ export const actionDefinition: NodeDefinition<ActionConfig> = {
     status: mockResponse.status,
     body: tryParseJson(mockResponse.body),
   }),
+  collectReferences: (config) => listTemplates(config).flatMap(extractReferences),
 };
