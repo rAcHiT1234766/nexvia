@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import { testNode, testWorkflow } from '@/domain/testing/testWorkflow';
@@ -10,6 +10,7 @@ import type { Workflow } from '@/domain/types';
 import { validateWorkflow } from '@/domain/validation/validateWorkflow';
 import { CanvasComparisonProvider } from '@/features/history/CanvasComparisonProvider';
 import { ValidationContext } from '@/features/validation/validationContext';
+import { answerConfirmation } from '@/lib/confirm';
 import { useToastStore } from '@/lib/toast';
 import { invoiceApproval } from '@/samples/invoiceApproval';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
@@ -34,6 +35,13 @@ function runWith(event: unknown) {
     target: { value: JSON.stringify(event) },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Run simulation' }));
+}
+
+function saveEventAs(name: string) {
+  fireEvent.click(screen.getByRole('button', { name: 'Save current event' }));
+  const dialog = within(screen.getByRole('dialog', { name: 'Save test case' }));
+  fireEvent.change(dialog.getByLabelText('Name'), { target: { value: name } });
+  fireEvent.click(dialog.getByRole('button', { name: 'Save test case' }));
 }
 
 const timeline = () => within(screen.getByRole('list', { name: 'Steps' }));
@@ -97,15 +105,32 @@ describe('SimulationPanel', () => {
     const smallInvoice = JSON.stringify({ invoice: { id: 'INV-2', amount: 5000 } });
     fireEvent.change(screen.getByLabelText('Mock event'), { target: { value: smallInvoice } });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save current event' }));
-    const dialog = within(screen.getByRole('dialog', { name: 'Save test case' }));
-    fireEvent.change(dialog.getByLabelText('Name'), { target: { value: 'Small invoice' } });
-    fireEvent.click(dialog.getByRole('button', { name: 'Save test case' }));
+    saveEventAs('Small invoice');
 
     fireEvent.change(screen.getByLabelText('Mock event'), { target: { value: '{}' } });
     fireEvent.click(screen.getByRole('button', { name: 'Run Small invoice' }));
 
     expect(stepNames()[1]).toMatch(/Amount over 10,000\?No/);
+  });
+
+  it('deletes a test case only once the deletion is confirmed', async () => {
+    renderPanel(invoiceApproval);
+    saveEventAs('Small invoice');
+    const deleteButtonName = { name: 'Delete Small invoice' };
+    const answerDelete = async (isConfirmed: boolean) => {
+      fireEvent.click(screen.getByRole('button', deleteButtonName));
+      await act(async () => {
+        answerConfirmation(isConfirmed);
+        await Promise.resolve();
+      });
+    };
+
+    await answerDelete(false);
+    expect(screen.getByRole('button', deleteButtonName)).toBeInTheDocument();
+
+    await answerDelete(true);
+    expect(screen.queryByRole('button', deleteButtonName)).not.toBeInTheDocument();
+    expect(lastToast()).toBe('Deleted the test case Small invoice.');
   });
 
   it("doesn't run a mock event that isn't valid JSON", () => {

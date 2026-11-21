@@ -38,6 +38,7 @@ export function TestCaseList({ event, saveBlockedReason }: TestCaseListProps) {
     });
     if (isConfirmed) {
       deleteTestCase(testCase.id);
+      showToast(`Deleted the test case ${testCase.name}.`);
     }
   };
 
