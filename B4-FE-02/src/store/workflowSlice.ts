@@ -13,6 +13,7 @@ import { nodeDefinitions } from '@/domain/nodes/registry';
 import type { NodeKind, Position, Workflow } from '@/domain/types';
 import { createId } from '@/lib/ids';
 
+import { stoppedSimulation } from './simulationSlice';
 import type { WorkflowStore } from './useWorkflowStore';
 import {
   fromWorkflow,
@@ -108,7 +109,14 @@ export const createWorkflowSlice: StateCreator<
 
   updateWorkflowMeta: (patch) => set({ meta: { ...get().meta, ...patch } }),
 
-  loadWorkflow: (workflow) => set(fromWorkflow(workflow)),
+  // A simulation belongs to the workflow it ran on, so loading another one ends it. A mock event
+  // typed for the same workflow is kept, such as when a version is restored.
+  loadWorkflow: (workflow) =>
+    set({
+      ...fromWorkflow(workflow),
+      ...stoppedSimulation,
+      ...(workflow.id !== get().meta.id && { mockEventDraft: null }),
+    }),
 });
 
 const nameOf = (node: FlowNode) => node.data.name;

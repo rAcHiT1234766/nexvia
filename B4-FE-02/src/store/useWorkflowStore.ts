@@ -6,11 +6,12 @@ import { workflowSchema } from '@/domain/types';
 import { workflowVersionSchema } from '@/domain/versioning/version';
 import { showToast } from '@/lib/toast';
 
+import { createSimulationSlice, type SimulationSlice } from './simulationSlice';
 import { createVersionsSlice, type VersionsSlice } from './versionsSlice';
 import { fromWorkflow, toWorkflow } from './workflowMapping';
 import { createWorkflowSlice, type WorkflowSlice } from './workflowSlice';
 
-export type WorkflowStore = WorkflowSlice & VersionsSlice;
+export type WorkflowStore = WorkflowSlice & VersionsSlice & SimulationSlice;
 
 const persistedStateSchema = z.object({
   workflow: workflowSchema,
@@ -26,11 +27,13 @@ export const useWorkflowStore = create<WorkflowStore>()(
     (...args) => ({
       ...createWorkflowSlice(...args),
       ...createVersionsSlice(...args),
+      ...createSimulationSlice(...args),
     }),
     {
       name: 'flowcanvas',
       version: 2,
-      // Saved in the domain shape, so stored data doesn't depend on React Flow internals.
+      // Saved in the domain shape, so stored data doesn't depend on React Flow internals. A
+      // simulation is only for the moment, so it isn't saved.
       partialize: (state): PersistedState => ({
         workflow: toWorkflow(state),
         versionsByWorkflowId: state.versionsByWorkflowId,
