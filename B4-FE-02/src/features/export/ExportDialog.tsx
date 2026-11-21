@@ -1,7 +1,8 @@
 import { Copy, Download } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { buttonClassName } from '@/components/buttonClassName';
+import { Dialog } from '@/components/Dialog';
 import type { ToSpecResult } from '@/domain/spec/toSpec';
 import { downloadJsonFile } from '@/lib/downloadJsonFile';
 import { formatJson } from '@/lib/json';
@@ -71,52 +72,20 @@ function ExportErrors({ errors }: { errors: string[] }) {
 }
 
 export function ExportDialog({ result, onClose }: ExportDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-
-  // React's development mode runs effects twice, and a second showModal would throw.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) {
-      dialog.showModal();
-    }
-  }, []);
-
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={titleId}
+    <Dialog
+      title="Export workflow"
+      description="A JSON file in the FlowCanvas spec format, ready for an orchestrator to run. Test data such as sample payloads and mock responses isn't included."
       onClose={onClose}
-      className="m-auto w-[min(48rem,calc(100vw-2rem))] rounded-lg bg-white p-5 shadow-xl backdrop:bg-slate-900/40"
     >
-      <div className="space-y-4">
-        <header className="space-y-1">
-          <h2 id={titleId} className="text-base font-semibold text-slate-900">
-            Export workflow
-          </h2>
-          <p className="text-sm text-slate-600">
-            A JSON file in the FlowCanvas spec format, ready for an orchestrator to run. Test data
-            such as sample payloads and mock responses isn&apos;t included.
-          </p>
-        </header>
-        {result.ok ? (
-          <ExportPreview
-            json={`${formatJson(result.spec)}\n`}
-            fileName={exportFileName(result.spec.name)}
-          />
-        ) : (
-          <ExportErrors errors={result.errors} />
-        )}
-        <footer className="flex justify-end">
-          <button
-            type="button"
-            onClick={() => dialogRef.current?.close()}
-            className={buttonClassName('secondary')}
-          >
-            Close
-          </button>
-        </footer>
-      </div>
-    </dialog>
+      {result.ok ? (
+        <ExportPreview
+          json={`${formatJson(result.spec)}\n`}
+          fileName={exportFileName(result.spec.name)}
+        />
+      ) : (
+        <ExportErrors errors={result.errors} />
+      )}
+    </Dialog>
   );
 }
