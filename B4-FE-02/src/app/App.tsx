@@ -5,6 +5,7 @@ import { NodePalette } from '@/features/canvas/NodePalette';
 import { SampleList } from '@/features/canvas/SampleList';
 import { WorkflowCanvas } from '@/features/canvas/WorkflowCanvas';
 import { Inspector } from '@/features/inspector/Inspector';
+import { ProblemsPanel } from '@/features/validation/ProblemsPanel';
 import { ValidationProvider } from '@/features/validation/ValidationProvider';
 
 import { TopBar } from './TopBar';
@@ -25,6 +26,7 @@ export function App() {
             </main>
             <Inspector />
           </div>
+          <ProblemsPanel />
         </div>
       </ValidationProvider>
       <Toaster />
