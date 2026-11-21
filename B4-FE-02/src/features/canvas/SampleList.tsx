@@ -1,24 +1,14 @@
 import type { Workflow } from '@/domain/types';
 import { createId } from '@/lib/ids';
 import { sampleWorkflows } from '@/samples';
-import { useWorkflowStore } from '@/store/useWorkflowStore';
 
-import { useFitWorkflow } from './useFitWorkflow';
+import { useReplaceWorkflow } from './useReplaceWorkflow';
 
 export function SampleList() {
-  const loadWorkflow = useWorkflowStore((state) => state.loadWorkflow);
-  const fitWorkflow = useFitWorkflow();
+  const replaceWorkflow = useReplaceWorkflow();
 
-  const handleLoad = (sample: Workflow) => {
-    const hasNodes = useWorkflowStore.getState().nodes.length > 0;
-    const message = `Replace the current workflow with "${sample.name}"? The current canvas will be cleared.`;
-    if (hasNodes && !window.confirm(message)) {
-      return;
-    }
-    // A fresh id makes each load its own workflow instead of a copy of an earlier one.
-    loadWorkflow({ ...sample, id: createId('wf') });
-    fitWorkflow();
-  };
+  // A fresh id makes each load its own workflow instead of a copy of an earlier one.
+  const handleLoad = (sample: Workflow) => replaceWorkflow({ ...sample, id: createId('wf') });
 
   return (
     <section aria-labelledby="samples-heading">
