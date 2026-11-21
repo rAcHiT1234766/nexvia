@@ -3,25 +3,12 @@ import { z } from 'zod';
 import { createId } from '@/lib/ids';
 
 import { collectIssues, isBlank, isNumeric, type ConfigIssue } from './configChecks';
+import {
+  conditionOperators,
+  operatorTakesValue,
+  type ConditionOperator,
+} from './conditionOperators';
 import type { NodeDefinition } from './registry';
-
-export const conditionOperators = [
-  'equals',
-  'not_equals',
-  'greater_than',
-  'greater_or_equal',
-  'less_than',
-  'less_or_equal',
-  'contains',
-  'is_empty',
-  'is_not_empty',
-] as const;
-
-export type ConditionOperator = (typeof conditionOperators)[number];
-
-export function operatorTakesValue(operator: ConditionOperator): boolean {
-  return operator !== 'is_empty' && operator !== 'is_not_empty';
-}
 
 const amountOperators: ReadonlySet<ConditionOperator> = new Set([
   'greater_than',

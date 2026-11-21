@@ -1,12 +1,8 @@
 import { GitBranch, Play, Timer, Zap, type LucideIcon } from 'lucide-react';
 
 import type { ActionConfig } from '@/domain/nodes/action';
-import {
-  operatorTakesValue,
-  type ConditionConfig,
-  type ConditionOperator,
-  type ConditionRule,
-} from '@/domain/nodes/condition';
+import type { ConditionConfig, ConditionRule } from '@/domain/nodes/condition';
+import { operatorTakesValue, type ConditionOperator } from '@/domain/nodes/conditionOperators';
 import type { DelayConfig } from '@/domain/nodes/delay';
 import type { TriggerConfig } from '@/domain/nodes/trigger';
 import type { ConfigByKind, NodeKind } from '@/domain/types';

@@ -1,10 +1,12 @@
 import { useRef } from 'react';
 
+import type { ConditionRule } from '@/domain/nodes/condition';
 import {
+  conditionOperators,
+  operatorLabels,
   operatorTakesValue,
   type ConditionOperator,
-  type ConditionRule,
-} from '@/domain/nodes/condition';
+} from '@/domain/nodes/conditionOperators';
 
 import type { ErrorLookup } from '../errorLookup';
 import { controlClassName, Field } from '../fields/Field';
@@ -13,17 +15,9 @@ import { SelectField, type Option } from '../fields/SelectField';
 import { TextField } from '../fields/TextField';
 import { VariableMenu } from '../variables/VariableMenu';
 
-const operatorOptions: readonly Option<ConditionOperator>[] = [
-  { value: 'equals', label: 'equals' },
-  { value: 'not_equals', label: 'does not equal' },
-  { value: 'greater_than', label: 'is greater than' },
-  { value: 'greater_or_equal', label: 'is at least' },
-  { value: 'less_than', label: 'is less than' },
-  { value: 'less_or_equal', label: 'is at most' },
-  { value: 'contains', label: 'contains' },
-  { value: 'is_empty', label: 'is empty' },
-  { value: 'is_not_empty', label: 'is not empty' },
-];
+const operatorOptions: readonly Option<ConditionOperator>[] = conditionOperators.map(
+  (operator) => ({ value: operator, label: operatorLabels[operator] }),
+);
 
 interface RuleRowProps {
   rule: ConditionRule;
