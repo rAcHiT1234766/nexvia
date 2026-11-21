@@ -7,6 +7,7 @@ import {
   type WorkflowEdge,
   type WorkflowNode,
 } from '../types';
+import { buildValidationContext, type ValidationContext } from '../validation/context';
 
 // Helpers for domain tests. Nodes are named after their ids so expected messages stay readable.
 
@@ -25,4 +26,8 @@ export function testEdge(source: string, target: string, sourceHandle = 'out'): 
 
 export function testWorkflow(nodes: WorkflowNode[], edges: WorkflowEdge[] = []): Workflow {
   return { id: 'wf_test', name: 'Test workflow', nodes, edges };
+}
+
+export function testContext(nodes: WorkflowNode[], edges: WorkflowEdge[] = []): ValidationContext {
+  return buildValidationContext(testWorkflow(nodes, edges));
 }
