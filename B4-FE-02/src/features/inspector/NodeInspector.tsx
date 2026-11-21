@@ -64,14 +64,16 @@ export function NodeInspector({ nodeId, data }: NodeInspectorProps) {
           value={data.name}
           onChange={(name) => updateNodeData(nodeId, { ...data, name })}
         />
-        <TextAreaField
-          label="Description"
-          hint="Optional notes for whoever looks after this workflow."
-          value={data.description ?? ''}
-          onChange={(description) => updateNodeData(nodeId, { ...data, description })}
-        />
         <FormSection title="Settings">
           <NodeSettingsForm nodeId={nodeId} data={data} errorFor={errorFor} />
+        </FormSection>
+        <FormSection title="Notes">
+          <TextAreaField
+            label="Description"
+            hint="Optional notes for whoever looks after this workflow."
+            value={data.description ?? ''}
+            onChange={(description) => updateNodeData(nodeId, { ...data, description })}
+          />
         </FormSection>
       </div>
     </InspectedNodeContext>
