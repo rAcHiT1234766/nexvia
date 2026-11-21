@@ -81,9 +81,12 @@ export function buildSpec(workflow: Workflow) {
   };
 }
 
-/** Builds the export spec and checks it against the spec schema. */
-export function toSpec(workflow: Workflow, exportedAt: string): ToSpecResult {
-  const result = workflowSpecSchema.safeParse({ ...buildSpec(workflow), exportedAt });
+/**
+ * Builds the export spec and checks it against the spec schema. `version` is the number of the
+ * saved version the workflow matches, if there is one.
+ */
+export function toSpec(workflow: Workflow, exportedAt: string, version?: number): ToSpecResult {
+  const result = workflowSpecSchema.safeParse({ ...buildSpec(workflow), version, exportedAt });
   return result.success
     ? { ok: true, spec: result.data }
     : { ok: false, errors: formatSpecIssues(result.error) };

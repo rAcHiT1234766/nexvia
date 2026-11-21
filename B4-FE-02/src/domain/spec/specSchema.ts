@@ -80,6 +80,13 @@ export const workflowSpecSchema = z
     id: z.string().min(1),
     name: z.string(),
     description: z.string().optional(),
+    version: z
+      .int()
+      .min(1)
+      .optional()
+      .describe(
+        "The saved version this file matches. Left out when the workflow had changes that weren't in a version.",
+      ),
     exportedAt: z.iso.datetime(),
     entryNodeId: z.string().min(1).describe('The id of the trigger that starts the workflow.'),
     nodes: z.array(specNodeSchema),

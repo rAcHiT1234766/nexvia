@@ -29,6 +29,13 @@ describe('toSpec', () => {
     });
   });
 
+  it('records the saved version the workflow matches, and leaves it out otherwise', () => {
+    const saved = toSpec(invoiceApproval, EXPORTED_AT, 3);
+
+    expect(saved.ok && saved.spec.version).toBe(3);
+    expect(exportSpec(invoiceApproval).version).toBeUndefined();
+  });
+
   it('turns edges into next: one target, a target per branch, or null at the end', () => {
     const spec = exportSpec(invoiceApproval);
 

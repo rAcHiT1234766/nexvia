@@ -12,6 +12,7 @@ A workflow that emails a manager about large orders and sends small ones straigh
   "id": "wf_k3n9x2",
   "name": "Large order check",
   "description": "Orders over 500 need a manager's sign-off.",
+  "version": 2,
   "exportedAt": "2026-11-21T10:15:00.000Z",
   "entryNodeId": "n_order_placed",
   "nodes": [
@@ -74,16 +75,17 @@ A workflow that emails a manager about large orders and sends small ones straigh
 
 ## Top-level fields
 
-| Field         | Required | Description                                                                                |
-| ------------- | -------- | ------------------------------------------------------------------------------------------ |
-| `specVersion` | Yes      | Always `"1.0.0"` for this version of the format. See [Versioning](#versioning).            |
-| `id`          | Yes      | The workflow's id. Stays the same across exports of the same workflow.                     |
-| `name`        | Yes      | The workflow's name. May be empty.                                                         |
-| `description` | No       | What the workflow is for. Left out when blank.                                             |
-| `exportedAt`  | Yes      | When the file was exported, as an ISO 8601 UTC timestamp such as `2026-11-21T10:15:00Z`.   |
-| `entryNodeId` | Yes      | The id of the trigger that starts the workflow. It must be one of the nodes and a trigger. |
-| `nodes`       | Yes      | Every step in the workflow. See [Nodes](#nodes).                                           |
-| `layout`      | No       | Canvas positions by node id. See [Layout](#layout).                                        |
+| Field         | Required | Description                                                                                                                             |
+| ------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `specVersion` | Yes      | Always `"1.0.0"` for this version of the format. See [Versioning](#versioning).                                                         |
+| `id`          | Yes      | The workflow's id. Stays the same across exports of the same workflow.                                                                  |
+| `name`        | Yes      | The workflow's name. May be empty.                                                                                                      |
+| `description` | No       | What the workflow is for. Left out when blank.                                                                                          |
+| `version`     | No       | The number of the saved version this file matches, such as `2`. Left out when the workflow had changes that weren't saved in a version. |
+| `exportedAt`  | Yes      | When the file was exported, as an ISO 8601 UTC timestamp such as `2026-11-21T10:15:00Z`.                                                |
+| `entryNodeId` | Yes      | The id of the trigger that starts the workflow. It must be one of the nodes and a trigger.                                              |
+| `nodes`       | Yes      | Every step in the workflow. See [Nodes](#nodes).                                                                                        |
+| `layout`      | No       | Canvas positions by node id. See [Layout](#layout).                                                                                     |
 
 ## Nodes
 
@@ -166,7 +168,7 @@ The editor's test data is left out, because it only matters while designing: a t
 
 ## Ordering
 
-Exports are stable, so they diff cleanly in version control. Nodes are listed breadth-first from the entry node, following a condition's `true` branch before its `false` branch. The order never depends on when steps or connections were added. Only `exportedAt` changes between two exports of the same workflow.
+Exports are stable, so they diff cleanly in version control. Nodes are listed breadth-first from the entry node, following a condition's `true` branch before its `false` branch. The order never depends on when steps or connections were added. Between two exports of the same workflow, only `exportedAt` changes, plus `version` if a version was saved in between.
 
 ## Import
 
@@ -174,7 +176,7 @@ FlowCanvas imports any file that matches this spec. It checks the same rules as 
 
 The JSON Schema rejects fields it doesn't know about. Import is more forgiving and ignores them, so a file written by a newer tool can still be opened.
 
-Importing a file that FlowCanvas exported and exporting it again gives the same file, apart from `exportedAt`.
+Importing a file that FlowCanvas exported and exporting it again gives the same file, apart from `exportedAt` and `version`. Version history stays in the browser it was saved in, so an imported workflow gets a `version` again once a version of it is saved.
 
 ## Versioning
 

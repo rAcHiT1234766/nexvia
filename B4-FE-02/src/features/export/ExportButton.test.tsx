@@ -41,6 +41,19 @@ describe('ExportButton', () => {
     );
   });
 
+  it('includes the version number only while the workflow matches that version', () => {
+    const button = renderButton(invoiceApproval);
+    useWorkflowStore.getState().saveVersion();
+
+    fireEvent.click(button);
+    expect(screen.getByRole('dialog')).toHaveTextContent('"version": 1');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+    useWorkflowStore.getState().updateWorkflowMeta({ name: 'Invoice sign-off' });
+    fireEvent.click(button);
+    expect(screen.getByRole('dialog')).not.toHaveTextContent('"version"');
+  });
+
   it('previews the exported JSON with a download named after the workflow', () => {
     fireEvent.click(renderButton(invoiceApproval));
 

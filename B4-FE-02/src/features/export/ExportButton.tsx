@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { buttonClassName } from '@/components/buttonClassName';
 import { toSpec, type ToSpecResult } from '@/domain/spec/toSpec';
 import { validateWorkflow } from '@/domain/validation/validateWorkflow';
+import { hasChangesSince } from '@/domain/versioning/version';
 import { useValidation } from '@/features/validation/validationContext';
 import { formatCount } from '@/lib/formatCount';
 import { showToast } from '@/lib/toast';
@@ -21,14 +22,18 @@ export function ExportButton() {
   const isBlocked = errorCount > 0;
 
   const handleClick = () => {
-    const workflow = toWorkflow(useWorkflowStore.getState());
+    const state = useWorkflowStore.getState();
+    const workflow = toWorkflow(state);
     // Checked again on click, since the shared result can be a moment behind the latest edit.
     const currentErrorCount = validateWorkflow(workflow).errorCount;
     if (currentErrorCount > 0) {
       showToast(blockedMessage(currentErrorCount));
       return;
     }
-    setResult(toSpec(workflow, new Date().toISOString()));
+    // A version number is only included when the file is exactly that version.
+    const latest = state.versionsByWorkflowId[workflow.id]?.at(-1);
+    const version = latest && !hasChangesSince(workflow, latest) ? latest.number : undefined;
+    setResult(toSpec(workflow, new Date().toISOString(), version));
   };
 
   // aria-disabled rather than disabled, so the button stays focusable and can explain itself.

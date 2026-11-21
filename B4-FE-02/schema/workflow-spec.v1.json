@@ -16,6 +16,12 @@
     "description": {
       "type": "string"
     },
+    "version": {
+      "description": "The saved version this file matches. Left out when the workflow had changes that weren't in a version.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
     "exportedAt": {
       "type": "string",
       "format": "date-time",
