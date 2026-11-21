@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 
-import { buttonClassName } from '@/components/buttonClassName';
+import { Button } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
 import type { Workflow } from '@/domain/types';
 import { describeDiff } from '@/domain/versioning/describeDiff';
@@ -77,17 +77,7 @@ export function CompareDialog({ versions, initialFromId, onClose }: CompareDialo
     <Dialog
       title="Compare versions"
       onClose={onClose}
-      actions={
-        canShowOnCanvas && (
-          <button
-            type="button"
-            onClick={handleShowOnCanvas}
-            className={buttonClassName('secondary')}
-          >
-            Show on canvas
-          </button>
-        )
-      }
+      actions={canShowOnCanvas && <Button onClick={handleShowOnCanvas}>Show on canvas</Button>}
     >
       <div className="grid grid-cols-2 gap-3">
         <SelectField label="From" value={fromId} options={options} onChange={setFromId} />

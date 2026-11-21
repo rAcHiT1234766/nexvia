@@ -98,7 +98,7 @@ export function VariableMenu({ fieldLabel, onPick }: VariableMenuProps) {
         aria-label={`Insert a variable into ${fieldLabel}`}
         title="Insert a variable"
         onClick={() => setIsOpen(!isOpen)}
-        className="shrink-0 rounded-md border border-neutral-300 bg-white p-1.5 text-neutral-500 hover:bg-neutral-50 hover:text-neutral-700 focus-visible:outline-2 focus-visible:outline-accent-500 aria-expanded:bg-accent-50 aria-expanded:text-accent-700"
+        className="shrink-0 rounded-md border border-neutral-300 bg-white p-1.5 text-neutral-500 hover:bg-neutral-50 hover:text-neutral-700 aria-expanded:bg-accent-50 aria-expanded:text-accent-700"
       >
         <Braces className="size-4" aria-hidden />
       </button>

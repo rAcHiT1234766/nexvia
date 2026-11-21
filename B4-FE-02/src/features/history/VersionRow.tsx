@@ -1,3 +1,4 @@
+import { Button } from '@/components/Button';
 import type { WorkflowVersion } from '@/domain/versioning/version';
 import { formatDateTime } from '@/lib/formatDateTime';
 
@@ -8,9 +9,6 @@ interface VersionRowProps {
   onCompare: () => void;
   onRestore: () => void;
 }
-
-const actionClassName =
-  'rounded-sm px-2 py-1 text-xs font-medium text-accent-700 hover:bg-accent-50 focus-visible:outline-2 focus-visible:outline-accent-500';
 
 export function VersionRow({
   version,
@@ -34,13 +32,13 @@ export function VersionRow({
       <time dateTime={createdAt} className="shrink-0 text-xs text-neutral-500">
         {formatDateTime(createdAt)}
       </time>
-      <button type="button" onClick={onCompare} className={actionClassName}>
+      <Button variant="ghost" size="sm" onClick={onCompare}>
         Compare<span className="sr-only"> v{number}</span>
-      </button>
+      </Button>
       {canRestore && (
-        <button type="button" onClick={onRestore} className={actionClassName}>
+        <Button variant="ghost" size="sm" onClick={onRestore}>
           Restore<span className="sr-only"> v{number}</span>
-        </button>
+        </Button>
       )}
     </li>
   );

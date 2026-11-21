@@ -24,7 +24,7 @@ export function SampleList() {
             <button
               type="button"
               onClick={() => handleLoad(sample)}
-              className="w-full rounded-lg border border-neutral-200 bg-white p-2.5 text-left hover:border-neutral-300 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-accent-500"
+              className="w-full rounded-lg border border-neutral-200 bg-white p-2.5 text-left hover:border-neutral-300 hover:bg-neutral-50"
             >
               <span className="block text-sm font-medium text-neutral-900">{sample.name}</span>
               <span className="block text-xs text-neutral-500">{sample.description}</span>

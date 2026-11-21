@@ -1,7 +1,7 @@
 import { clsx } from 'clsx';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 
-import { buttonClassName } from './buttonClassName';
+import { Button } from './Button';
 
 interface DialogProps {
   title: string;
@@ -60,13 +60,7 @@ export function Dialog({
         {children}
         <footer className="flex justify-end gap-2">
           {actions}
-          <button
-            type="button"
-            onClick={() => dialogRef.current?.close()}
-            className={buttonClassName('secondary')}
-          >
-            {closeLabel}
-          </button>
+          <Button onClick={() => dialogRef.current?.close()}>{closeLabel}</Button>
         </footer>
       </div>
     </dialog>

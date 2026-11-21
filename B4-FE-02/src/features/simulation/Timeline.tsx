@@ -35,7 +35,7 @@ export function Timeline({ run }: { run: SimulationRun }) {
               aria-current={isCurrent ? 'step' : undefined}
               onClick={() => setCursor(step.index)}
               className={clsx(
-                'flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm focus-visible:outline-2 focus-visible:outline-accent-500',
+                'flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm focus-visible:-outline-offset-2',
                 isCurrent ? 'bg-accent-50 ring-1 ring-accent-300' : 'hover:bg-neutral-50',
               )}
             >

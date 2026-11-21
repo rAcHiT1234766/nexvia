@@ -1,6 +1,8 @@
 import { Play, Save, Trash2 } from 'lucide-react';
 import { useId, useState } from 'react';
 
+import { Button } from '@/components/Button';
+import { IconButton } from '@/components/IconButton';
 import type { TestCase } from '@/domain/simulation/testCase';
 import { showToast } from '@/lib/toast';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
@@ -10,9 +12,6 @@ import { useStartSimulation } from './useStartSimulation';
 
 // One shared empty list, so the selector returns the same value until test cases are saved.
 const NO_TEST_CASES: TestCase[] = [];
-
-const rowButtonClassName =
-  'inline-flex size-7 shrink-0 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-accent-500';
 
 interface TestCaseListProps {
   event: string;
@@ -41,16 +40,15 @@ export function TestCaseList({ event, saveBlockedReason }: TestCaseListProps) {
         <h3 id={headingId} className="text-xs font-semibold text-neutral-700">
           Saved test cases
         </h3>
-        <button
-          type="button"
-          aria-disabled={saveBlockedReason !== undefined}
-          title={saveBlockedReason}
+        <Button
+          variant="ghost"
+          size="sm"
+          icon={Save}
+          blockedReason={saveBlockedReason}
           onClick={() => (saveBlockedReason ? showToast(saveBlockedReason) : setIsSaving(true))}
-          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-accent-700 hover:bg-accent-50 focus-visible:outline-2 focus-visible:outline-accent-500 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
         >
-          <Save className="size-3.5" aria-hidden />
           Save current event
-        </button>
+        </Button>
       </div>
       {testCases.length === 0 ? (
         <p className="mt-1 text-xs text-neutral-500">Save a mock event to run it again later.</p>
@@ -61,24 +59,19 @@ export function TestCaseList({ event, saveBlockedReason }: TestCaseListProps) {
               <span className="min-w-0 flex-1 truncate text-sm text-neutral-800">
                 {testCase.name}
               </span>
-              <button
-                type="button"
-                title={`Run ${testCase.name}`}
+              <IconButton
+                label={`Run ${testCase.name}`}
+                icon={Play}
+                size="sm"
                 onClick={() => runTestCase(testCase)}
-                className={rowButtonClassName}
-              >
-                <Play className="size-4" aria-hidden />
-                <span className="sr-only">Run {testCase.name}</span>
-              </button>
-              <button
-                type="button"
-                title={`Delete ${testCase.name}`}
+              />
+              <IconButton
+                label={`Delete ${testCase.name}`}
+                icon={Trash2}
+                tone="danger"
+                size="sm"
                 onClick={() => deleteTestCase(testCase.id)}
-                className={rowButtonClassName}
-              >
-                <Trash2 className="size-4" aria-hidden />
-                <span className="sr-only">Delete {testCase.name}</span>
-              </button>
+              />
             </li>
           ))}
         </ul>

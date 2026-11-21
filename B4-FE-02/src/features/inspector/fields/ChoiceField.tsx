@@ -27,7 +27,7 @@ export function ChoiceField<TValue extends string>({
           <label
             key={option.value}
             className={clsx(
-              'flex-1 cursor-pointer rounded-sm px-2 py-1 text-center text-sm has-focus-visible:outline-2 has-focus-visible:outline-accent-500',
+              'flex-1 cursor-pointer rounded-sm px-2 py-1 text-center text-sm has-focus-visible:outline-2 has-focus-visible:outline-accent-600',
               option.value === value
                 ? 'bg-white font-medium text-neutral-900 shadow-sm'
                 : 'text-neutral-600 hover:text-neutral-900',

@@ -1,5 +1,7 @@
 import { Panel } from '@xyflow/react';
 
+import { Button } from '@/components/Button';
+
 import { useCanvasComparison } from './canvasComparisonContext';
 
 export function ComparisonBanner() {
@@ -25,13 +27,9 @@ export function ComparisonBanner() {
         <span>
           Steps changed since v{version.number}: {summary || 'none'}
         </span>
-        <button
-          type="button"
-          onClick={hide}
-          className="rounded-full px-3 py-1 text-xs font-medium text-accent-700 hover:bg-accent-50 focus-visible:outline-2 focus-visible:outline-accent-500"
-        >
+        <Button variant="ghost" size="sm" onClick={hide} className="rounded-full">
           Hide
-        </button>
+        </Button>
       </div>
     </Panel>
   );

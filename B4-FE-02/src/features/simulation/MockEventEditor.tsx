@@ -1,6 +1,6 @@
 import { Play } from 'lucide-react';
 
-import { buttonClassName } from '@/components/buttonClassName';
+import { Button } from '@/components/Button';
 import { TextAreaField } from '@/features/inspector/fields/TextAreaField';
 import { selectMockEventText } from '@/store/simulationSlice';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
@@ -36,25 +36,15 @@ export function MockEventEditor() {
           instant on a simulated clock.
         </p>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            aria-disabled={runBlockedReason !== undefined}
-            title={runBlockedReason}
+          <Button
+            variant="primary"
+            icon={Play}
+            blockedReason={runBlockedReason}
             onClick={startSimulation}
-            className={buttonClassName('primary')}
           >
-            <Play className="size-4" aria-hidden />
             Run simulation
-          </button>
-          {hasDraft && (
-            <button
-              type="button"
-              onClick={() => setMockEventDraft(null)}
-              className={buttonClassName('secondary')}
-            >
-              Use sample payload
-            </button>
-          )}
+          </Button>
+          {hasDraft && <Button onClick={() => setMockEventDraft(null)}>Use sample payload</Button>}
         </div>
       </div>
       <TestCaseList event={text} saveBlockedReason={invalidEventReason} />

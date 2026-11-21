@@ -38,7 +38,7 @@ function ProblemRow({ issue, onReveal }: ProblemRowProps) {
         <button
           type="button"
           onClick={() => onReveal(issue.nodeIds)}
-          className={clsx(rowClassName, 'hover:bg-neutral-50 focus-visible:bg-neutral-50')}
+          className={clsx(rowClassName, 'hover:bg-neutral-50 focus-visible:-outline-offset-2')}
         >
           {content}
         </button>

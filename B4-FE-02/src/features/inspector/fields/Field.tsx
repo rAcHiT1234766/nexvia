@@ -16,7 +16,7 @@ export interface ControlProps {
 
 export function controlClassName(error: string | undefined, className?: string): string {
   return clsx(
-    'w-full min-w-0 rounded-md border bg-white px-2.5 py-1.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-2 focus:outline-accent-500',
+    'w-full min-w-0 rounded-md border bg-white px-2.5 py-1.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-accent-600 focus:outline-3 focus:outline-offset-0 focus:outline-accent-600/20',
     error ? 'border-danger-400' : 'border-neutral-300',
     className,
   );

@@ -1,7 +1,7 @@
 import { Copy, Download } from 'lucide-react';
 import { useState } from 'react';
 
-import { buttonClassName } from '@/components/buttonClassName';
+import { Button } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
 import type { ToSpecResult } from '@/domain/spec/toSpec';
 import { downloadJsonFile } from '@/lib/downloadJsonFile';
@@ -38,18 +38,12 @@ function ExportPreview({ json, fileName }: { json: string; fileName: string }) {
         {json}
       </pre>
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => downloadJsonFile(fileName, json)}
-          className={buttonClassName('primary')}
-        >
-          <Download className="size-4" aria-hidden />
+        <Button variant="primary" icon={Download} onClick={() => downloadJsonFile(fileName, json)}>
           Download {fileName}
-        </button>
-        <button type="button" onClick={handleCopy} className={buttonClassName('secondary')}>
-          <Copy className="size-4" aria-hidden />
+        </Button>
+        <Button icon={Copy} onClick={handleCopy}>
           Copy JSON
-        </button>
+        </Button>
         <p role="status" className="text-sm text-neutral-600">
           {copyMessages[copyStatus]}
         </p>

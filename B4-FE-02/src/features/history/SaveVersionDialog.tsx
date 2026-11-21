@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from 'react';
 
-import { buttonClassName } from '@/components/buttonClassName';
+import { Button } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
 import { TextField } from '@/features/inspector/fields/TextField';
 import { showToast } from '@/lib/toast';
@@ -33,9 +33,9 @@ export function SaveVersionDialog({ versionNumber, onClose }: SaveVersionDialogP
       closeLabel="Cancel"
       onClose={onClose}
       actions={
-        <button type="submit" form={formId} className={buttonClassName('primary')}>
+        <Button type="submit" form={formId} variant="primary">
           Save version
-        </button>
+        </Button>
       }
     >
       <form id={formId} onSubmit={handleSubmit}>

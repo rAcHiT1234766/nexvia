@@ -50,7 +50,7 @@ function PaletteItem({ kind, isDisabled, onAdd }: PaletteItemProps) {
       draggable={!isDisabled}
       onDragStart={(event) => startPaletteDrag(event, kind)}
       onClick={() => onAdd(kind)}
-      className="flex w-full cursor-grab items-start gap-3 rounded-lg border border-neutral-200 bg-white p-2.5 text-left hover:border-neutral-300 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-accent-500 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-neutral-200 disabled:hover:bg-white"
+      className="flex w-full cursor-grab items-start gap-3 rounded-lg border border-neutral-200 bg-white p-2.5 text-left hover:border-neutral-300 hover:bg-neutral-50 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-neutral-200 disabled:hover:bg-white"
     >
       <NodeIcon kind={kind} />
       <span>

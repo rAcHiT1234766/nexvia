@@ -1,7 +1,7 @@
 import { FileDown } from 'lucide-react';
 import { useState } from 'react';
 
-import { buttonClassName } from '@/components/buttonClassName';
+import { Button } from '@/components/Button';
 import { toSpec, type ToSpecResult } from '@/domain/spec/toSpec';
 import { hasChangesSince } from '@/domain/versioning/version';
 import { useErrorGate } from '@/features/validation/useErrorGate';
@@ -24,19 +24,11 @@ export function ExportButton() {
     setResult(toSpec(workflow, new Date().toISOString(), version));
   };
 
-  // aria-disabled rather than disabled, so the button stays focusable and can explain itself.
   return (
     <>
-      <button
-        type="button"
-        aria-disabled={blockedReason !== undefined}
-        title={blockedReason}
-        onClick={handleClick}
-        className={buttonClassName('primary')}
-      >
-        <FileDown className="size-4" aria-hidden />
+      <Button variant="primary" icon={FileDown} blockedReason={blockedReason} onClick={handleClick}>
         Export
-      </button>
+      </Button>
       {result && <ExportDialog result={result} onClose={() => setResult(null)} />}
     </>
   );

@@ -1,6 +1,6 @@
 import { Play, Square } from 'lucide-react';
 
-import { buttonClassName } from '@/components/buttonClassName';
+import { Button } from '@/components/Button';
 import { selectIsSimulating } from '@/store/simulationSlice';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
@@ -14,22 +14,14 @@ export function SimulateButton() {
 
   if (isSimulating) {
     return (
-      <button type="button" onClick={stopSimulation} className={buttonClassName('secondary')}>
-        <Square className="size-4" aria-hidden />
+      <Button icon={Square} onClick={stopSimulation}>
         Exit simulation
-      </button>
+      </Button>
     );
   }
   return (
-    <button
-      type="button"
-      aria-disabled={blockedReason !== undefined}
-      title={blockedReason}
-      onClick={startSimulation}
-      className={buttonClassName('secondary')}
-    >
-      <Play className="size-4" aria-hidden />
+    <Button icon={Play} blockedReason={blockedReason} onClick={startSimulation}>
       Simulate
-    </button>
+    </Button>
   );
 }

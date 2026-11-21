@@ -1,7 +1,7 @@
 import { Save } from 'lucide-react';
 import { useState } from 'react';
 
-import { buttonClassName } from '@/components/buttonClassName';
+import { Button } from '@/components/Button';
 import { showToast } from '@/lib/toast';
 
 import { SaveVersionDialog } from './SaveVersionDialog';
@@ -32,16 +32,13 @@ export function SaveVersionButton() {
           {latest ? `Changes since v${latest.number}` : 'No versions yet'}
         </span>
       )}
-      <button
-        type="button"
-        aria-disabled={!hasUnsavedChanges}
-        title={hasUnsavedChanges ? undefined : nothingToSave}
+      <Button
+        icon={Save}
+        blockedReason={hasUnsavedChanges ? undefined : nothingToSave}
         onClick={handleClick}
-        className={buttonClassName('secondary')}
       >
-        <Save className="size-4" aria-hidden />
         Save version
-      </button>
+      </Button>
       {isDialogOpen && (
         <SaveVersionDialog
           versionNumber={(latest?.number ?? 0) + 1}
