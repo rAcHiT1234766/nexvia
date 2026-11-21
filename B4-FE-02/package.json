@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "test": "jest",
     "test:coverage": "jest --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "schema": "tsx --tsconfig tsconfig.scripts.json scripts/generate-schema.ts && prettier --write schema"
   },
   "dependencies": {
     "@xyflow/react": "^12.12.1",
