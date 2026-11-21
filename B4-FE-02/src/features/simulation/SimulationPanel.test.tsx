@@ -1,0 +1,98 @@
+/**
+ * @jest-environment jsdom
+ */
+
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import type { ReactNode } from 'react';
+
+import { testNode, testWorkflow } from '@/domain/testing/testWorkflow';
+import type { Workflow } from '@/domain/types';
+import { validateWorkflow } from '@/domain/validation/validateWorkflow';
+import { CanvasComparisonProvider } from '@/features/history/CanvasComparisonProvider';
+import { ValidationContext } from '@/features/validation/validationContext';
+import { useToastStore } from '@/lib/toast';
+import { invoiceApproval } from '@/samples/invoiceApproval';
+import { useWorkflowStore } from '@/store/useWorkflowStore';
+
+import { SimulationPanel } from './SimulationPanel';
+
+const store = () => useWorkflowStore.getState();
+const lastToast = () => useToastStore.getState().toasts.at(-1)?.message;
+
+function renderPanel(workflow: Workflow) {
+  store().loadWorkflow(workflow);
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <ValidationContext value={validateWorkflow(workflow)}>
+      <CanvasComparisonProvider>{children}</CanvasComparisonProvider>
+    </ValidationContext>
+  );
+  render(<SimulationPanel />, { wrapper });
+}
+
+function runWith(event: unknown) {
+  fireEvent.change(screen.getByLabelText('Mock event'), {
+    target: { value: JSON.stringify(event) },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Run simulation' }));
+}
+
+const timeline = () => within(screen.getByRole('list', { name: 'Steps' }));
+const stepNames = () =>
+  timeline()
+    .getAllByRole('button')
+    .map((step) => step.textContent);
+
+beforeEach(() => {
+  useWorkflowStore.setState(useWorkflowStore.getInitialState(), true);
+  useToastStore.setState({ toasts: [] });
+});
+
+describe('SimulationPanel', () => {
+  it("starts from the trigger's sample payload", () => {
+    renderPanel(invoiceApproval);
+
+    expect(screen.getByLabelText('Mock event')).toHaveDisplayValue(/"id": "INV-1042"/);
+  });
+
+  it('lists the Yes branch for a large invoice and the No branch for a small one', () => {
+    renderPanel(invoiceApproval);
+
+    runWith({ invoice: { id: 'INV-1', amount: 15000 }, approver: { email: 'a@b.co' } });
+    expect(stepNames()[1]).toMatch(/Amount over 10,000\?Yes/);
+    expect(stepNames()[2]).toMatch(/Ask manager to approve/);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Exit simulation' }));
+    runWith({ invoice: { id: 'INV-2', amount: 5000 } });
+    expect(stepNames()[1]).toMatch(/Amount over 10,000\?No/);
+    expect(stepNames()[2]).toMatch(/Prepare bank transfer/);
+  });
+
+  it('shows the step that was clicked and pauses there', () => {
+    renderPanel(invoiceApproval);
+    runWith({ invoice: { id: 'INV-1', amount: 15000 }, approver: { email: 'a@b.co' } });
+
+    fireEvent.click(timeline().getByRole('button', { name: /Ask manager to approve/ }));
+
+    expect(store()).toMatchObject({ cursor: 2, isPlaying: false });
+    expect(screen.getByText('Step 3 of 6')).toBeInTheDocument();
+  });
+
+  it("doesn't run a mock event that isn't valid JSON", () => {
+    renderPanel(invoiceApproval);
+
+    fireEvent.change(screen.getByLabelText('Mock event'), { target: { value: '{ "invoice": ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Run simulation' }));
+
+    expect(screen.getByText(/^This isn't valid JSON/)).toBeInTheDocument();
+    expect(store().run).toBeNull();
+  });
+
+  it('refuses to run while the workflow has errors', () => {
+    renderPanel(testWorkflow([testNode('start', 'trigger'), testNode('send', 'action')]));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Run simulation' }));
+
+    expect(store().run).toBeNull();
+    expect(lastToast()).toMatch(/^Fix the \d+ errors in the Problems panel before simulating\.$/);
+  });
+});
