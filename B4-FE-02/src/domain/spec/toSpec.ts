@@ -1,0 +1,85 @@
+import { buildGraph, type Graph } from '../graph';
+import { toNodeSpecConfig } from '../nodes/registry';
+import type { NodeKind, Workflow, WorkflowNode } from '../types';
+
+import { buildNext, listNextTargets, type SpecNext } from './next';
+import { formatSpecIssues } from './specIssues';
+import { SPEC_VERSION, workflowSpecSchema, type WorkflowSpec } from './specSchema';
+
+export type ToSpecResult = { ok: true; spec: WorkflowSpec } | { ok: false; errors: string[] };
+
+interface OrderableNode {
+  id: string;
+  type: NodeKind;
+  next: SpecNext;
+}
+
+function nextFor(node: WorkflowNode, graph: Graph): SpecNext {
+  const outgoing = graph.outgoing.get(node.id) ?? [];
+  return buildNext(
+    node.kind,
+    (handle) => outgoing.find((edge) => edge.sourceHandle === handle)?.target ?? null,
+  );
+}
+
+// Breadth-first from the trigger, following outputs in order (Yes before No), then any nodes
+// that can't be reached, by id. The order never depends on when nodes or edges were drawn.
+function orderFromEntry<TNode extends OrderableNode>(nodes: TNode[], entryNodeId: string) {
+  const nodeById = new Map(nodes.map((node) => [node.id, node]));
+  const orderedIds = new Set(nodeById.has(entryNodeId) ? [entryNodeId] : []);
+  // Iterating a Set also visits values added during the loop.
+  for (const id of orderedIds) {
+    const node = nodeById.get(id);
+    for (const [, target] of node ? listNextTargets(node.type, node.next) : []) {
+      if (target !== null && nodeById.has(target)) {
+        orderedIds.add(target);
+      }
+    }
+  }
+  // Ids are unique, so the comparison never needs to return 0.
+  const rest = nodes
+    .filter((node) => !orderedIds.has(node.id))
+    .sort((a, b) => (a.id < b.id ? -1 : 1));
+  return [...[...orderedIds].flatMap((id) => nodeById.get(id) ?? []), ...rest];
+}
+
+/**
+ * Converts a workflow into the export spec: transitions come from the edges, design-time data
+ * such as test payloads is left out, and positions go into the separate `layout` section.
+ * The result is checked against the spec schema before it's returned.
+ */
+export function toSpec(workflow: Workflow, exportedAt: string): ToSpecResult {
+  const graph = buildGraph(workflow);
+  const entryNodeId = workflow.nodes.find((node) => node.kind === 'trigger')?.id ?? '';
+  const nodes = orderFromEntry(
+    workflow.nodes.map((node) => ({
+      id: node.id,
+      type: node.kind,
+      name: node.name,
+      description: node.description || undefined,
+      config: toNodeSpecConfig(node),
+      next: nextFor(node, graph),
+    })),
+    entryNodeId,
+  );
+  const layout = Object.fromEntries(
+    nodes.flatMap(({ id }) => {
+      const position = graph.nodeById.get(id)?.position;
+      return position ? [[id, { x: Math.round(position.x), y: Math.round(position.y) }]] : [];
+    }),
+  );
+
+  const result = workflowSpecSchema.safeParse({
+    specVersion: SPEC_VERSION,
+    id: workflow.id,
+    name: workflow.name,
+    description: workflow.description || undefined,
+    exportedAt,
+    entryNodeId,
+    nodes,
+    layout,
+  });
+  return result.success
+    ? { ok: true, spec: result.data }
+    : { ok: false, errors: formatSpecIssues(result.error) };
+}

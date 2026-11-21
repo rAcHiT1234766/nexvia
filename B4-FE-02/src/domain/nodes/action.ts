@@ -23,23 +23,39 @@ const keyValueListSchema = z.array(keyValuePairSchema);
 
 // Settings for every action type are kept so switching types in the inspector doesn't lose
 // input. The export only includes the settings for the chosen type.
+const httpSettingsSchema = z.object({
+  method: z.enum(httpMethods),
+  url: z.string(),
+  headers: keyValueListSchema,
+  query: keyValueListSchema,
+  body: z.string(),
+});
+const emailSettingsSchema = z.object({ to: z.string(), subject: z.string(), body: z.string() });
+const recordSettingsSchema = z.object({
+  entity: z.string(),
+  recordId: z.string(),
+  fields: keyValueListSchema,
+});
+
 export const actionConfigSchema = z.object({
   actionType: z.enum(actionTypes),
-  http: z.object({
-    method: z.enum(httpMethods),
-    url: z.string(),
-    headers: keyValueListSchema,
-    query: keyValueListSchema,
-    body: z.string(),
-  }),
-  email: z.object({ to: z.string(), subject: z.string(), body: z.string() }),
-  record: z.object({ entity: z.string(), recordId: z.string(), fields: keyValueListSchema }),
+  http: httpSettingsSchema,
+  email: emailSettingsSchema,
+  record: recordSettingsSchema,
   // status is null while its field is empty, so a cleared input isn't stored as a made-up code.
   mockResponse: z.object({ status: z.number().nullable(), body: z.string() }),
 });
 
 export type KeyValuePair = z.infer<typeof keyValuePairSchema>;
 export type ActionConfig = z.infer<typeof actionConfigSchema>;
+
+export const actionSpecConfigSchema = z.discriminatedUnion('actionType', [
+  z.object({ actionType: z.literal('http_request'), http: httpSettingsSchema }),
+  z.object({ actionType: z.literal('send_email'), email: emailSettingsSchema }),
+  z.object({ actionType: z.literal('update_record'), record: recordSettingsSchema }),
+]);
+
+export type ActionSpecConfig = z.infer<typeof actionSpecConfigSchema>;
 
 function validateHttp({ url, headers, query, body }: ActionConfig['http']): ConfigIssue[] {
   return [
@@ -128,17 +144,32 @@ function listTemplates({ actionType, http, email, record }: ActionConfig): strin
   }
 }
 
-export const actionDefinition: NodeDefinition<ActionConfig> = {
-  label: 'Action',
-  acceptsInput: true,
-  outputHandles: ['out'],
-  createDefaultConfig: () => ({
+function toActionSpec({ actionType, http, email, record }: ActionConfig): ActionSpecConfig {
+  switch (actionType) {
+    case 'http_request':
+      return { actionType, http };
+    case 'send_email':
+      return { actionType, email };
+    case 'update_record':
+      return { actionType, record };
+  }
+}
+
+function createDefaultAction(): ActionConfig {
+  return {
     actionType: 'http_request',
     http: { method: 'GET', url: '', headers: [], query: [], body: '' },
     email: { to: '', subject: '', body: '' },
     record: { entity: '', recordId: '', fields: [] },
     mockResponse: { status: 200, body: '{}' },
-  }),
+  };
+}
+
+export const actionDefinition: NodeDefinition<ActionConfig, ActionSpecConfig> = {
+  label: 'Action',
+  acceptsInput: true,
+  outputHandles: ['out'],
+  createDefaultConfig: createDefaultAction,
   validateConfig: validateAction,
   // In a run, an action outputs its mock response with the body parsed.
   describeOutput: ({ mockResponse }) => ({
@@ -146,4 +177,6 @@ export const actionDefinition: NodeDefinition<ActionConfig> = {
     body: tryParseJson(mockResponse.body),
   }),
   collectReferences: (config) => listTemplates(config).flatMap(extractReferences),
+  toSpecConfig: toActionSpec,
+  fromSpecConfig: (specConfig) => ({ ...createDefaultAction(), ...specConfig }),
 };

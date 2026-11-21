@@ -1,12 +1,12 @@
 import type { ConfigByKind, NodeKind } from '../types';
 
-import { actionDefinition } from './action';
-import { conditionDefinition } from './condition';
+import { actionDefinition, type ActionSpecConfig } from './action';
+import { conditionDefinition, type ConditionSpecConfig } from './condition';
 import type { ConfigIssue } from './configChecks';
-import { delayDefinition } from './delay';
-import { triggerDefinition } from './trigger';
+import { delayDefinition, type DelaySpecConfig } from './delay';
+import { triggerDefinition, type TriggerSpecConfig } from './trigger';
 
-export interface NodeDefinition<TConfig> {
+export interface NodeDefinition<TConfig, TSpecConfig> {
   label: string;
   acceptsInput: boolean;
   outputHandles: readonly string[];
@@ -18,10 +18,23 @@ export interface NodeDefinition<TConfig> {
   describeOutput: (config: TConfig) => unknown;
   // Variable paths the node reads, such as trigger.order.id, so they can be checked.
   collectReferences: (config: TConfig) => string[];
+  // The exported config holds only what an orchestrator needs to run the step. Importing fills
+  // the design-time settings, such as test data, with defaults.
+  toSpecConfig: (config: TConfig) => TSpecConfig;
+  fromSpecConfig: (specConfig: TSpecConfig) => TConfig;
+}
+
+export interface SpecConfigByKind {
+  trigger: TriggerSpecConfig;
+  condition: ConditionSpecConfig;
+  action: ActionSpecConfig;
+  delay: DelaySpecConfig;
 }
 
 // Keyed by kind, so TypeScript complains if a node type is missing.
-export const nodeDefinitions: { [TKind in NodeKind]: NodeDefinition<ConfigByKind[TKind]> } = {
+export const nodeDefinitions: {
+  [TKind in NodeKind]: NodeDefinition<ConfigByKind[TKind], SpecConfigByKind[TKind]>;
+} = {
   trigger: triggerDefinition,
   condition: conditionDefinition,
   action: actionDefinition,
@@ -44,4 +57,17 @@ export function collectNodeReferences<TKind extends NodeKind>(node: NodeSettings
 
 export function describeNodeOutput<TKind extends NodeKind>(node: NodeSettings<TKind>): unknown {
   return nodeDefinitions[node.kind].describeOutput(node.config);
+}
+
+export function toNodeSpecConfig<TKind extends NodeKind>(
+  node: NodeSettings<TKind>,
+): SpecConfigByKind[TKind] {
+  return nodeDefinitions[node.kind].toSpecConfig(node.config);
+}
+
+export function nodeConfigFromSpec<TKind extends NodeKind>(
+  kind: TKind,
+  specConfig: SpecConfigByKind[TKind],
+): ConfigByKind[TKind] {
+  return nodeDefinitions[kind].fromSpecConfig(specConfig);
 }

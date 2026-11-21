@@ -38,13 +38,39 @@ const conditionRuleSchema = z.object({
   value: z.string(),
 });
 
+const matchModes = ['all', 'any'] as const;
+
 export const conditionConfigSchema = z.object({
-  match: z.enum(['all', 'any']),
+  match: z.enum(matchModes),
   rules: z.array(conditionRuleSchema),
 });
 
 export type ConditionRule = z.infer<typeof conditionRuleSchema>;
 export type ConditionConfig = z.infer<typeof conditionConfigSchema>;
+
+export const conditionSpecConfigSchema = z.object({
+  match: z.enum(matchModes),
+  rules: z
+    .array(
+      z.object({
+        field: z.string().min(1),
+        operator: z.enum(conditionOperators),
+        // Left out for is_empty and is_not_empty, which compare with nothing.
+        value: z.union([z.string(), z.number(), z.boolean()]).optional(),
+      }),
+    )
+    .min(1),
+});
+
+export type ConditionSpecConfig = z.infer<typeof conditionSpecConfigSchema>;
+
+/** Reads a rule's text value as a number or boolean when it looks like one, such as "10000". */
+export function parseRuleValue(text: string): string | number | boolean {
+  if (isNumeric(text)) {
+    return Number(text);
+  }
+  return text === 'true' || text === 'false' ? text === 'true' : text;
+}
 
 export function createEmptyRule(): ConditionRule {
   return { id: createId('r'), field: '', operator: 'equals', value: '' };
@@ -71,7 +97,30 @@ function validateCondition({ rules }: ConditionConfig): ConfigIssue[] {
     : rules.flatMap(validateRule);
 }
 
-export const conditionDefinition: NodeDefinition<ConditionConfig> = {
+function toConditionSpec({ match, rules }: ConditionConfig): ConditionSpecConfig {
+  return {
+    match,
+    rules: rules.map(({ field, operator, value }) =>
+      operatorTakesValue(operator)
+        ? { field, operator, value: parseRuleValue(value) }
+        : { field, operator },
+    ),
+  };
+}
+
+function fromConditionSpec({ match, rules }: ConditionSpecConfig): ConditionConfig {
+  return {
+    match,
+    rules: rules.map(({ field, operator, value }) => ({
+      ...createEmptyRule(),
+      field,
+      operator,
+      value: value === undefined ? '' : String(value),
+    })),
+  };
+}
+
+export const conditionDefinition: NodeDefinition<ConditionConfig, ConditionSpecConfig> = {
   label: 'Condition',
   acceptsInput: true,
   outputHandles: ['true', 'false'],
@@ -83,4 +132,6 @@ export const conditionDefinition: NodeDefinition<ConditionConfig> = {
   // Rule fields are variable paths themselves, picked without the {{ }}.
   collectReferences: ({ rules }) =>
     rules.map((rule) => rule.field).filter((field) => !isBlank(field)),
+  toSpecConfig: toConditionSpec,
+  fromSpecConfig: fromConditionSpec,
 };
