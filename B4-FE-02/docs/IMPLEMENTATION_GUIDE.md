@@ -22,13 +22,14 @@
    - [Phase 4 — Export, Import and JSON Schema](#phase-4--export-import-and-json-schema-fr-6)
    - [Phase 5 — Version History](#phase-5--version-history-fr-4)
    - [Phase 6 — Simulation Engine](#phase-6--simulation-engine-fr-5)
-   - [Phase 7 — Testing and Performance](#phase-7--testing-and-performance)
-   - [Phase 8 — Docs, Deployment and Demo](#phase-8--docs-deployment-and-demo)
+   - [Phase 7 — UI Polish and Design System](#phase-7--ui-polish-and-design-system)
+   - [Phase 8 — Testing and Performance](#phase-8--testing-and-performance)
+   - [Phase 9 — Docs, Deployment and Demo](#phase-9--docs-deployment-and-demo)
 9. [UI Layout and Design](#9-ui-layout-and-design)
 10. [Code Quality Standards](#10-code-quality-standards)
 11. [Git Workflow and Commit Rules](#11-git-workflow-and-commit-rules)
 12. [Working with Claude Code](#12-working-with-claude-code)
-13. [14-Day Schedule](#13-14-day-schedule)
+13. [16-Day Schedule](#13-16-day-schedule)
 14. [Risks and Mitigations](#14-risks-and-mitigations)
 15. [Presentation and Reflection Tips](#15-presentation-and-reflection-tips)
 
@@ -765,7 +766,49 @@ export function evaluateRule(rule: ConditionRule, context: RunContext): RuleResu
 
 **Done when:** AC-5a to AC-5c pass, and engine unit tests cover both branches, failures, delays, template resolution and the step limit.
 
-### Phase 7 — Testing and Performance
+### Phase 7 — UI Polish and Design System
+
+> Added at the project owner's request: a dedicated pass to make FlowCanvas look and feel like a professional product. It comes after simulation, so every screen exists, and before testing, so E2E tests target the final UI. It adds no new features; it makes the existing ones clear, consistent and pleasant to use. §9 stays the reference for layout and colours.
+
+1. **Design tokens.** Define the palette in `src/index.css` with Tailwind's `@theme`: one accent colour, neutral greys, semantic colours (error, warning, success, info), the four node-kind colours, radii, shadows and a type scale. Components use these tokens instead of one-off colour classes or hex values, including SVG strokes (via CSS variables).
+2. **Shared components** in `src/components/`: `Button` (primary, secondary, ghost, danger; icon-only with a tooltip), `Badge`, `Tabs`, `Tooltip`, `Dialog`, `PanelHeader`, `EmptyState` and `Kbd`. Replace hand-styled buttons and headers across the app with them.
+3. **App shell.**
+   - Top bar: logo mark, editable name, status badge, unsaved-changes dot, and grouped actions (Save version, Simulate, Export) with icons and tooltips that name their shortcuts.
+   - Side panels and the bottom panel can be collapsed; the bottom panel has tabs with counts (`Problems (3)`, `Simulation`, `History (5)`).
+   - An onboarding empty state on a blank canvas ("Drag a trigger here, or start from a sample").
+4. **Canvas.**
+   - A refined node card: a kind-coloured accent, icon tile, clear name and summary hierarchy, and consistent status rings for validation and simulation.
+   - Handles with hover and "can connect here" states.
+   - Edges with hover and selected states and clear arrowheads.
+   - Styled controls and minimap that match the tokens.
+5. **Inspector and panels.**
+   - Consistent spacing, section headers and helper text.
+   - Inline errors that stand out without shouting.
+   - Monospace JSON fields.
+   - Readable diff and step views.
+6. **Feedback and motion.**
+   - A toast for every completed action (saved, exported, imported, rolled back).
+   - A confirmation dialog before anything destructive.
+   - Short transitions (150–200 ms) that respect `prefers-reduced-motion`.
+   - Empty, loading and error states for every panel.
+7. **Accessibility pass.**
+   - A visible focus ring on every interactive element and a logical tab order.
+   - WCAG AA text contrast.
+   - Colour is never the only signal.
+   - Run axe on the main screens with `@axe-core/playwright` (ask before adding it).
+8. **Consistency review.** Screenshot every main screen and state at 1280×720 and 1920×1080, fix misalignment, clipping, overflow and truncation, and keep the final screenshots in `docs/screenshots/` for the README.
+
+Dark mode stays a stretch goal (requirements §5). The tokens should make it easy to add later, but it isn't part of this phase.
+
+**Acceptance criteria:**
+- AC-7a: Components take colours, radii and shadows only from the theme tokens.
+- AC-7b: Every interactive element has hover, focus-visible and disabled styles, and a keyboard-only user can build, configure, validate, simulate and export a workflow.
+- AC-7c: axe reports no serious or critical violations on the editor, the Problems, Simulation and History tabs, and the export dialog.
+- AC-7d: The layout has no overlapping, clipped or horizontally scrolling UI from 1280×720 to 1920×1080.
+
+**Done when:** AC-7a to AC-7d pass and the screenshots are committed.
+
+### Phase 8 — Testing and Performance
 
 #### Unit tests (Jest), the bulk of the value
 
@@ -800,7 +843,7 @@ Tips: add `data-testid` attributes on palette items, handles (`handle-<nodeId>-<
 
 React Flow performance basics: memoise custom node components (`React.memo`), keep `nodeTypes`/`edgeTypes` stable, and select only what each node needs from the store.
 
-### Phase 8 — Docs, Deployment and Demo
+### Phase 9 — Docs, Deployment and Demo
 
 1. **README.md:** one-paragraph pitch, a screenshot or GIF, a feature list mapped to milestones, quick start (`npm install`, `npm run dev`), all scripts, project structure, testing, known limitations, next steps.
 2. **docs/ARCHITECTURE.md:** the Mermaid diagram from §3, layer responsibilities, the registry pattern, the simulation "trace then play" design, and the key decisions with trade-offs (Zustand vs Redux, rule builder vs expressions, recursion in DFS).
@@ -918,7 +961,7 @@ test(validation): cover reachability and cycle rules
 
 ---
 
-## 13. 14-Day Schedule
+## 13. 16-Day Schedule
 
 | Day | Focus | Output |
 |---|---|---|
@@ -933,11 +976,13 @@ test(validation): cover reachability and cycle rules
 | 9 | Phase 5 versions, diff, rollback | AC-4 passes |
 | 10 | Phase 6 engine and condition evaluation plus unit tests | Engine done |
 | 11 | Phase 6 playback, animation, step inspector | AC-5 passes |
-| 12 | Phase 7 E2E tests, performance measurement | Test results |
-| 13 | Polish UX, fix bugs, README, architecture and spec docs | Docs done |
-| 14 | Deploy, record demo, prepare presentation | Submission ready |
+| 12 | Phase 7 design tokens, shared components, app shell | |
+| 13 | Phase 7 canvas, inspector and panel polish, accessibility pass | AC-7 passes |
+| 14 | Phase 8 E2E tests, performance measurement | Test results |
+| 15 | Fix bugs, README, architecture and spec docs | Docs done |
+| 16 | Phase 9 deploy, record demo, prepare presentation | Submission ready |
 
-Buffer: you have until **16 Feb 2027**, so stretch goals (undo/redo, auto-layout, BPMN import) can go after day 14.
+Buffer: you have until **16 Feb 2027**, so stretch goals (undo/redo, auto-layout, BPMN import) can go after day 16.
 
 ---
 
