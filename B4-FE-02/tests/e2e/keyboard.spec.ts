@@ -21,12 +21,12 @@ test('a keyboard-only user can build, check, simulate and export a workflow', as
   await page.keyboard.press('Enter');
   await tabTo(page, palette.getByRole('button', { name: /^Action/ }));
   await page.keyboard.press('Enter');
-  await tabTo(page, inspector.getByLabel('URL'));
+  await tabTo(page, inspector.getByRole('textbox', { name: 'URL' }));
   await page.keyboard.type('https://example.com/orders');
 
   await tabTo(page, page.locator('.react-flow__node').filter({ hasText: 'Trigger' }));
   await page.keyboard.press('Enter');
-  await tabTo(page, inspector.getByLabel('Next step'));
+  await tabTo(page, inspector.getByRole('combobox', { name: 'Next step', exact: true }));
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('.react-flow__edge')).toHaveCount(1);
 
