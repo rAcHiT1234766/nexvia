@@ -13,12 +13,17 @@ const statusDisplay = {
   failed: { icon: CircleX, label: 'Failed', className: 'text-red-600' },
 } as const;
 
-export function StepStatusIcon({ status }: Pick<SimulationStep, 'status'>) {
+interface StepStatusIconProps extends Pick<SimulationStep, 'status'> {
+  // Lists only need the icon, with the label kept for screen readers.
+  isLabelVisible?: boolean;
+}
+
+export function StepStatusIcon({ status, isLabelVisible = false }: StepStatusIconProps) {
   const { icon: Icon, label, className } = statusDisplay[status];
   return (
     <>
       <Icon className={`size-4 shrink-0 ${className}`} aria-hidden />
-      <span className="sr-only">{label}</span>
+      <span className={isLabelVisible ? undefined : 'sr-only'}>{label}</span>
     </>
   );
 }

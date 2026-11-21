@@ -1,3 +1,7 @@
+import { StepInspector } from '@/features/simulation/StepInspector';
+import { selectIsSimulating } from '@/store/simulationSlice';
+import { useWorkflowStore } from '@/store/useWorkflowStore';
+
 import { NodeInspector } from './NodeInspector';
 import { useSelectedNode } from './useSelectedNode';
 import { WorkflowSettings } from './WorkflowSettings';
@@ -20,12 +24,15 @@ function InspectorContent() {
 }
 
 export function Inspector() {
+  // Settings can't change during a simulation, so the step on show takes their place.
+  const isSimulating = useWorkflowStore(selectIsSimulating);
+
   return (
     <aside
       aria-label="Inspector"
       className="w-88 shrink-0 overflow-y-auto border-l border-slate-200 bg-white"
     >
-      <InspectorContent />
+      {isSimulating ? <StepInspector /> : <InspectorContent />}
     </aside>
   );
 }
