@@ -2,7 +2,6 @@ import { History } from 'lucide-react';
 import { useState } from 'react';
 
 import { EmptyState } from '@/components/EmptyState';
-
 import { MAX_VERSIONS } from '@/domain/versioning/version';
 
 import { CompareDialog } from './CompareDialog';

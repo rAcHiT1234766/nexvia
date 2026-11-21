@@ -1,7 +1,6 @@
 import { clsx } from 'clsx';
 
 import { Badge, type BadgeTone } from '@/components/Badge';
-
 import { NODE_TAG_CLASS_NAME } from '@/features/canvas/nodeAppearance';
 
 import type { CanvasChange } from './canvasComparisonContext';
