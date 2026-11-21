@@ -1,6 +1,6 @@
 import { invoiceApproval } from '@/samples/invoiceApproval';
 
-import { testEdge, testNode, testWorkflow } from '../testing/testWorkflow';
+import { testEdge, testNode, testWorkflow, withRuleValues } from '../testing/testWorkflow';
 import type { Workflow, WorkflowNode } from '../types';
 
 import { diffWorkflows, hasDifferences } from './diffWorkflows';
@@ -12,20 +12,9 @@ function updateNode(workflow: Workflow, id: string, update: (node: WorkflowNode)
   };
 }
 
-const withRuleValue = (value: string) => (node: WorkflowNode) =>
-  node.kind === 'condition'
-    ? {
-        ...node,
-        config: {
-          ...node.config,
-          rules: node.config.rules.map((rule) => ({ ...rule, value })),
-        },
-      }
-    : node;
-
 describe('diffWorkflows', () => {
   it('finds exactly one change after a condition value is edited (AC-4a)', () => {
-    const edited = updateNode(invoiceApproval, 'n_check_amount', withRuleValue('5000'));
+    const edited = withRuleValues(invoiceApproval, '5000');
 
     expect(diffWorkflows(invoiceApproval, edited)).toEqual({
       workflowChanges: [],

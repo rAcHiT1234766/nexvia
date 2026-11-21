@@ -31,3 +31,21 @@ export function testWorkflow(nodes: WorkflowNode[], edges: WorkflowEdge[] = []):
 export function testContext(nodes: WorkflowNode[], edges: WorkflowEdge[] = []): ValidationContext {
   return buildValidationContext(testWorkflow(nodes, edges));
 }
+
+// A one-field edit, such as raising an amount limit, for tests that compare versions.
+export function withRuleValues(workflow: Workflow, value: string): Workflow {
+  return {
+    ...workflow,
+    nodes: workflow.nodes.map((node) =>
+      node.kind === 'condition'
+        ? {
+            ...node,
+            config: {
+              ...node.config,
+              rules: node.config.rules.map((rule) => ({ ...rule, value })),
+            },
+          }
+        : node,
+    ),
+  };
+}

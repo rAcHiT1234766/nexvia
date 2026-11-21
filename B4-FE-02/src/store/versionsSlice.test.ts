@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-import type { ConditionConfig } from '@/domain/nodes/condition';
+import { withRuleValues } from '@/domain/testing/testWorkflow';
 import { MAX_VERSIONS } from '@/domain/versioning/version';
 import { invoiceApproval } from '@/samples/invoiceApproval';
 import { orderFulfilment } from '@/samples/orderFulfilment';
@@ -12,18 +12,8 @@ import { toWorkflow } from './workflowMapping';
 
 const store = () => useWorkflowStore.getState();
 const history = () => store().versionsByWorkflowId[store().meta.id] ?? [];
-
-function setAmountLimit(value: string) {
-  const node = store().nodes.find((candidate) => candidate.id === 'n_check_amount');
-  if (node?.data.kind !== 'condition') {
-    throw new Error('The invoice sample has no amount check');
-  }
-  const config: ConditionConfig = {
-    ...node.data.config,
-    rules: node.data.config.rules.map((rule) => ({ ...rule, value })),
-  };
-  store().updateNodeData(node.id, { ...node.data, config });
-}
+const setAmountLimit = (value: string) =>
+  store().loadWorkflow(withRuleValues(invoiceApproval, value));
 
 beforeEach(() => {
   useWorkflowStore.setState(useWorkflowStore.getInitialState(), true);
