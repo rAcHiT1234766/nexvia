@@ -10,6 +10,8 @@ export interface NodeDefinition<TConfig> {
   label: string;
   acceptsInput: boolean;
   outputHandles: readonly string[];
+  // Names for nodes whose outputs are branches, used on the canvas and in messages.
+  outputLabels?: Readonly<Record<string, string>>;
   createDefaultConfig: () => TConfig;
   validateConfig: (config: TConfig) => ConfigIssue[];
   // Example of the data the node adds to a run, so later steps can be offered its fields.

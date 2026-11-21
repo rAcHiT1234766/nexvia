@@ -7,7 +7,7 @@ import { nodeDefinitions, validateNodeConfig } from '@/domain/nodes/registry';
 import type { FlowNode } from '@/store/workflowMapping';
 
 import { NodeIcon } from './NodeIcon';
-import { NODE_WIDTH, nodeAppearance, summarizeNode } from './nodeAppearance';
+import { NODE_WIDTH, summarizeNode } from './nodeAppearance';
 
 const handleClassName = 'size-3 border-2 border-white bg-slate-400';
 
@@ -34,8 +34,7 @@ function IssueBadge({ count }: { count: number }) {
 }
 
 function CanvasNodeView({ data, selected }: NodeProps<FlowNode>) {
-  const { label, acceptsInput, outputHandles } = nodeDefinitions[data.kind];
-  const { outputLabels } = nodeAppearance[data.kind];
+  const { label, acceptsInput, outputHandles, outputLabels } = nodeDefinitions[data.kind];
   const summary = summarizeNode(data);
   const issueCount = useMemo(() => validateNodeConfig(data).length, [data]);
 

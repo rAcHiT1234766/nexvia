@@ -18,7 +18,6 @@ interface NodeAppearance<TConfig> {
   description: string;
   iconClassName: string;
   minimapColor: string;
-  outputLabels?: Record<string, string>;
   summarize: (config: TConfig) => string;
 }
 
@@ -35,7 +34,6 @@ export const nodeAppearance: { [TKind in NodeKind]: NodeAppearance<ConfigByKind[
     description: 'Checks rules and continues on the Yes or No path.',
     iconClassName: 'bg-amber-100 text-amber-700',
     minimapColor: '#f59e0b',
-    outputLabels: { true: 'Yes', false: 'No' },
     summarize: summarizeCondition,
   },
   action: {
