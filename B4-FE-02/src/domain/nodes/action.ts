@@ -16,7 +16,8 @@ import type { NodeDefinition } from './registry';
 export const actionTypes = ['http_request', 'send_email', 'update_record'] as const;
 export const httpMethods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
 
-const keyValueListSchema = z.array(z.object({ key: z.string(), value: z.string() }));
+const keyValuePairSchema = z.object({ key: z.string(), value: z.string() });
+const keyValueListSchema = z.array(keyValuePairSchema);
 
 // Settings for every action type are kept so switching types in the inspector doesn't lose
 // input. The export only includes the settings for the chosen type.
@@ -35,6 +36,7 @@ export const actionConfigSchema = z.object({
   mockResponse: z.object({ status: z.number().nullable(), body: z.string() }),
 });
 
+export type KeyValuePair = z.infer<typeof keyValuePairSchema>;
 export type ActionConfig = z.infer<typeof actionConfigSchema>;
 
 function validateHttp({ url, headers, query, body }: ActionConfig['http']): ConfigIssue[] {

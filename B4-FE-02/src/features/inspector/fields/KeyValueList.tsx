@@ -1,0 +1,85 @@
+import { useId, useState } from 'react';
+
+import type { KeyValuePair } from '@/domain/nodes/action';
+
+import type { ErrorLookup } from '../errorLookup';
+
+import { controlClassName, FieldError } from './Field';
+import { AddButton, RemoveButton } from './ListButtons';
+
+interface KeyValueListProps {
+  label: string;
+  // Singular, for buttons and screen reader labels: "Add header", "Name of header 2".
+  itemName: string;
+  // The config path of the list, such as 'http.headers', used to find its errors.
+  field: string;
+  rows: readonly KeyValuePair[];
+  errorFor: ErrorLookup;
+  onChange: (rows: KeyValuePair[]) => void;
+}
+
+export function KeyValueList({
+  label,
+  itemName,
+  field,
+  rows,
+  errorFor,
+  onChange,
+}: KeyValueListProps) {
+  const listId = useId();
+  // The row added last gets focus, so keyboard users can type straight away.
+  const [addedIndex, setAddedIndex] = useState<number | null>(null);
+  const listError = errorFor(field);
+
+  const updateRow = (index: number, changes: Partial<KeyValuePair>) =>
+    onChange(rows.map((row, rowIndex) => (rowIndex === index ? { ...row, ...changes } : row)));
+
+  const addRow = () => {
+    setAddedIndex(rows.length);
+    onChange([...rows, { key: '', value: '' }]);
+  };
+
+  return (
+    <div role="group" aria-labelledby={listId} className="space-y-1.5">
+      <p id={listId} className="text-xs font-medium text-slate-700">
+        {label}
+      </p>
+      {rows.map((row, index) => {
+        const position = index + 1;
+        const keyError = errorFor(`${field}.${index}.key`);
+        const keyErrorId = `${listId}-${index}-error`;
+        return (
+          // Rows have no ids, and their values always come from props, so the index is a safe key.
+          <div key={index} className="space-y-1">
+            <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] gap-1.5">
+              <input
+                aria-label={`Name of ${itemName} ${position}`}
+                aria-invalid={keyError ? true : undefined}
+                aria-describedby={keyError ? keyErrorId : undefined}
+                autoFocus={index === addedIndex}
+                value={row.key}
+                placeholder="Name"
+                onChange={(event) => updateRow(index, { key: event.target.value })}
+                className={controlClassName(keyError)}
+              />
+              <input
+                aria-label={`Value of ${itemName} ${position}`}
+                value={row.value}
+                placeholder="Value"
+                onChange={(event) => updateRow(index, { value: event.target.value })}
+                className={controlClassName(undefined)}
+              />
+              <RemoveButton
+                label={`Remove ${itemName} ${position}`}
+                onClick={() => onChange(rows.filter((_row, rowIndex) => rowIndex !== index))}
+              />
+            </div>
+            {keyError && <FieldError id={keyErrorId} message={keyError} />}
+          </div>
+        );
+      })}
+      {listError && <FieldError message={listError} />}
+      <AddButton onClick={addRow}>Add {itemName}</AddButton>
+    </div>
+  );
+}
