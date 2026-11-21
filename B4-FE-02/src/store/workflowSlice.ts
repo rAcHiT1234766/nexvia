@@ -20,6 +20,7 @@ import {
   toWorkflow,
   type FlowEdge,
   type FlowNode,
+  type FlowNodeData,
   type WorkflowMeta,
 } from './workflowMapping';
 
@@ -35,6 +36,7 @@ export interface WorkflowSlice {
   onConnect: (connection: Connection) => void;
   addNode: (kind: NodeKind, position: Position) => void;
   duplicateSelectedNodes: () => void;
+  updateNodeData: (id: string, data: FlowNodeData) => void;
   updateWorkflowMeta: (patch: Partial<Omit<WorkflowMeta, 'id'>>) => void;
   loadWorkflow: (workflow: Workflow) => void;
 }
@@ -94,6 +96,9 @@ export const createWorkflowSlice: StateCreator<
       set({ nodes: [...deselectAll(nodes), ...copies] });
     }
   },
+
+  updateNodeData: (id, data) =>
+    set({ nodes: get().nodes.map((node) => (node.id === id ? { ...node, data } : node)) }),
 
   updateWorkflowMeta: (patch) => set({ meta: { ...get().meta, ...patch } }),
 

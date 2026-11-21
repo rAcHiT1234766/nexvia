@@ -61,6 +61,29 @@ describe('duplicateSelectedNodes', () => {
   });
 });
 
+describe('updateNodeData', () => {
+  it('replaces the details and settings of one node, leaving the others untouched', () => {
+    store().addNode('delay', { x: 0, y: 0 });
+    store().addNode('trigger', { x: 300, y: 0 });
+    const [delay, trigger] = store().nodes;
+    if (delay?.data.kind !== 'delay') {
+      throw new Error('Expected the first node to be a delay');
+    }
+
+    store().updateNodeData(delay.id, {
+      ...delay.data,
+      name: 'Wait for payment',
+      config: { ...delay.data.config, amount: 3, unit: 'days' },
+    });
+
+    expect(store().nodes[0]?.data).toMatchObject({
+      name: 'Wait for payment',
+      config: { mode: 'duration', amount: 3, unit: 'days' },
+    });
+    expect(store().nodes[1]).toBe(trigger);
+  });
+});
+
 describe('onConnect', () => {
   it('adds an edge from the chosen output and ignores connections the rules reject', () => {
     store().addNode('trigger', { x: 0, y: 0 });
