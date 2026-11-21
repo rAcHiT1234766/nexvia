@@ -1,11 +1,11 @@
 import { Copy, Download } from 'lucide-react';
-import { useState } from 'react';
 
 import { Button } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
 import type { ToSpecResult } from '@/domain/spec/toSpec';
 import { downloadJsonFile } from '@/lib/downloadJsonFile';
 import { formatJson } from '@/lib/json';
+import { showToast } from '@/lib/toast';
 
 import { exportFileName } from './exportFileName';
 
@@ -14,39 +14,31 @@ interface ExportDialogProps {
   onClose: () => void;
 }
 
-type CopyStatus = 'idle' | 'copied' | 'failed';
-
-const copyMessages: Record<CopyStatus, string> = {
-  idle: '',
-  copied: 'Copied to the clipboard.',
-  failed: "Couldn't copy. Select the text in the preview and copy it instead.",
-};
-
 function ExportPreview({ json, fileName }: { json: string; fileName: string }) {
-  const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle');
+  const handleDownload = () => {
+    downloadJsonFile(fileName, json);
+    showToast(`Exported ${fileName}.`);
+  };
 
   const handleCopy = () => {
     navigator.clipboard.writeText(json).then(
-      () => setCopyStatus('copied'),
-      () => setCopyStatus('failed'),
+      () => showToast('Copied the JSON to the clipboard.'),
+      () => showToast("Couldn't copy. Select the text in the preview and copy it instead."),
     );
   };
 
   return (
     <>
-      <pre className="max-h-[60vh] overflow-auto rounded-md border border-neutral-200 bg-neutral-50 p-3 font-mono text-xs text-neutral-800">
+      <pre className="max-h-[50vh] overflow-auto rounded-md border border-neutral-200 bg-neutral-50 p-3 font-mono text-xs text-neutral-800">
         {json}
       </pre>
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="primary" icon={Download} onClick={() => downloadJsonFile(fileName, json)}>
+        <Button variant="primary" icon={Download} onClick={handleDownload}>
           Download {fileName}
         </Button>
         <Button icon={Copy} onClick={handleCopy}>
           Copy JSON
         </Button>
-        <p role="status" className="text-sm text-neutral-600">
-          {copyMessages[copyStatus]}
-        </p>
       </div>
     </>
   );
