@@ -12,7 +12,7 @@ import { useStartSimulation } from './useStartSimulation';
 const NO_TEST_CASES: TestCase[] = [];
 
 const rowButtonClassName =
-  'inline-flex size-7 shrink-0 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-sky-500';
+  'inline-flex size-7 shrink-0 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-accent-500';
 
 interface TestCaseListProps {
   event: string;
@@ -38,7 +38,7 @@ export function TestCaseList({ event, saveBlockedReason }: TestCaseListProps) {
   return (
     <section aria-labelledby={headingId} className="w-72 shrink-0">
       <div className="flex items-center justify-between">
-        <h3 id={headingId} className="text-xs font-semibold text-slate-700">
+        <h3 id={headingId} className="text-xs font-semibold text-neutral-700">
           Saved test cases
         </h3>
         <button
@@ -46,19 +46,19 @@ export function TestCaseList({ event, saveBlockedReason }: TestCaseListProps) {
           aria-disabled={saveBlockedReason !== undefined}
           title={saveBlockedReason}
           onClick={() => (saveBlockedReason ? showToast(saveBlockedReason) : setIsSaving(true))}
-          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-sky-700 hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-sky-500 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-accent-700 hover:bg-accent-50 focus-visible:outline-2 focus-visible:outline-accent-500 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
         >
           <Save className="size-3.5" aria-hidden />
           Save current event
         </button>
       </div>
       {testCases.length === 0 ? (
-        <p className="mt-1 text-xs text-slate-500">Save a mock event to run it again later.</p>
+        <p className="mt-1 text-xs text-neutral-500">Save a mock event to run it again later.</p>
       ) : (
-        <ul className="mt-1 divide-y divide-slate-100">
+        <ul className="mt-1 divide-y divide-neutral-100">
           {testCases.map((testCase) => (
             <li key={testCase.id} className="flex items-center gap-1 py-0.5">
-              <span className="min-w-0 flex-1 truncate text-sm text-slate-800">
+              <span className="min-w-0 flex-1 truncate text-sm text-neutral-800">
                 {testCase.name}
               </span>
               <button

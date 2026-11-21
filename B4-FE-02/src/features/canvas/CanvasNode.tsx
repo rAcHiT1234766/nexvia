@@ -19,18 +19,18 @@ import type { FlowNode } from '@/store/workflowMapping';
 import { NodeIcon } from './NodeIcon';
 import { NODE_WIDTH, summarizeNode } from './nodeAppearance';
 
-const handleClassName = 'size-3 border-2 border-white bg-slate-400';
+const handleClassName = 'size-3 border-2 border-white bg-neutral-400';
 
 const severityClassNames = {
-  error: { border: 'border-red-400', badge: 'bg-red-50 text-red-700' },
-  warning: { border: 'border-amber-400', badge: 'bg-amber-50 text-amber-800' },
+  error: { border: 'border-danger-400', badge: 'bg-danger-50 text-danger-700' },
+  warning: { border: 'border-warning-400', badge: 'bg-warning-50 text-warning-800' },
 } as const satisfies Record<Severity, { border: string; badge: string }>;
 
 function borderClassName(severity: Severity | undefined, isSelected: boolean): string {
   if (severity) {
     return severityClassNames[severity].border;
   }
-  return isSelected ? 'border-sky-500' : 'border-slate-200';
+  return isSelected ? 'border-accent-500' : 'border-neutral-200';
 }
 
 // A count with an icon, so the problem doesn't rely on the border colour alone. Hovering shows
@@ -41,7 +41,7 @@ function IssueBadge({ issues, severity }: { issues: ValidationIssue[]; severity:
     <span
       title={issues.map((issue) => issue.message).join('\n')}
       className={clsx(
-        'ml-auto inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold',
+        'ml-auto inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-2xs font-semibold',
         severityClassNames[severity].badge,
       )}
     >
@@ -68,7 +68,7 @@ function CanvasNodeView({ id, data, selected }: NodeProps<FlowNode>) {
         'relative rounded-lg border bg-white shadow-sm',
         runStatus
           ? runStatusClassName(runStatus)
-          : [selected && 'ring-2 ring-sky-200', borderClassName(severity, selected)],
+          : [selected && 'ring-2 ring-accent-200', borderClassName(severity, selected)],
         change && changeOutlineClassName(change),
       )}
     >
@@ -81,23 +81,21 @@ function CanvasNodeView({ id, data, selected }: NodeProps<FlowNode>) {
       <div className="flex items-center gap-2 px-3 pt-2.5">
         <NodeIcon kind={data.kind} />
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
-            {label}
-          </p>
-          <p className="truncate text-sm font-medium text-slate-900">{data.name}</p>
+          <p className="text-2xs font-semibold tracking-wide text-neutral-500 uppercase">{label}</p>
+          <p className="truncate text-sm font-medium text-neutral-900">{data.name}</p>
         </div>
         {severity && <IssueBadge issues={issues} severity={severity} />}
       </div>
-      <p className="truncate px-3 pt-1 pb-2.5 text-xs text-slate-600" title={summary}>
+      <p className="truncate px-3 pt-1 pb-2.5 text-xs text-neutral-600" title={summary}>
         {summary}
       </p>
 
       {outputLabels ? (
-        <div className="space-y-1 border-t border-slate-100 py-1.5">
+        <div className="space-y-1 border-t border-neutral-100 py-1.5">
           {outputHandles.map((handleId) => (
             <div
               key={handleId}
-              className="relative pr-4 text-right text-xs font-medium text-slate-600"
+              className="relative pr-4 text-right text-xs font-medium text-neutral-600"
             >
               {outputLabels[handleId]}
               <Handle

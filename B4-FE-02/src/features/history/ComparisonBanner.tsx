@@ -21,14 +21,14 @@ export function ComparisonBanner() {
 
   return (
     <Panel position="top-center">
-      <div className="flex items-center gap-3 rounded-full border border-slate-200 bg-white py-1.5 pr-1.5 pl-4 text-sm text-slate-700 shadow-sm">
+      <div className="flex items-center gap-3 rounded-full border border-neutral-200 bg-white py-1.5 pr-1.5 pl-4 text-sm text-neutral-700 shadow-sm">
         <span>
           Steps changed since v{version.number}: {summary || 'none'}
         </span>
         <button
           type="button"
           onClick={hide}
-          className="rounded-full px-3 py-1 text-xs font-medium text-sky-700 hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-sky-500"
+          className="rounded-full px-3 py-1 text-xs font-medium text-accent-700 hover:bg-accent-50 focus-visible:outline-2 focus-visible:outline-accent-500"
         >
           Hide
         </button>

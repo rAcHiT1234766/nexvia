@@ -27,8 +27,8 @@ export function SaveVersionButton() {
   return (
     <>
       {hasUnsavedChanges && (
-        <span className="flex items-center gap-1.5 text-xs text-slate-600">
-          <span aria-hidden className="size-2 rounded-full bg-amber-500" />
+        <span className="flex items-center gap-1.5 text-xs text-neutral-600">
+          <span aria-hidden className="size-2 rounded-full bg-warning-500" />
           {latest ? `Changes since v${latest.number}` : 'No versions yet'}
         </span>
       )}

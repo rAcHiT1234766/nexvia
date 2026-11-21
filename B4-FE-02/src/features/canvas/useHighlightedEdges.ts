@@ -6,11 +6,10 @@ import type { FlowEdge } from '@/store/workflowMapping';
 
 import { highlightEdge } from './highlightEdge';
 
-// Tailwind's red-500 and amber-500.
-const strokeBySeverity = { error: '#ef4444', warning: '#f59e0b' } as const satisfies Record<
-  Severity,
-  string
->;
+const strokeBySeverity = {
+  error: 'var(--color-danger-500)',
+  warning: 'var(--color-warning-500)',
+} as const satisfies Record<Severity, string>;
 
 // Edges that are part of a problem, such as a loop, are drawn in the problem's colour.
 export function useHighlightedEdges(edges: FlowEdge[]): FlowEdge[] {

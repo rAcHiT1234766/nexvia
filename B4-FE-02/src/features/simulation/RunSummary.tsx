@@ -8,9 +8,9 @@ import { formatDuration } from '@/lib/formatDuration';
 import { useNodeDataById } from './useNodeDataById';
 
 const statusDisplay = {
-  completed: { icon: CircleCheck, className: 'text-emerald-700' },
-  failed: { icon: CircleX, className: 'text-red-700' },
-  step_limit_reached: { icon: CircleAlert, className: 'text-amber-800' },
+  completed: { icon: CircleCheck, className: 'text-success-700' },
+  failed: { icon: CircleX, className: 'text-danger-700' },
+  step_limit_reached: { icon: CircleAlert, className: 'text-warning-800' },
 } as const satisfies Record<SimulationStatus, { icon: LucideIcon; className: string }>;
 
 function describeRun({ status, steps, totalSimulatedMs }: SimulationRun, lastName: string) {

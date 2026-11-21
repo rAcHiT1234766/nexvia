@@ -28,11 +28,11 @@ export function JsonDiff({ before, after }: JsonDiffProps) {
   }, [before, after]);
 
   if (!html) {
-    return <p className="text-sm text-slate-600">The exported JSON is the same.</p>;
+    return <p className="text-sm text-neutral-600">The exported JSON is the same.</p>;
   }
   return (
     <div className="space-y-2">
-      <label className="flex items-center gap-2 text-sm text-slate-700">
+      <label className="flex items-center gap-2 text-sm text-neutral-700">
         <input
           type="checkbox"
           checked={showsUnchanged}
@@ -42,7 +42,7 @@ export function JsonDiff({ before, after }: JsonDiffProps) {
       </label>
       <div
         className={clsx(
-          'max-h-[40vh] overflow-auto rounded-md border border-slate-200 p-3 text-xs',
+          'max-h-[40vh] overflow-auto rounded-md border border-neutral-200 p-3 text-xs',
           showsUnchanged ? 'jsondiffpatch-unchanged-visible' : 'jsondiffpatch-unchanged-hidden',
         )}
         // jsondiffpatch escapes every key and value it writes, so ids from imported files can't

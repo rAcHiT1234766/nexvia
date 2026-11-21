@@ -22,7 +22,7 @@ type DataTab = (typeof dataTabs)[number]['id'];
 
 function DataOrMessage({ value, message }: { value: unknown; message: string }) {
   return value === undefined ? (
-    <p className="text-xs text-slate-500">{message}</p>
+    <p className="text-xs text-neutral-500">{message}</p>
   ) : (
     <JsonTree value={value} />
   );
@@ -38,13 +38,13 @@ function StepData({ step, tab }: { step: SimulationStep; tab: DataTab }) {
       return <DataOrMessage value={step.output} message="This step adds no data to the run." />;
     case 'logs':
       return step.logs.length > 0 ? (
-        <ul className="space-y-1 text-xs text-slate-800">
+        <ul className="space-y-1 text-xs text-neutral-800">
           {step.logs.map((log, index) => (
             <li key={index}>{log}</li>
           ))}
         </ul>
       ) : (
-        <p className="text-xs text-slate-500">Nothing was logged.</p>
+        <p className="text-xs text-neutral-500">Nothing was logged.</p>
       );
   }
 }
@@ -59,7 +59,7 @@ export function StepInspector() {
   const step = run?.steps[cursor];
 
   if (!run || !step) {
-    return <p className="p-4 text-sm text-slate-600">The run has no steps to show.</p>;
+    return <p className="p-4 text-sm text-neutral-600">The run has no steps to show.</p>;
   }
   const data = nodeDataById.get(step.nodeId);
 
@@ -71,7 +71,7 @@ export function StepInspector() {
         description={`Step ${cursor + 1} of ${run.steps.length}, ${formatStepTime(step.startedAtMs)}`}
       />
       <div className="space-y-3 p-4">
-        <p className="flex items-center gap-1.5 text-sm font-medium text-slate-800">
+        <p className="flex items-center gap-1.5 text-sm font-medium text-neutral-800">
           <StepStatusIcon status={step.status} isLabelVisible />
         </p>
         <StepOutcome step={step} kind={data?.kind} />

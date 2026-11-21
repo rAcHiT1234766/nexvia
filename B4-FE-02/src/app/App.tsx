@@ -16,10 +16,10 @@ export function App() {
     <ReactFlowProvider>
       <ValidationProvider>
         <CanvasComparisonProvider>
-          <div className="flex h-screen flex-col bg-slate-50 text-slate-900">
+          <div className="flex h-screen flex-col bg-neutral-50 text-neutral-900">
             <TopBar />
             <div className="flex min-h-0 flex-1">
-              <aside className="w-64 shrink-0 space-y-6 overflow-y-auto border-r border-slate-200 bg-white p-3">
+              <aside className="w-64 shrink-0 space-y-6 overflow-y-auto border-r border-neutral-200 bg-white p-3">
                 <NodePalette />
                 <SampleList />
               </aside>

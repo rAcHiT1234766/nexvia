@@ -42,7 +42,7 @@ export function KeyValueList({
 
   return (
     <div role="group" aria-labelledby={listId} className="space-y-1.5">
-      <p id={listId} className="text-xs font-medium text-slate-700">
+      <p id={listId} className="text-xs font-medium text-neutral-700">
         {label}
       </p>
       {rows.map((row, index) => {

@@ -10,12 +10,12 @@ function childEntries(value: unknown): [string, unknown][] | null {
 
 function Primitive({ value }: { value: unknown }) {
   if (typeof value === 'string') {
-    return <span className="break-all text-emerald-700">{JSON.stringify(value)}</span>;
+    return <span className="break-all text-success-700">{JSON.stringify(value)}</span>;
   }
   if (typeof value === 'number' || typeof value === 'boolean') {
-    return <span className="text-sky-700">{String(value)}</span>;
+    return <span className="text-accent-700">{String(value)}</span>;
   }
-  return <span className="text-slate-500">{String(value)}</span>;
+  return <span className="text-neutral-500">{String(value)}</span>;
 }
 
 interface JsonNodeProps {
@@ -25,7 +25,7 @@ interface JsonNodeProps {
 }
 
 function JsonNode({ name, value, depth }: JsonNodeProps) {
-  const label = name !== undefined && <span className="text-slate-700">{name}: </span>;
+  const label = name !== undefined && <span className="text-neutral-700">{name}: </span>;
   const entries = childEntries(value);
   if (entries === null) {
     return (
@@ -40,18 +40,18 @@ function JsonNode({ name, value, depth }: JsonNodeProps) {
     return (
       <div>
         {label}
-        <span className="text-slate-400">{size}</span>
+        <span className="text-neutral-400">{size}</span>
       </div>
     );
   }
   // Native <details>, so the browser handles opening, closing and the keyboard.
   return (
     <details open={depth < 3}>
-      <summary className="cursor-pointer rounded hover:bg-slate-100">
+      <summary className="cursor-pointer rounded-sm hover:bg-neutral-100">
         {label}
-        <span className="text-slate-400">{size}</span>
+        <span className="text-neutral-400">{size}</span>
       </summary>
-      <div className="ml-1.5 border-l border-slate-200 pl-3">
+      <div className="ml-1.5 border-l border-neutral-200 pl-3">
         {entries.map(([key, child]) => (
           <JsonNode key={key} name={key} value={child} depth={depth + 1} />
         ))}

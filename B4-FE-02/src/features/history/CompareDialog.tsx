@@ -32,7 +32,7 @@ function ComparisonDetails({ before, after }: { before: Workflow; after: Workflo
   return (
     <>
       <section aria-labelledby={`${headingId}-changes`} className="space-y-2">
-        <h3 id={`${headingId}-changes`} className="text-sm font-semibold text-slate-900">
+        <h3 id={`${headingId}-changes`} className="text-sm font-semibold text-neutral-900">
           Changes
         </h3>
         <div className="max-h-[25vh] overflow-y-auto">
@@ -40,7 +40,7 @@ function ComparisonDetails({ before, after }: { before: Workflow; after: Workflo
         </div>
       </section>
       <section aria-labelledby={`${headingId}-json`} className="space-y-2">
-        <h3 id={`${headingId}-json`} className="text-sm font-semibold text-slate-900">
+        <h3 id={`${headingId}-json`} className="text-sm font-semibold text-neutral-900">
           Exported JSON
         </h3>
         <JsonDiff before={before} after={after} />

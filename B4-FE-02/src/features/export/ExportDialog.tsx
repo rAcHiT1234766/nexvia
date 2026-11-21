@@ -34,7 +34,7 @@ function ExportPreview({ json, fileName }: { json: string; fileName: string }) {
 
   return (
     <>
-      <pre className="max-h-[60vh] overflow-auto rounded-md border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-800">
+      <pre className="max-h-[60vh] overflow-auto rounded-md border border-neutral-200 bg-neutral-50 p-3 font-mono text-xs text-neutral-800">
         {json}
       </pre>
       <div className="flex flex-wrap items-center gap-2">
@@ -50,7 +50,7 @@ function ExportPreview({ json, fileName }: { json: string; fileName: string }) {
           <Copy className="size-4" aria-hidden />
           Copy JSON
         </button>
-        <p role="status" className="text-sm text-slate-600">
+        <p role="status" className="text-sm text-neutral-600">
           {copyMessages[copyStatus]}
         </p>
       </div>
@@ -60,7 +60,7 @@ function ExportPreview({ json, fileName }: { json: string; fileName: string }) {
 
 function ExportErrors({ errors }: { errors: string[] }) {
   return (
-    <div className="space-y-2 text-sm text-slate-800">
+    <div className="space-y-2 text-sm text-neutral-800">
       <p>This workflow doesn&apos;t match the export format yet:</p>
       <ul className="list-disc space-y-1 pl-5">
         {errors.map((error) => (

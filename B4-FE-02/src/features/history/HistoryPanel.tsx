@@ -14,17 +14,17 @@ export function HistoryPanel() {
 
   if (!latest) {
     return (
-      <p className="px-4 py-3 text-sm text-slate-600">
+      <p className="px-4 py-3 text-sm text-neutral-600">
         No versions yet. Use Save version to keep a copy you can compare with or restore later.
       </p>
     );
   }
   return (
     <>
-      <ul className="divide-y divide-slate-100 py-1">
+      <ul className="divide-y divide-neutral-100 py-1">
         {hasUnsavedChanges && (
-          <li className="flex items-center gap-2 px-4 py-1.5 text-sm text-slate-700">
-            <span aria-hidden className="size-2 rounded-full bg-amber-500" />
+          <li className="flex items-center gap-2 px-4 py-1.5 text-sm text-neutral-700">
+            <span aria-hidden className="size-2 rounded-full bg-warning-500" />
             The current draft has changes that aren&apos;t saved in a version.
           </li>
         )}
@@ -40,7 +40,7 @@ export function HistoryPanel() {
           />
         ))}
       </ul>
-      <p className="px-4 pb-2 text-xs text-slate-500">
+      <p className="px-4 pb-2 text-xs text-neutral-500">
         The latest {MAX_VERSIONS} versions of each workflow are kept.
       </p>
       {comparedVersionId && (

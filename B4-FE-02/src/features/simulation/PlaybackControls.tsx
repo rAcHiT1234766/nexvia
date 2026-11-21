@@ -33,7 +33,7 @@ function IconButton({ label, icon: Icon, isDisabled = false, onClick }: IconButt
       title={label}
       disabled={isDisabled}
       onClick={onClick}
-      className="inline-flex size-8 items-center justify-center rounded-md text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-sky-500 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+      className="inline-flex size-8 items-center justify-center rounded-md text-neutral-700 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-accent-500 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
     >
       <Icon className="size-4" aria-hidden />
       <span className="sr-only">{label}</span>
@@ -47,7 +47,7 @@ export function PlaybackControls({ run }: { run: SimulationRun }) {
   const lastIndex = run.steps.length - 1;
 
   return (
-    <div className="flex items-center gap-3 border-b border-slate-200 px-2 py-1">
+    <div className="flex items-center gap-3 border-b border-neutral-200 px-2 py-1">
       <div role="group" aria-label="Playback" className="flex items-center">
         <IconButton
           label={isPlaying ? 'Pause' : 'Play'}
@@ -76,7 +76,7 @@ export function PlaybackControls({ run }: { run: SimulationRun }) {
       <div
         role="group"
         aria-label="Speed"
-        className="flex rounded-md border border-slate-200 p-0.5"
+        className="flex rounded-md border border-neutral-200 p-0.5"
       >
         {playbackSpeeds.map((option) => (
           <button
@@ -85,15 +85,17 @@ export function PlaybackControls({ run }: { run: SimulationRun }) {
             aria-pressed={option === speed}
             onClick={() => setSpeed(option)}
             className={clsx(
-              'rounded px-1.5 py-0.5 text-xs font-medium tabular-nums focus-visible:outline-2 focus-visible:outline-sky-500',
-              option === speed ? 'bg-slate-800 text-white' : 'text-slate-600 hover:bg-slate-100',
+              'rounded-sm px-1.5 py-0.5 text-xs font-medium tabular-nums focus-visible:outline-2 focus-visible:outline-accent-500',
+              option === speed
+                ? 'bg-neutral-800 text-white'
+                : 'text-neutral-600 hover:bg-neutral-100',
             )}
           >
             {option}×
           </button>
         ))}
       </div>
-      <span className="text-xs text-slate-600 tabular-nums">
+      <span className="text-xs text-neutral-600 tabular-nums">
         Step {cursor + 1} of {run.steps.length}
       </span>
       <RunSummary run={run} />

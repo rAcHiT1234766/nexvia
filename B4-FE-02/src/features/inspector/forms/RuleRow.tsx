@@ -45,10 +45,10 @@ export function RuleRow({ rule, position, isNew, errorFor, onChange, onRemove }:
     <div
       role="group"
       aria-label={`Rule ${position}`}
-      className="space-y-2 rounded-md border border-slate-200 bg-slate-50 p-3"
+      className="space-y-2 rounded-md border border-neutral-200 bg-neutral-50 p-3"
     >
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-slate-600">Rule {position}</span>
+        <span className="text-xs font-semibold text-neutral-600">Rule {position}</span>
         <RemoveButton label={`Remove rule ${position}`} onClick={onRemove} />
       </div>
       <Field label="Data to check" error={fieldError}>

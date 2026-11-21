@@ -35,7 +35,7 @@ export function BottomPanel() {
   return (
     <section
       aria-label="Problems, simulation and history"
-      className="flex h-56 shrink-0 flex-col border-t border-slate-200 bg-white"
+      className="flex h-56 shrink-0 flex-col border-t border-neutral-200 bg-white"
     >
       <Tabs
         label="Workflow panels"

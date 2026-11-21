@@ -16,8 +16,8 @@ export interface ControlProps {
 
 export function controlClassName(error: string | undefined, className?: string): string {
   return clsx(
-    'w-full min-w-0 rounded-md border bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-sky-500',
-    error ? 'border-red-400' : 'border-slate-300',
+    'w-full min-w-0 rounded-md border bg-white px-2.5 py-1.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-2 focus:outline-accent-500',
+    error ? 'border-danger-400' : 'border-neutral-300',
     className,
   );
 }
@@ -35,7 +35,7 @@ export function Field({ label, hint, error, children }: FieldShellProps) {
 
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block text-xs font-medium text-slate-700">
+      <label htmlFor={id} className="block text-xs font-medium text-neutral-700">
         {label}
       </label>
       {children({
@@ -44,7 +44,7 @@ export function Field({ label, hint, error, children }: FieldShellProps) {
         'aria-describedby': describedBy || undefined,
       })}
       {hint && (
-        <p id={hintId} className="text-xs text-slate-500">
+        <p id={hintId} className="text-xs text-neutral-500">
           {hint}
         </p>
       )}
@@ -55,7 +55,7 @@ export function Field({ label, hint, error, children }: FieldShellProps) {
 
 export function FieldError({ id, message }: { id?: string; message: string }) {
   return (
-    <p id={id} className="flex items-start gap-1 text-xs text-red-700">
+    <p id={id} className="flex items-start gap-1 text-xs text-danger-700">
       <CircleAlert className="mt-px size-3.5 shrink-0" aria-hidden />
       {message}
     </p>

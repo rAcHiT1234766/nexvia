@@ -31,7 +31,7 @@ export function MockEventEditor() {
         />
       </div>
       <div className="w-60 shrink-0 space-y-3 pt-5">
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-neutral-600">
           Nothing is sent for real: actions answer with their mock responses, and delays pass in an
           instant on a simulated clock.
         </p>

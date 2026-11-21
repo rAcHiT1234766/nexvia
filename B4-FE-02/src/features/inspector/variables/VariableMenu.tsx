@@ -33,17 +33,17 @@ function VariableList({ id, onPick, onClose }: VariableListProps) {
       role="group"
       aria-label="Available variables"
       onKeyDown={handleKeyDown}
-      className="max-h-60 basis-full overflow-y-auto rounded-md border border-slate-200 bg-white p-1 shadow-sm"
+      className="max-h-60 basis-full overflow-y-auto rounded-md border border-neutral-200 bg-white p-1 shadow-sm"
     >
       {groups.length === 0 && (
-        <p className="p-2 text-xs text-slate-500">
+        <p className="p-2 text-xs text-neutral-500">
           No data is available here yet. Add a sample payload to the trigger, or connect this step
           after the steps whose results it needs.
         </p>
       )}
       {groups.map((group) => (
         <div key={group.nodeId} role="group" aria-label={group.nodeName}>
-          <p className="truncate px-2 pt-1.5 pb-0.5 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+          <p className="truncate px-2 pt-1.5 pb-0.5 text-2xs font-semibold tracking-wide text-neutral-500 uppercase">
             {group.nodeName}
           </p>
           {group.variables.map((variable) => (
@@ -52,7 +52,7 @@ function VariableList({ id, onPick, onClose }: VariableListProps) {
               type="button"
               title={`{{${variable.path}}}`}
               onClick={() => onPick(variable.path)}
-              className="block w-full truncate rounded px-2 py-1 text-left font-mono text-xs text-slate-800 hover:bg-sky-50 focus-visible:bg-sky-100 focus-visible:outline-none"
+              className="block w-full truncate rounded-sm px-2 py-1 text-left font-mono text-xs text-neutral-800 hover:bg-accent-50 focus-visible:bg-accent-100 focus-visible:outline-none"
             >
               {variable.label}
             </button>
@@ -98,7 +98,7 @@ export function VariableMenu({ fieldLabel, onPick }: VariableMenuProps) {
         aria-label={`Insert a variable into ${fieldLabel}`}
         title="Insert a variable"
         onClick={() => setIsOpen(!isOpen)}
-        className="shrink-0 rounded-md border border-slate-300 bg-white p-1.5 text-slate-500 hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-sky-500 aria-expanded:bg-sky-50 aria-expanded:text-sky-700"
+        className="shrink-0 rounded-md border border-neutral-300 bg-white p-1.5 text-neutral-500 hover:bg-neutral-50 hover:text-neutral-700 focus-visible:outline-2 focus-visible:outline-accent-500 aria-expanded:bg-accent-50 aria-expanded:text-accent-700"
       >
         <Braces className="size-4" aria-hidden />
       </button>

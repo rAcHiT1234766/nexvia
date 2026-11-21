@@ -11,17 +11,17 @@ function describeStatus(errorCount: number, warningCount: number) {
     return {
       text: `${formatCount(errorCount, 'error')}${warnings}`,
       icon: CircleAlert,
-      className: 'bg-red-50 text-red-700',
+      className: 'bg-danger-50 text-danger-700',
     };
   }
   if (warningCount > 0) {
     return {
       text: formatCount(warningCount, 'warning'),
       icon: TriangleAlert,
-      className: 'bg-amber-50 text-amber-800',
+      className: 'bg-warning-50 text-warning-800',
     };
   }
-  return { text: 'Valid', icon: CircleCheck, className: 'bg-emerald-50 text-emerald-700' };
+  return { text: 'Valid', icon: CircleCheck, className: 'bg-success-50 text-success-700' };
 }
 
 export function ValidationStatus() {

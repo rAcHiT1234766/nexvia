@@ -15,7 +15,7 @@ function InspectorContent() {
   }
   if (selectedCount > 1) {
     return (
-      <p className="p-4 text-sm text-slate-600">
+      <p className="p-4 text-sm text-neutral-600">
         {selectedCount} steps are selected. Select a single step to edit its settings.
       </p>
     );
@@ -30,7 +30,7 @@ export function Inspector() {
   return (
     <aside
       aria-label="Inspector"
-      className="w-88 shrink-0 overflow-y-auto border-l border-slate-200 bg-white"
+      className="w-88 shrink-0 overflow-y-auto border-l border-neutral-200 bg-white"
     >
       {isSimulating ? <StepInspector /> : <InspectorContent />}
     </aside>

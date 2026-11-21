@@ -8,26 +8,26 @@ const runStatusDisplay = {
   active: {
     label: 'Current step',
     icon: CircleDot,
-    tag: 'bg-sky-600 text-white',
-    node: 'border-sky-500 ring-2 ring-sky-200 motion-safe:animate-simulation-pulse',
+    tag: 'bg-accent-600 text-white',
+    node: 'border-accent-500 ring-2 ring-accent-200 motion-safe:animate-simulation-pulse',
   },
   completed: {
     label: 'Completed',
     icon: Check,
-    tag: 'bg-emerald-600 text-white',
-    node: 'border-emerald-500',
+    tag: 'bg-success-600 text-white',
+    node: 'border-success-500',
   },
   failed: {
     label: 'Failed',
     icon: X,
-    tag: 'bg-red-600 text-white',
-    node: 'border-red-500 ring-2 ring-red-200',
+    tag: 'bg-danger-600 text-white',
+    node: 'border-danger-500 ring-2 ring-danger-200',
   },
   skipped: {
     label: 'Skipped',
     icon: Minus,
-    tag: 'bg-slate-200 text-slate-700',
-    node: 'border-dashed border-slate-300 opacity-60',
+    tag: 'bg-neutral-200 text-neutral-700',
+    node: 'border-dashed border-neutral-300 opacity-60',
   },
 } as const satisfies Record<
   NodeRunStatus,
@@ -51,7 +51,7 @@ export function RunStatusTag({ status }: { status: NodeRunStatus }) {
   return (
     <span
       className={clsx(
-        'absolute -top-2.5 right-3 inline-flex items-center gap-0.5 rounded px-1.5 py-px text-[10px] font-semibold',
+        'absolute -top-2.5 right-3 inline-flex items-center gap-0.5 rounded-sm px-1.5 py-px text-2xs font-semibold',
         tag,
       )}
     >

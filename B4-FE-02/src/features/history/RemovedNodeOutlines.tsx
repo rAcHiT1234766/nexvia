@@ -18,10 +18,10 @@ export function RemovedNodeOutlines() {
             width: NODE_WIDTH,
             transform: `translate(${position.x}px, ${position.y}px)`,
           }}
-          className="pointer-events-none absolute rounded-lg border-2 border-dashed border-red-300 bg-red-50/60 px-3 py-2.5"
+          className="pointer-events-none absolute rounded-lg border-2 border-dashed border-danger-300 bg-danger-50/60 px-3 py-2.5"
         >
-          <p className="text-[10px] font-semibold tracking-wide text-red-700 uppercase">Removed</p>
-          <p className="truncate text-sm font-medium text-red-800 line-through">{name}</p>
+          <p className="text-2xs font-semibold tracking-wide text-danger-700 uppercase">Removed</p>
+          <p className="truncate text-sm font-medium text-danger-800 line-through">{name}</p>
         </div>
       ))}
     </ViewportPortal>

@@ -35,24 +35,24 @@ export function Timeline({ run }: { run: SimulationRun }) {
               aria-current={isCurrent ? 'step' : undefined}
               onClick={() => setCursor(step.index)}
               className={clsx(
-                'flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm focus-visible:outline-2 focus-visible:outline-sky-500',
-                isCurrent ? 'bg-sky-50 ring-1 ring-sky-300' : 'hover:bg-slate-50',
+                'flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm focus-visible:outline-2 focus-visible:outline-accent-500',
+                isCurrent ? 'bg-accent-50 ring-1 ring-accent-300' : 'hover:bg-neutral-50',
               )}
             >
-              <span className="w-6 shrink-0 text-right text-xs text-slate-500 tabular-nums">
+              <span className="w-6 shrink-0 text-right text-xs text-neutral-500 tabular-nums">
                 {step.index + 1}
               </span>
               <StepStatusIcon status={step.status} />
               {data && <NodeIcon kind={data.kind} />}
-              <span className="truncate font-medium text-slate-900">
+              <span className="truncate font-medium text-neutral-900">
                 {data?.name ?? step.nodeId}
               </span>
               {branchLabel && (
-                <span className="shrink-0 rounded bg-slate-100 px-1.5 text-xs font-medium text-slate-700">
+                <span className="shrink-0 rounded-sm bg-neutral-100 px-1.5 text-xs font-medium text-neutral-700">
                   {branchLabel}
                 </span>
               )}
-              <span className="ml-auto shrink-0 text-xs text-slate-500 tabular-nums">
+              <span className="ml-auto shrink-0 text-xs text-neutral-500 tabular-nums">
                 {formatStepTime(step.startedAtMs)}
               </span>
             </button>

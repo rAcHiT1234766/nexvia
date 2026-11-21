@@ -15,14 +15,14 @@ export function Toaster() {
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className="pointer-events-auto flex items-start gap-3 rounded-lg bg-slate-900 px-4 py-3 text-sm text-white shadow-lg"
+          className="pointer-events-auto flex items-start gap-3 rounded-lg bg-neutral-900 px-4 py-3 text-sm text-white shadow-lg"
         >
           <p className="flex-1">{toast.message}</p>
           <button
             type="button"
             onClick={() => dismissToast(toast.id)}
             aria-label="Dismiss notification"
-            className="text-slate-400 hover:text-white"
+            className="text-neutral-400 hover:text-white"
           >
             <X className="size-4" aria-hidden />
           </button>

@@ -8,11 +8,11 @@ import { useValidation } from './validationContext';
 
 // Shape and colour both differ, so severity doesn't rely on colour alone.
 const severityDisplay = {
-  error: { label: 'Error', icon: CircleAlert, className: 'text-red-600' },
-  warning: { label: 'Warning', icon: TriangleAlert, className: 'text-amber-600' },
+  error: { label: 'Error', icon: CircleAlert, className: 'text-danger-600' },
+  warning: { label: 'Warning', icon: TriangleAlert, className: 'text-warning-600' },
 } as const satisfies Record<Severity, { label: string; icon: LucideIcon; className: string }>;
 
-const rowClassName = 'flex w-full items-start gap-2 px-4 py-1.5 text-left text-sm text-slate-800';
+const rowClassName = 'flex w-full items-start gap-2 px-4 py-1.5 text-left text-sm text-neutral-800';
 
 interface ProblemRowProps {
   issue: ValidationIssue;
@@ -38,7 +38,7 @@ function ProblemRow({ issue, onReveal }: ProblemRowProps) {
         <button
           type="button"
           onClick={() => onReveal(issue.nodeIds)}
-          className={clsx(rowClassName, 'hover:bg-slate-50 focus-visible:bg-slate-50')}
+          className={clsx(rowClassName, 'hover:bg-neutral-50 focus-visible:bg-neutral-50')}
         >
           {content}
         </button>
@@ -55,8 +55,8 @@ export function ProblemsPanel() {
 
   if (issues.length === 0) {
     return (
-      <p className="flex items-center gap-2 px-4 py-3 text-sm text-slate-600">
-        <CircleCheck className="size-4 text-emerald-600" aria-hidden />
+      <p className="flex items-center gap-2 px-4 py-3 text-sm text-neutral-600">
+        <CircleCheck className="size-4 text-success-600" aria-hidden />
         No problems found.
       </p>
     );

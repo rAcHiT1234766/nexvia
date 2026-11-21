@@ -46,16 +46,16 @@ export function Dialog({
       aria-labelledby={titleId}
       onClose={onClose}
       className={clsx(
-        'm-auto rounded-lg bg-white p-5 shadow-xl backdrop:bg-slate-900/40',
+        'm-auto rounded-lg bg-white p-5 shadow-xl backdrop:bg-neutral-900/40',
         sizeClassNames[size],
       )}
     >
       <div className="space-y-4">
         <header className="space-y-1">
-          <h2 id={titleId} className="text-base font-semibold text-slate-900">
+          <h2 id={titleId} className="text-base font-semibold text-neutral-900">
             {title}
           </h2>
-          {description && <p className="text-sm text-slate-600">{description}</p>}
+          {description && <p className="text-sm text-neutral-600">{description}</p>}
         </header>
         {children}
         <footer className="flex justify-end gap-2">

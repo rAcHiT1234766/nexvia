@@ -14,7 +14,7 @@ export function SampleList() {
     <section aria-labelledby="samples-heading">
       <h2
         id="samples-heading"
-        className="px-1 pb-2 text-xs font-semibold tracking-wide text-slate-500 uppercase"
+        className="px-1 pb-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase"
       >
         Samples
       </h2>
@@ -24,10 +24,10 @@ export function SampleList() {
             <button
               type="button"
               onClick={() => handleLoad(sample)}
-              className="w-full rounded-lg border border-slate-200 bg-white p-2.5 text-left hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-sky-500"
+              className="w-full rounded-lg border border-neutral-200 bg-white p-2.5 text-left hover:border-neutral-300 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-accent-500"
             >
-              <span className="block text-sm font-medium text-slate-900">{sample.name}</span>
-              <span className="block text-xs text-slate-500">{sample.description}</span>
+              <span className="block text-sm font-medium text-neutral-900">{sample.name}</span>
+              <span className="block text-xs text-neutral-500">{sample.description}</span>
             </button>
           </li>
         ))}

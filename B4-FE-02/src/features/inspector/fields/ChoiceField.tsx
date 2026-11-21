@@ -21,16 +21,16 @@ export function ChoiceField<TValue extends string>({
 
   return (
     <fieldset>
-      <legend className="pb-1 text-xs font-medium text-slate-700">{label}</legend>
-      <div className="flex gap-0.5 rounded-md border border-slate-300 bg-slate-100 p-0.5">
+      <legend className="pb-1 text-xs font-medium text-neutral-700">{label}</legend>
+      <div className="flex gap-0.5 rounded-md border border-neutral-300 bg-neutral-100 p-0.5">
         {options.map((option) => (
           <label
             key={option.value}
             className={clsx(
-              'flex-1 cursor-pointer rounded px-2 py-1 text-center text-sm has-focus-visible:outline-2 has-focus-visible:outline-sky-500',
+              'flex-1 cursor-pointer rounded-sm px-2 py-1 text-center text-sm has-focus-visible:outline-2 has-focus-visible:outline-accent-500',
               option.value === value
-                ? 'bg-white font-medium text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900',
+                ? 'bg-white font-medium text-neutral-900 shadow-sm'
+                : 'text-neutral-600 hover:text-neutral-900',
             )}
           >
             <input

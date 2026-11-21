@@ -3,8 +3,12 @@ import { clsx } from 'clsx';
 import type { CanvasChange } from './canvasComparisonContext';
 
 const changeDisplay = {
-  added: { label: 'Added', tag: 'bg-emerald-100 text-emerald-800', outline: 'outline-emerald-500' },
-  changed: { label: 'Changed', tag: 'bg-amber-100 text-amber-900', outline: 'outline-amber-400' },
+  added: { label: 'Added', tag: 'bg-success-100 text-success-800', outline: 'outline-success-500' },
+  changed: {
+    label: 'Changed',
+    tag: 'bg-warning-100 text-warning-900',
+    outline: 'outline-warning-400',
+  },
 } as const satisfies Record<CanvasChange, { label: string; tag: string; outline: string }>;
 
 export function changeOutlineClassName(change: CanvasChange): string {
@@ -17,7 +21,7 @@ export function ChangeTag({ change }: { change: CanvasChange }) {
   return (
     <span
       className={clsx(
-        'absolute -top-2.5 right-3 rounded px-1.5 py-px text-[10px] font-semibold',
+        'absolute -top-2.5 right-3 rounded-sm px-1.5 py-px text-2xs font-semibold',
         tag,
       )}
     >

@@ -9,8 +9,8 @@ export function formatStepTime(startedAtMs: number): string {
 }
 
 const statusDisplay = {
-  completed: { icon: CircleCheck, label: 'Completed', className: 'text-emerald-600' },
-  failed: { icon: CircleX, label: 'Failed', className: 'text-red-600' },
+  completed: { icon: CircleCheck, label: 'Completed', className: 'text-success-600' },
+  failed: { icon: CircleX, label: 'Failed', className: 'text-danger-600' },
 } as const;
 
 interface StepStatusIconProps extends Pick<SimulationStep, 'status'> {

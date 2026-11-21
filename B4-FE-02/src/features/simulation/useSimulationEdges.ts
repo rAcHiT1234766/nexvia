@@ -5,8 +5,8 @@ import { highlightEdge } from '@/features/canvas/highlightEdge';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 import type { FlowEdge } from '@/store/workflowMapping';
 
-// Tailwind's sky-500, the colour of the step on show.
-const TRAVERSED_STROKE = '#0ea5e9';
+// The colour of the step on show.
+const TRAVERSED_STROKE = 'var(--color-accent-500)';
 
 // The edges a run has followed so far are drawn in colour, with React Flow's moving dashes.
 export function useSimulationEdges(edges: FlowEdge[]): FlowEdge[] {
