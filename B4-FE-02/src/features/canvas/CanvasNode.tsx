@@ -18,9 +18,8 @@ import { formatCount } from '@/lib/formatCount';
 import type { FlowNode } from '@/store/workflowMapping';
 
 import { NodeIcon } from './NodeIcon';
-import { NODE_WIDTH, summarizeNode } from './nodeAppearance';
-
-const handleClassName = 'size-3 border-2 border-white bg-neutral-400';
+import { NODE_WIDTH, nodeAppearance, summarizeNode } from './nodeAppearance';
+import { useCanConnectHere } from './useCanConnectHere';
 
 const severityBorders = {
   error: 'border-danger-400',
@@ -60,33 +59,42 @@ function CanvasNodeView({ id, data, selected }: NodeProps<FlowNode>) {
   const severity = issues[0]?.severity;
   const change = useCanvasComparison().changeById.get(id);
   const runStatus = useNodeRunStatus(id);
+  const canConnectHere = useCanConnectHere(id);
 
   return (
     <div
       style={{ width: NODE_WIDTH }}
       className={clsx(
-        'relative rounded-lg border bg-white shadow-sm',
+        'relative rounded-lg border border-t-3 bg-white shadow-sm transition-shadow hover:shadow-md',
+        nodeAppearance[data.kind].accentClassName,
         runStatus
           ? runStatusClassName(runStatus)
-          : [selected && 'ring-2 ring-accent-200', borderClassName(severity, selected)],
+          : [selected && 'ring-3 ring-accent-500/30', borderClassName(severity, selected)],
         change && changeOutlineClassName(change),
       )}
     >
       {change && <ChangeTag change={change} />}
       {runStatus && <RunStatusTag status={runStatus} />}
       {acceptsInput && (
-        <Handle type="target" position={Position.Left} className={handleClassName} />
+        <Handle
+          type="target"
+          position={Position.Left}
+          data-can-connect={canConnectHere || undefined}
+        />
       )}
 
-      <div className="flex items-center gap-2 px-3 pt-2.5">
+      <div className="flex items-center gap-2.5 px-3 pt-2.5 pb-2">
         <NodeIcon kind={data.kind} />
         <div className="min-w-0">
           <p className="text-2xs font-semibold tracking-wide text-neutral-500 uppercase">{label}</p>
-          <p className="truncate text-sm font-medium text-neutral-900">{data.name}</p>
+          <p className="truncate text-sm font-semibold text-neutral-900">{data.name}</p>
         </div>
         {severity && <IssueBadge issues={issues} severity={severity} />}
       </div>
-      <p className="truncate px-3 pt-1 pb-2.5 text-xs text-neutral-600" title={summary}>
+      <p
+        className="truncate border-t border-neutral-100 px-3 py-2 text-xs text-neutral-600"
+        title={summary}
+      >
         {summary}
       </p>
 
@@ -95,27 +103,16 @@ function CanvasNodeView({ id, data, selected }: NodeProps<FlowNode>) {
           {outputHandles.map((handleId) => (
             <div
               key={handleId}
-              className="relative pr-4 text-right text-xs font-medium text-neutral-600"
+              className="relative pr-4 text-right text-xs font-medium text-neutral-700"
             >
               {outputLabels[handleId]}
-              <Handle
-                type="source"
-                id={handleId}
-                position={Position.Right}
-                className={handleClassName}
-              />
+              <Handle type="source" id={handleId} position={Position.Right} />
             </div>
           ))}
         </div>
       ) : (
         outputHandles.map((handleId) => (
-          <Handle
-            key={handleId}
-            type="source"
-            id={handleId}
-            position={Position.Right}
-            className={handleClassName}
-          />
+          <Handle key={handleId} type="source" id={handleId} position={Position.Right} />
         ))
       )}
     </div>

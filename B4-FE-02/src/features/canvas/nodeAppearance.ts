@@ -13,6 +13,8 @@ interface NodeAppearance<TConfig> {
   icon: LucideIcon;
   description: string;
   iconClassName: string;
+  // The card's top edge, so the kind shows at a glance.
+  accentClassName: string;
   minimapColor: string;
   summarize: (config: TConfig) => string;
 }
@@ -25,6 +27,7 @@ export const nodeAppearance: { [TKind in NodeKind]: NodeAppearance<ConfigByKind[
     icon: Play,
     description: 'Starts the workflow, by hand, on a schedule or when an event arrives.',
     iconClassName: 'bg-trigger-100 text-trigger-700',
+    accentClassName: 'border-t-trigger-500',
     minimapColor: 'var(--color-trigger-500)',
     summarize: summarizeTrigger,
   },
@@ -32,6 +35,7 @@ export const nodeAppearance: { [TKind in NodeKind]: NodeAppearance<ConfigByKind[
     icon: GitBranch,
     description: 'Checks rules and continues on the Yes or No path.',
     iconClassName: 'bg-condition-100 text-condition-700',
+    accentClassName: 'border-t-condition-500',
     minimapColor: 'var(--color-condition-500)',
     summarize: summarizeCondition,
   },
@@ -39,6 +43,7 @@ export const nodeAppearance: { [TKind in NodeKind]: NodeAppearance<ConfigByKind[
     icon: Zap,
     description: 'Calls an API, sends an email or updates a record.',
     iconClassName: 'bg-action-100 text-action-700',
+    accentClassName: 'border-t-action-500',
     minimapColor: 'var(--color-action-500)',
     summarize: summarizeAction,
   },
@@ -46,6 +51,7 @@ export const nodeAppearance: { [TKind in NodeKind]: NodeAppearance<ConfigByKind[
     icon: Timer,
     description: 'Waits for a while, or until a date, before continuing.',
     iconClassName: 'bg-delay-100 text-delay-700',
+    accentClassName: 'border-t-delay-500',
     minimapColor: 'var(--color-delay-500)',
     summarize: summarizeDelay,
   },

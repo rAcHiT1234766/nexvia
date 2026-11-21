@@ -44,6 +44,7 @@ const selectCanvasState = (state: WorkflowStore) => ({
 });
 
 const minimapNodeColor = (node: FlowNode) => nodeAppearance[node.data.kind].minimapColor;
+const minimapSize = { width: 176, height: 112 };
 
 export function WorkflowCanvas() {
   const canvasState = useWorkflowStore(useShallow(selectCanvasState));
@@ -77,6 +78,8 @@ export function WorkflowCanvas() {
       edges={edges}
       nodeTypes={nodeTypes}
       defaultEdgeOptions={defaultEdgeOptions}
+      // Arrowheads then take the edge colour from the theme.
+      defaultMarkerColor={null}
       deleteKeyCode={isSimulating ? null : deleteKeys}
       minZoom={MIN_ZOOM}
       nodesDraggable={!isSimulating}
@@ -89,7 +92,9 @@ export function WorkflowCanvas() {
     >
       <Background />
       <Controls fitViewOptions={fitViewOptions} />
-      <MiniMap nodeColor={minimapNodeColor} pannable zoomable />
+      {canvasState.nodes.length > 0 && (
+        <MiniMap nodeColor={minimapNodeColor} pannable zoomable style={minimapSize} />
+      )}
       <CanvasOnboarding />
       <ComparisonBanner />
       <RemovedNodeOutlines />

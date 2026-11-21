@@ -119,6 +119,87 @@
   }
 }
 
+/* React Flow draws the canvas from these variables, so they point at the tokens. The rules sit in
+   the components layer, which wins over React Flow's own. */
+@layer components {
+  .react-flow {
+    --xy-background-pattern-dots-color: var(--color-neutral-300);
+    --xy-edge-stroke: var(--color-neutral-400);
+    --xy-edge-stroke-width: 1.5;
+    --xy-edge-stroke-selected: var(--color-accent-600);
+    --xy-connectionline-stroke: var(--color-accent-500);
+    --xy-connectionline-stroke-width: 2;
+    --xy-handle-background-color: var(--color-neutral-400);
+    --xy-handle-border-color: var(--color-white);
+    --xy-selection-background-color: color-mix(in srgb, var(--color-accent-500) 8%, transparent);
+    --xy-selection-border: 1px dashed var(--color-accent-500);
+    --xy-controls-button-background-color: var(--color-white);
+    --xy-controls-button-background-color-hover: var(--color-neutral-100);
+    --xy-controls-button-color: var(--color-neutral-700);
+    --xy-controls-button-color-hover: var(--color-neutral-900);
+    --xy-controls-button-border-color: var(--color-neutral-200);
+    --xy-controls-box-shadow: var(--shadow-sm);
+    --xy-minimap-background-color: var(--color-white);
+    --xy-minimap-mask-background-color: color-mix(
+      in srgb,
+      var(--color-neutral-200) 60%,
+      transparent
+    );
+    --xy-attribution-background-color: transparent;
+  }
+
+  /* React Flow hides the focus ring on nodes, which keyboard users need to see. */
+  .react-flow__node:focus-visible {
+    border-radius: var(--radius-lg);
+    outline: 2px solid var(--color-accent-600);
+    outline-offset: 3px;
+  }
+
+  .react-flow__edge:not(.selected):hover .react-flow__edge-path {
+    stroke: var(--color-neutral-500);
+  }
+
+  .react-flow__edge.selected .react-flow__edge-path {
+    stroke-width: 2.5;
+  }
+
+  .react-flow__handle {
+    width: 12px;
+    height: 12px;
+    border-width: 2px;
+    transition-duration: 150ms;
+    transition-property: scale, background-color, box-shadow;
+  }
+
+  /* Under the pointer, where a connection starts, and wherever the one being drawn can end. */
+  .react-flow__handle:hover,
+  .react-flow__handle.connectingfrom,
+  .react-flow__handle[data-can-connect] {
+    background-color: var(--color-accent-600);
+    scale: 1.3;
+  }
+
+  .react-flow__handle[data-can-connect] {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent-500) 25%, transparent);
+  }
+
+  .react-flow__handle.connectingto.valid {
+    background-color: var(--color-success-600);
+  }
+
+  .react-flow__controls,
+  .react-flow__minimap {
+    overflow: hidden;
+    border: 1px solid var(--color-neutral-200);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .react-flow__controls-button:last-child {
+    border-bottom: none;
+  }
+}
+
 /* The diff viewer's own colours, swapped for the theme's. */
 @layer components {
   .jsondiffpatch-added .jsondiffpatch-property-name,
