@@ -70,7 +70,7 @@ export function StepInspector() {
       <PanelHeader
         icon={data && <NodeIcon kind={data.kind} />}
         title={data?.name ?? step.nodeId}
-        description={`Step ${cursor + 1} of ${run.steps.length}, ${formatStepTime(step.startedAtMs)}`}
+        description={`Step ${cursor + 1} of ${run.steps.length} · ${formatStepTime(step.startedAtMs)}`}
       />
       <div className="space-y-3 p-4">
         <p className="flex items-center gap-1.5 text-sm font-medium text-neutral-800">
