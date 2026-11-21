@@ -11,6 +11,8 @@ import type { DragEvent } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 
 import { nodeKinds } from '@/domain/types';
+import { ComparisonBanner } from '@/features/history/ComparisonBanner';
+import { RemovedNodeOutlines } from '@/features/history/RemovedNodeOutlines';
 import { useWorkflowStore, type WorkflowStore } from '@/store/useWorkflowStore';
 import type { FlowNode } from '@/store/workflowMapping';
 
@@ -78,6 +80,8 @@ export function WorkflowCanvas() {
       <Background />
       <Controls fitViewOptions={fitViewOptions} />
       <MiniMap nodeColor={minimapNodeColor} pannable zoomable />
+      <ComparisonBanner />
+      <RemovedNodeOutlines />
     </ReactFlow>
   );
 }

@@ -9,6 +9,7 @@ import { useToastStore } from '@/lib/toast';
 import { invoiceApproval } from '@/samples/invoiceApproval';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
+import { CanvasComparisonProvider } from './CanvasComparisonProvider';
 import { HistoryPanel } from './HistoryPanel';
 
 const store = () => useWorkflowStore.getState();
@@ -21,7 +22,7 @@ function saveTwoVersions() {
   store().saveVersion('First draft');
   store().loadWorkflow(withRuleValues(invoiceApproval, '5000'));
   store().saveVersion();
-  render(<HistoryPanel />);
+  render(<HistoryPanel />, { wrapper: CanvasComparisonProvider });
 }
 
 beforeAll(() => {
@@ -43,7 +44,7 @@ afterEach(() => {
 
 describe('HistoryPanel', () => {
   it('suggests saving a version when there are none', () => {
-    render(<HistoryPanel />);
+    render(<HistoryPanel />, { wrapper: CanvasComparisonProvider });
 
     expect(screen.getByText(/^No versions yet/)).toBeInTheDocument();
   });

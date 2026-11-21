@@ -4,6 +4,7 @@ import { Toaster } from '@/components/Toaster';
 import { NodePalette } from '@/features/canvas/NodePalette';
 import { SampleList } from '@/features/canvas/SampleList';
 import { WorkflowCanvas } from '@/features/canvas/WorkflowCanvas';
+import { CanvasComparisonProvider } from '@/features/history/CanvasComparisonProvider';
 import { Inspector } from '@/features/inspector/Inspector';
 import { ValidationProvider } from '@/features/validation/ValidationProvider';
 
@@ -14,20 +15,22 @@ export function App() {
   return (
     <ReactFlowProvider>
       <ValidationProvider>
-        <div className="flex h-screen flex-col bg-slate-50 text-slate-900">
-          <TopBar />
-          <div className="flex min-h-0 flex-1">
-            <aside className="w-64 shrink-0 space-y-6 overflow-y-auto border-r border-slate-200 bg-white p-3">
-              <NodePalette />
-              <SampleList />
-            </aside>
-            <main className="min-w-0 flex-1">
-              <WorkflowCanvas />
-            </main>
-            <Inspector />
+        <CanvasComparisonProvider>
+          <div className="flex h-screen flex-col bg-slate-50 text-slate-900">
+            <TopBar />
+            <div className="flex min-h-0 flex-1">
+              <aside className="w-64 shrink-0 space-y-6 overflow-y-auto border-r border-slate-200 bg-white p-3">
+                <NodePalette />
+                <SampleList />
+              </aside>
+              <main className="min-w-0 flex-1">
+                <WorkflowCanvas />
+              </main>
+              <Inspector />
+            </div>
+            <BottomPanel />
           </div>
-          <BottomPanel />
-        </div>
+        </CanvasComparisonProvider>
       </ValidationProvider>
       <Toaster />
     </ReactFlowProvider>
