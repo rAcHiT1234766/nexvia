@@ -111,6 +111,13 @@
     outline-offset: 2px;
   }
 
+  /* Hover and focus colours ease in rather than snap. */
+  :where(button, a, input, select, textarea, summary) {
+    transition-property: color, background-color, border-color, box-shadow;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,

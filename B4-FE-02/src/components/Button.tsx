@@ -51,7 +51,7 @@ export function Button({
         aria-disabled={blockedReason !== undefined || undefined}
         aria-describedby={blockedReason && reasonId}
         className={clsx(
-          'inline-flex shrink-0 items-center justify-center rounded-md font-medium whitespace-nowrap transition-colors aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+          'inline-flex shrink-0 items-center justify-center rounded-md font-medium whitespace-nowrap aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
           sizes.button,
           variantClassNames[variant],
           className,

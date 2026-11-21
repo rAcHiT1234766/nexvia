@@ -15,7 +15,7 @@ export function Toaster() {
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className="pointer-events-auto flex items-start gap-3 rounded-lg bg-neutral-900 px-4 py-3 text-sm text-white shadow-lg"
+          className="pointer-events-auto flex items-start gap-3 rounded-lg bg-neutral-900 px-4 py-3 text-sm text-white shadow-lg transition-[opacity,translate] duration-200 starting:translate-y-2 starting:opacity-0"
         >
           <p className="flex-1">{toast.message}</p>
           <button

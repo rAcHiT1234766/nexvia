@@ -58,7 +58,7 @@ export function Dialog({
       aria-describedby={description ? descriptionId : undefined}
       onClose={handleClose}
       className={clsx(
-        'm-auto rounded-xl bg-white p-6 shadow-xl backdrop:bg-neutral-900/40',
+        'm-auto rounded-xl bg-white p-6 shadow-xl transition-[opacity,scale] duration-200 backdrop:bg-neutral-900/40 starting:scale-95 starting:opacity-0',
         sizeClassNames[size],
       )}
     >

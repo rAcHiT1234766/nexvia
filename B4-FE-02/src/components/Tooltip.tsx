@@ -53,7 +53,7 @@ export function Tooltip({ anchor, children }: TooltipProps) {
     <span
       ref={placeRef}
       role="tooltip"
-      className="pointer-events-none fixed top-0 left-0 z-50 max-w-xs rounded-md bg-neutral-900 px-2 py-1 text-xs font-medium text-white shadow-md"
+      className="pointer-events-none fixed top-0 left-0 z-50 max-w-xs rounded-md bg-neutral-900 px-2 py-1 text-xs font-medium text-white shadow-md transition-opacity duration-150 starting:opacity-0"
     >
       {children}
     </span>,
