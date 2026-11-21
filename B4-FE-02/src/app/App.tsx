@@ -1,5 +1,6 @@
 import { ReactFlowProvider } from '@xyflow/react';
 
+import { Toaster } from '@/components/Toaster';
 import { NodePalette } from '@/features/canvas/NodePalette';
 import { WorkflowCanvas } from '@/features/canvas/WorkflowCanvas';
 
@@ -19,6 +20,7 @@ export function App() {
           </main>
         </div>
       </div>
+      <Toaster />
     </ReactFlowProvider>
   );
 }

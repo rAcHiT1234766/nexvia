@@ -39,14 +39,16 @@ export interface WorkflowSlice {
   loadWorkflow: (workflow: Workflow) => void;
 }
 
-export function createEmptyWorkflow(): Workflow {
+function createEmptyWorkflow(): Workflow {
   return { id: createId('wf'), name: 'Untitled workflow', nodes: [], edges: [] };
 }
 
-export const createWorkflowSlice: StateCreator<WorkflowStore, [], [], WorkflowSlice> = (
-  set,
-  get,
-) => ({
+export const createWorkflowSlice: StateCreator<
+  WorkflowStore,
+  [['zustand/persist', unknown]],
+  [],
+  WorkflowSlice
+> = (set, get) => ({
   ...fromWorkflow(createEmptyWorkflow()),
 
   onNodesChange: (changes) => set({ nodes: applyNodeChanges(changes, get().nodes) }),

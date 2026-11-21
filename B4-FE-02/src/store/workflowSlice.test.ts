@@ -1,3 +1,7 @@
+/**
+ * @jest-environment jsdom
+ */
+
 import { useWorkflowStore } from './useWorkflowStore';
 
 const store = () => useWorkflowStore.getState();

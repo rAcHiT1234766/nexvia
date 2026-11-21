@@ -1,0 +1,76 @@
+/**
+ * @jest-environment jsdom
+ */
+
+import { useToastStore } from '@/lib/toast';
+
+import { useWorkflowStore } from './useWorkflowStore';
+import { toWorkflow } from './workflowMapping';
+
+const STORAGE_KEY = 'flowcanvas';
+const store = () => useWorkflowStore.getState();
+
+// A page reload starts from fresh state and reads whatever is in storage.
+async function reloadFromStorage(saved: string | null) {
+  useWorkflowStore.setState(useWorkflowStore.getInitialState(), true);
+  if (saved === null) {
+    localStorage.removeItem(STORAGE_KEY);
+  } else {
+    localStorage.setItem(STORAGE_KEY, saved);
+  }
+  await useWorkflowStore.persist.rehydrate();
+}
+
+const toastMessages = () => useToastStore.getState().toasts.map((toast) => toast.message);
+
+beforeEach(() => {
+  localStorage.clear();
+  useToastStore.setState({ toasts: [] });
+  useWorkflowStore.setState(useWorkflowStore.getInitialState(), true);
+});
+
+describe('workflow persistence', () => {
+  it('restores the exact graph after a reload', async () => {
+    store().updateWorkflowMeta({ name: 'Order intake', description: 'New orders' });
+    store().addNode('trigger', { x: 12, y: 34 });
+    store().addNode('condition', { x: 300, y: 40 });
+    const [triggerId = '', conditionId = ''] = store().nodes.map((node) => node.id);
+    store().onConnect({
+      source: triggerId,
+      target: conditionId,
+      sourceHandle: 'out',
+      targetHandle: null,
+    });
+    const before = toWorkflow(store());
+
+    await reloadFromStorage(localStorage.getItem(STORAGE_KEY));
+
+    expect(toWorkflow(store())).toEqual(before);
+    expect(toastMessages()).toEqual([]);
+  });
+
+  it('starts fresh and says so when the saved data is not valid JSON', async () => {
+    await reloadFromStorage('{"state": {"workflow"');
+
+    expect(store().nodes).toEqual([]);
+    expect(toastMessages()).toEqual([
+      "Your saved workflow couldn't be read, so FlowCanvas started a new one.",
+    ]);
+  });
+
+  it('starts fresh when the saved workflow has the wrong shape', async () => {
+    const corrupt = { state: { workflow: { id: 'wf_1', nodes: 'not a list' } }, version: 1 };
+
+    await reloadFromStorage(JSON.stringify(corrupt));
+
+    expect(store().meta.id).not.toBe('wf_1');
+    expect(toastMessages()).toHaveLength(1);
+  });
+
+  it('starts with an empty workflow when nothing has been saved yet', async () => {
+    await reloadFromStorage(null);
+
+    expect(store()).toMatchObject({ nodes: [], edges: [], meta: { name: 'Untitled workflow' } });
+    expect(toastMessages()).toEqual([]);
+  });
+});
