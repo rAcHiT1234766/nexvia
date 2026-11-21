@@ -11,7 +11,8 @@
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",
     "test": "jest --passWithNoTests",
-    "test:coverage": "jest --coverage --passWithNoTests"
+    "test:coverage": "jest --coverage --passWithNoTests",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@xyflow/react": "^12.12.1",
