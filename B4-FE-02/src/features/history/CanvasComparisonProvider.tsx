@@ -22,8 +22,15 @@ function findChangedNodes(before: Workflow, after: Workflow): Map<string, Canvas
 // Keeps the canvas highlights in step with the draft while it's edited. The selectors return
 // equal maps and lists when nothing relevant changed, so dragging doesn't re-render every node.
 export function CanvasComparisonProvider({ children }: { children: ReactNode }) {
+  const workflowId = useWorkflowStore((state) => state.meta.id);
   const [versionId, setVersionId] = useState<string | null>(null);
-  // Undefined after loading another workflow, which ends the comparison.
+  const [comparedWorkflowId, setComparedWorkflowId] = useState(workflowId);
+  // Opening another workflow ends the comparison, so it doesn't come back when this one is
+  // opened again. Reset during render, as React suggests, so no frame shows the old comparison.
+  if (comparedWorkflowId !== workflowId) {
+    setComparedWorkflowId(workflowId);
+    setVersionId(null);
+  }
   const version = useWorkflowStore((state) =>
     state.versionsByWorkflowId[state.meta.id]?.find((candidate) => candidate.id === versionId),
   );

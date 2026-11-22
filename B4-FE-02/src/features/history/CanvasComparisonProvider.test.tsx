@@ -46,16 +46,23 @@ describe('CanvasComparisonProvider', () => {
     expect(comparison.current.removedNodes.map((node) => node.id)).toEqual(['n_archive_invoice']);
   });
 
-  it('stops comparing when hidden or when another workflow is loaded', () => {
+  it('stops comparing when hidden', () => {
+    const comparison = showChangesSinceFirstVersion();
+
+    act(() => comparison.current.hide());
+
+    expect(comparison.current.version).toBeUndefined();
+  });
+
+  it("stops comparing when another workflow opens, and doesn't start again on switching back", () => {
     const comparison = showChangesSinceFirstVersion();
     expect(comparison.current.version?.number).toBe(1);
 
-    act(() => store().loadWorkflow(orderFulfilment));
+    act(() => store().addWorkflow(orderFulfilment));
     expect(comparison.current.version).toBeUndefined();
     expect(comparison.current.changeById.size).toBe(0);
 
-    act(() => store().loadWorkflow(invoiceApproval));
-    act(() => comparison.current.hide());
+    act(() => store().openWorkflow(invoiceApproval.id));
     expect(comparison.current.version).toBeUndefined();
   });
 });
