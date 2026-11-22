@@ -1,6 +1,6 @@
 import { buildGraph, type Graph } from './graph';
 import { listOutputHandles } from './nodes/registry';
-import type { Position, Workflow, WorkflowEdge } from './types';
+import type { Position, Workflow, WorkflowEdge, WorkflowNode } from './types';
 
 export interface Size {
   width: number;
@@ -178,4 +178,19 @@ export function layoutWorkflow(
       },
     ]),
   );
+}
+
+/**
+ * Gives each node the position `positionOf` has for it, and lays out the rest as Tidy up would,
+ * for imported files that don't say where every step goes.
+ */
+export function placeNodes(
+  workflow: Pick<Workflow, 'nodes' | 'edges'>,
+  positionOf: (nodeId: string) => Position | undefined,
+): WorkflowNode[] {
+  const tidyPositions = layoutWorkflow(workflow, new Map());
+  return workflow.nodes.map((node) => ({
+    ...node,
+    position: positionOf(node.id) ?? tidyPositions.get(node.id) ?? node.position,
+  }));
 }

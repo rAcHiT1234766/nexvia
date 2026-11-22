@@ -1,6 +1,6 @@
 import { sampleWorkflows } from '@/samples';
 
-import { layoutWorkflow, type Size } from './layout';
+import { layoutWorkflow, placeNodes, type Size } from './layout';
 import { generateLargeWorkflow } from './testing/largeWorkflow';
 import { testEdge, testNode, testWorkflow } from './testing/testWorkflow';
 import type { Position, Workflow } from './types';
@@ -170,4 +170,20 @@ describe.each(
     const reordered = { nodes: workflow.nodes.toReversed(), edges: workflow.edges.toReversed() };
     expect(layoutWorkflow(reordered, noSizes)).toEqual(positions);
   });
+});
+
+it('keeps the positions an import gives and lays out only the steps without one', () => {
+  const workflow = branchingWorkflow;
+  const given = { x: 900, y: -40 };
+  const tidy = layOut(workflow);
+
+  const placed = placeNodes(workflow, (nodeId) => (nodeId === 'merge' ? given : undefined));
+
+  expect(placed.map((node) => [node.id, node.position])).toEqual([
+    ['trigger', tidy('trigger')],
+    ['check', tidy('check')],
+    ['yes', tidy('yes')],
+    ['no', tidy('no')],
+    ['merge', given],
+  ]);
 });

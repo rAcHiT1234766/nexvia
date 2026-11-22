@@ -1,6 +1,7 @@
 import { sampleWorkflows } from '@/samples';
 import { invoiceApproval } from '@/samples/invoiceApproval';
 
+import { layoutWorkflow } from '../layout';
 import type { Workflow } from '../types';
 
 import { fromSpec } from './fromSpec';
@@ -61,14 +62,13 @@ describe('fromSpec', () => {
     });
   });
 
-  it('places steps left to right when the file has no layout', () => {
-    const { nodes } = importSpec({ ...invoiceSpec, layout: undefined });
-    const positionOf = (id: string) => nodes.find((node) => node.id === id)?.position;
+  it('lays the steps out as Tidy up would when the file has no layout', () => {
+    const workflow = importSpec({ ...invoiceSpec, layout: undefined });
+    const tidyPositions = layoutWorkflow(workflow, new Map());
 
-    expect(positionOf('n_invoice_received')).toEqual({ x: 0, y: 0 });
-    expect(positionOf('n_check_amount')).toEqual({ x: 320, y: 0 });
-    expect(positionOf('n_request_approval')).toEqual({ x: 640, y: 0 });
-    expect(positionOf('n_prepare_transfer')).toEqual({ x: 640, y: 160 });
+    expect(workflow.nodes.map((node) => node.position)).toEqual(
+      workflow.nodes.map((node) => tidyPositions.get(node.id)),
+    );
   });
 
   const [firstNode, secondNode] = invoiceSpec.nodes;

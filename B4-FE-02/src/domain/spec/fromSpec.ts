@@ -1,9 +1,9 @@
 import { createId } from '@/lib/ids';
 
+import { placeNodes } from '../layout';
 import { nodeConfigFromSpec } from '../nodes/registry';
 import { workflowNodeSchema, type Workflow, type WorkflowEdge } from '../types';
 
-import { layoutLeftToRight } from './fallbackLayout';
 import { listTransitions } from './next';
 import { formatSpecIssues } from './specIssues';
 import { workflowSpecSchema, type WorkflowSpec } from './specSchema';
@@ -19,8 +19,8 @@ function edgesFrom({ nodes }: WorkflowSpec): WorkflowEdge[] {
 }
 
 /**
- * Rebuilds a workflow from an imported spec. Positions come from `layout`, or a simple
- * left-to-right layout when it's missing. Never throws: a file that doesn't match the spec
+ * Rebuilds a workflow from an imported spec. Positions come from `layout`, and steps it leaves
+ * out are laid out as Tidy up would. Never throws: a file that doesn't match the spec
  * returns a readable error for each problem instead.
  */
 export function fromSpec(input: unknown): FromSpecResult {
@@ -31,11 +31,6 @@ export function fromSpec(input: unknown): FromSpecResult {
 
   const spec = parsed.data;
   const edges = edgesFrom(spec);
-  const fallbackPositions = layoutLeftToRight(
-    spec.nodes.map((node) => node.id),
-    edges,
-    spec.entryNodeId,
-  );
   // Parsing pairs each node's kind with its config type, as createNode does.
   const nodes = spec.nodes.map((node) =>
     workflowNodeSchema.parse({
@@ -44,12 +39,18 @@ export function fromSpec(input: unknown): FromSpecResult {
       name: node.name,
       description: node.description,
       config: nodeConfigFromSpec(node.type, node.config),
-      position: spec.layout?.[node.id] ?? fallbackPositions.get(node.id),
+      position: { x: 0, y: 0 },
     }),
   );
 
   return {
     ok: true,
-    workflow: { id: spec.id, name: spec.name, description: spec.description, nodes, edges },
+    workflow: {
+      id: spec.id,
+      name: spec.name,
+      description: spec.description,
+      nodes: placeNodes({ nodes, edges }, (nodeId) => spec.layout?.[nodeId]),
+      edges,
+    },
   };
 }

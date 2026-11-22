@@ -183,7 +183,7 @@ A `value` is a number or a boolean when it was entered as one (`10000`, `true`),
 
 ## Layout
 
-`layout` maps node ids to `{ "x": …, "y": … }` canvas positions, rounded to whole pixels. Only the editor uses it, so an orchestrator can ignore it. When a file without a layout is imported, FlowCanvas places the steps left to right, one column per step from the trigger.
+`layout` maps node ids to `{ "x": …, "y": … }` canvas positions, rounded to whole pixels. Only the editor uses it, so an orchestrator can ignore it. When a file without a layout, or without a position for some steps, is imported, FlowCanvas lays those steps out as the editor's Tidy up does.
 
 ## What isn't exported
 
