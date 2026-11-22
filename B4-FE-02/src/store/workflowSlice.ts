@@ -39,6 +39,7 @@ export interface WorkflowSlice {
   addNode: (kind: NodeKind, position: Position) => void;
   duplicateSelectedNodes: () => void;
   selectNodes: (ids: readonly string[]) => void;
+  moveNodes: (positions: ReadonlyMap<string, Position>) => void;
   updateNodeData: <TKind extends NodeKind>(id: string, data: FlowNodeDataByKind[TKind]) => void;
   updateWorkflowMeta: (patch: Partial<Omit<WorkflowMeta, 'id'>>) => void;
   loadWorkflow: (workflow: Workflow) => void;
@@ -116,6 +117,14 @@ export const createWorkflowSlice: StateCreator<
     const { nodes, edges } = get();
     set({ nodes: setSelection(nodes, new Set(ids)), edges: deselectAll(edges) });
   },
+
+  moveNodes: (positions) =>
+    set({
+      nodes: get().nodes.map((node) => {
+        const position = positions.get(node.id);
+        return position ? { ...node, position } : node;
+      }),
+    }),
 
   updateNodeData: (id, data) =>
     set({ nodes: get().nodes.map((node) => (node.id === id ? { ...node, data } : node)) }),

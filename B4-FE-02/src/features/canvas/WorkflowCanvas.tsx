@@ -22,6 +22,7 @@ import { CanvasNode } from './CanvasNode';
 import { CanvasOnboarding } from './CanvasOnboarding';
 import { nodeAppearance } from './nodeAppearance';
 import { allowPaletteDrop, readPaletteDrop } from './paletteDrag';
+import { TidyUpButton } from './TidyUpButton';
 import { useDuplicateShortcut } from './useDuplicateShortcut';
 import { fitViewOptions, useFitWorkflow } from './useFitWorkflow';
 import { useHighlightedEdges } from './useHighlightedEdges';
@@ -91,7 +92,9 @@ export function WorkflowCanvas() {
       onDrop={isSimulating ? undefined : handleDrop}
     >
       <Background />
-      <Controls fitViewOptions={fitViewOptions} />
+      <Controls fitViewOptions={fitViewOptions}>
+        <TidyUpButton />
+      </Controls>
       {canvasState.nodes.length > 0 && (
         <MiniMap nodeColor={minimapNodeColor} pannable zoomable style={minimapSize} />
       )}
