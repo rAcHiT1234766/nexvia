@@ -1,16 +1,16 @@
 # Test results
 
-Tests and coverage measured on 22 November 2026 at commit `0435cbb`. The performance numbers were measured at commit `f2075ce`; validation and simulation haven't changed since.
+Tests, coverage and performance measured on 22 November 2026 at commit `0b93073`.
 
 ## Summary
 
 | Requirement                        | Target       | Result                                   |                            |
 | ---------------------------------- | ------------ | ---------------------------------------- | -------------------------- |
-| Validation of a 500-step workflow  | under 50 ms  | 2.8 ms (median of 10)                    | Met                        |
-| Simulation of a 100-step run       | under 20 ms  | 0.7 ms (median of 10)                    | Met                        |
-| Smooth interaction with 200+ steps | smooth       | 59–60 fps at 200 steps; 49–59 fps at 500 | Met, see [canvas](#canvas) |
-| Unit test coverage of domain logic | 80%+         | 99.0% of statements, 91.0% of branches   | Met                        |
-| E2E tests for the main journeys    | all journeys | 15 tests, all passing 3 runs in a row    | Met                        |
+| Validation of a 500-step workflow  | under 50 ms  | 2.6 ms (median of 10)                    | Met                        |
+| Simulation of a 100-step run       | under 20 ms  | 0.9 ms (median of 10)                    | Met                        |
+| Smooth interaction with 200+ steps | smooth       | 59–60 fps at 200 steps; 42–59 fps at 500 | Met, see [canvas](#canvas) |
+| Unit test coverage of domain logic | 80%+         | 99.2% of statements, 92.1% of branches   | Met                        |
+| E2E tests for the main journeys    | all journeys | 18 tests, all passing 3 runs in a row    | Met                        |
 
 ## Environment
 
@@ -24,39 +24,44 @@ Tests and coverage measured on 22 November 2026 at commit `0435cbb`. The perform
 
 ## Unit tests
 
-`npm test` runs 329 tests in 57 suites, all passing, in about 10 seconds.
+`npm test` runs 397 tests in 65 suites, all passing, in about 12 seconds.
 
 Coverage of `src/domain`, where all the domain logic lives (`npm run test:coverage`):
 
-| Statements      | Branches        | Functions       | Lines           |
-| --------------- | --------------- | --------------- | --------------- |
-| 99.0% (932/941) | 91.0% (447/491) | 99.7% (313/314) | 99.5% (835/839) |
+| Statements        | Branches        | Functions       | Lines           |
+| ----------------- | --------------- | --------------- | --------------- |
+| 99.2% (1073/1082) | 92.1% (562/610) | 99.7% (355/356) | 99.6% (961/965) |
 
 What the domain tests cover:
 
-| Module                     | Covered                                                                                               |
-| -------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `graph.ts`                 | Reachability, ancestors, and cycles: none, simple, starting later in the path, self-loop, several     |
-| Validation rules           | A passing and a failing case for each rule, with the message and the highlighted steps                |
-| `templates.ts`, `paths.ts` | Extracting and resolving templates, missing paths, nested objects and arrays                          |
-| `evaluateCondition.ts`     | Every operator, numbers sent as text, empty values, all and any                                       |
-| `simulateWorkflow.ts`      | Both branches, a failing action, failure paths, the delay clock, the growing context, the step limit  |
-| `diffWorkflows.ts`         | Added, removed, changed and moved steps; connections matched by what they join                        |
-| `layout.ts`                | Chains, branches, merges, loops and measured sizes; no overlaps and every connection pointing right   |
-| `toSpec`, `fromSpec`       | Ajv checks each sample's export against the published JSON Schema; round trip; files that don't match |
-| Store slices               | `addNode`, saving a version only when something changed, rollback recorded as a new version, undo     |
+| Module                            | Covered                                                                                                                            |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `graph.ts`                        | Reachability, ancestors, and cycles: none, simple, starting later in the path, self-loop, several                                  |
+| Validation rules                  | A passing and a failing case for each rule, with the message and the highlighted steps                                             |
+| `templates.ts`, `paths.ts`        | Extracting and resolving templates, missing paths, nested objects and arrays                                                       |
+| `evaluateCondition.ts`            | Every operator, numbers sent as text, empty values, all and any                                                                    |
+| `simulateWorkflow.ts`             | Both branches, a failing action, failure paths, the delay clock, the growing context, the step limit                               |
+| `diffWorkflows.ts`                | Added, removed, changed and moved steps; connections matched by what they join                                                     |
+| `layout.ts`                       | Chains, branches, merges, loops, failure paths and measured sizes; no overlaps, every connection pointing right                    |
+| `runTestCases`, `measureCoverage` | Expected results that pass or fail by step and by outcome; paths and steps no run reached                                          |
+| `bpmn/`                           | Every supported element, merge gateways passed through, simple and complex conditions, timer durations, what's left out, positions |
+| `toSpec`, `fromSpec`              | Ajv checks each sample's export against the published JSON Schema; round trip; failure paths; 1.0.0 files; files that don't match  |
+| Store slices                      | `addNode`, saving a version only when something changed, rollback recorded as a new version, undo, expected results                |
 
-Component tests cover the parts with behaviour of their own, such as the rule builder, the problems panel, the simulation panel and version history. Store tests cover saving to browser storage and reading it back, including corrupt data and a full quota.
+Component tests cover the parts with behaviour of their own, such as the rule builder, the problems panel, the simulation panel, the test suite and version history. The BPMN reader is tested against the fixture files in `tests/fixtures/bpmn`. Store tests cover saving to browser storage and reading it back, including corrupt data and a full quota.
 
 ## E2E tests
 
-`npm run test:e2e` builds the app and runs 15 Playwright tests against `vite preview`. All of them passed in three consecutive runs (`--repeat-each=3`, 45 of 45).
+`npm run test:e2e` builds the app and runs 18 Playwright tests against `vite preview`. All of them passed in three consecutive runs (`--repeat-each=3`, 54 of 54).
 
 | Test                    | What it checks                                                                                                                                                                                                        |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Build a flow            | Adds a trigger by clicking and an action by dragging, then draws a connection between their handles. The action's input lights up while the line is drawn, and the problems panel drops the "isn't connected" problem |
 | Validation              | Connecting the last step back creates a loop. The error shows in the problems panel, the status badge and the step's card, then clears once the connection is removed                                                 |
 | Simulation              | Runs a large invoice through the sample: 6 steps, the Yes branch, and run status on the canvas                                                                                                                        |
+| Failure path            | Makes the shipping service fail in the order sample: the run takes the On failure path to the alert, and the canvas marks the step as failed                                                                          |
+| Test suite              | Saves two test cases and an expected result, shows coverage going from 1 of 2 paths to 2 of 2 and the untested path on the canvas, then turns the test red with an edit                                               |
+| BPMN import             | Imports both fixtures through the Import button: the steps and paths of the invoice approval, and the parts of the order handling that were left out                                                                  |
 | Versions                | Saves v1, edits a rule, saves v2, compares v1 with the draft, restores v1, and checks that v3 exists with the original rule                                                                                           |
 | Export                  | Downloads `order-fulfilment.json`, which is valid JSON with `specVersion` 1.1.0 and every step                                                                                                                        |
 | Undo                    | Deletes a step, then undoes and redoes it, connections included                                                                                                                                                       |
@@ -73,10 +78,10 @@ Component tests cover the parts with behaviour of their own, such as the rule bu
 
 | Measurement             | Median  | Slowest  |
 | ----------------------- | ------- | -------- |
-| Validate 100 steps      | 1.20 ms | 2.58 ms  |
-| Validate 500 steps      | 2.76 ms | 3.27 ms  |
-| Validate 1,000 steps    | 5.88 ms | 14.18 ms |
-| Simulate a 100-step run | 0.72 ms | 1.02 ms  |
+| Validate 100 steps      | 0.95 ms | 1.83 ms  |
+| Validate 500 steps      | 2.59 ms | 3.26 ms  |
+| Validate 1,000 steps    | 6.25 ms | 12.71 ms |
+| Simulate a 100-step run | 0.85 ms | 1.33 ms  |
 
 The unit tests also check the two targets on every run: 500 steps validate in under 50 ms, and a 100-step run simulates in under 20 ms.
 
@@ -86,27 +91,27 @@ The unit tests also check the two targets on every run: 500 steps validate in un
 
 The ranges cover three runs:
 
-| Steps | Load       | Pan                                | Drag a step                 | Zoom                  |
-| ----- | ---------- | ---------------------------------- | --------------------------- | --------------------- |
-| 200   | 160–171 ms | 53–60 fps, slowest frame 17–200 ms | 59–60 fps, slowest 17–33 ms | 60 fps, slowest 17 ms |
-| 500   | 414–433 ms | 49–52 fps, slowest 50–67 ms        | 58–59 fps, slowest 33–50 ms | 59 fps, slowest 33 ms |
+| Steps | Load       | Pan                          | Drag a step                 | Zoom                  |
+| ----- | ---------- | ---------------------------- | --------------------------- | --------------------- |
+| 200   | 156–245 ms | 60 fps, slowest frame 17 ms  | 59–60 fps, slowest 17–33 ms | 60 fps, slowest 17 ms |
+| 500   | 461–550 ms | 42–50 fps, slowest 50–317 ms | 56–59 fps, slowest 33–50 ms | 59 fps, slowest 33 ms |
 
-- At 200 steps every interaction runs at 59–60 fps. Two of the three runs had a single slow frame (133 and 200 ms) at the start of the first pan. It didn't recur in six further pans, and it isn't larger at 500 steps, so it looks like a one-off pause, such as garbage collection, rather than rendering cost.
-- At 500 steps dragging and zooming stay at 58–59 fps. Panning holds at about 50 fps, which is usable but visibly below 60. If larger workflows matter, React Flow's `onlyRenderVisibleElements` and a lighter minimap are the next things to try.
+- At 200 steps every interaction runs at 59–60 fps, with no long frames.
+- At 500 steps dragging and zooming stay at 56–59 fps. Panning drops to 42–50 fps, which is usable but visibly below 60. It was 49–52 fps before every action card gained its On failure output, so the extra elements on the page cost a few frames. One run had a single 317 ms frame at the start of the pan, which looks like a one-off pause rather than rendering cost. If larger workflows matter, React Flow's `onlyRenderVisibleElements` and a lighter minimap are the next things to try.
 - The canvas follows React Flow's guidance: the step component is memoised, `nodeTypes` is defined once, and each step reads only its own values from the store and contexts.
 - These numbers come from headless Chromium without a GPU. A desktop browser with hardware acceleration is likely to do at least as well.
 
 ## Build
 
-`npm run build` produces about 640 kB of JavaScript (200 kB gzipped), split so that the libraries stay cached when only the app changes:
+`npm run build` produces about 660 kB of JavaScript (208 kB gzipped), split so that the libraries stay cached when only the app changes:
 
 | Chunk                                                   | Size   | Gzipped |
 | ------------------------------------------------------- | ------ | ------- |
-| App                                                     | 107 kB | 34 kB   |
+| App                                                     | 125 kB | 40 kB   |
 | React                                                   | 219 kB | 68 kB   |
 | React Flow and d3                                       | 183 kB | 59 kB   |
-| Other libraries (Zod, jsondiffpatch, Lucide and others) | 131 kB | 39 kB   |
-| Styles                                                  | 54 kB  | 10 kB   |
+| Other libraries (Zod, jsondiffpatch, Lucide and others) | 132 kB | 40 kB   |
+| Styles                                                  | 55 kB  | 10 kB   |
 
 ## Reproducing the results
 

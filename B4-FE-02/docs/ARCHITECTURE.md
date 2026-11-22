@@ -21,6 +21,7 @@ flowchart LR
   subgraph Derived["Derived in hooks"]
     Validation[Validation result<br/>debounced]
     Comparison[Changes since a version]
+    Tests[Test results and coverage]
   end
 
   subgraph State["State: Zustand (src/store)"]
@@ -39,6 +40,8 @@ flowchart LR
     Simulate[simulateWorkflow]
     Diff[diffWorkflows]
     Spec[toSpec / fromSpec]
+    Bpmn[fromBpmn]
+    RunTests[runTestCases<br/>measureCoverage]
     Layout[layoutWorkflow]
   end
 
@@ -54,6 +57,9 @@ flowchart LR
   History <--> VS
   VS --> Diff --> Comparison --> Canvas
   Files <--> Spec
+  Files --> Bpmn
+  Validation & TC --> RunTests --> Tests --> SimPanel & Canvas
+  RunTests --> Simulate
   WS & VS & TC <--> Storage
   Validate & Simulate & Spec --> Registry
   Validate & Simulate --> GraphRules
@@ -63,20 +69,20 @@ In one sentence: user actions update the store, the store saves itself, and ever
 
 ## Layers
 
-| Folder           | Responsibility                                                                                                                                                                                                                                                                                               |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/domain`     | Pure TypeScript with no React or store imports: the workflow types and Zod schemas, the node registry, graph searches, connection rules, variables and templates, validation rules, the simulator, version diffs, the automatic layout and the export format. All of it is unit tested.                      |
-| `src/store`      | The Zustand store, made of slices for the workflow, its undo history, versions, the simulation and test cases, plus a small separate store for which panels and tabs are open. It saves to `localStorage` and owns `toWorkflow`, the only mapper from React Flow's nodes and edges to the domain `Workflow`. |
-| `src/features`   | One folder per feature (canvas, inspector, validation, simulation, history, export). Components stay small; their logic lives in hooks next to them or in the domain.                                                                                                                                        |
-| `src/components` | Shared UI: buttons, badges, tabs, tooltips, dialogs, empty states and the panel error boundary.                                                                                                                                                                                                              |
-| `src/app`        | The shell: top bar, panel layout and the bottom panel's tabs.                                                                                                                                                                                                                                                |
-| `src/lib`        | Small helpers with no domain knowledge, such as toasts, confirmations, ids and the guard on storage writes.                                                                                                                                                                                                  |
+| Folder           | Responsibility                                                                                                                                                                                                                                                                                                                          |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/domain`     | Pure TypeScript with no React or store imports: the workflow types and Zod schemas, the node registry, graph searches, connection rules, variables and templates, validation rules, the simulator, the test runner and coverage, version diffs, the automatic layout, the export format and the BPMN mapping. All of it is unit tested. |
+| `src/store`      | The Zustand store, made of slices for the workflow, its undo history, versions, the simulation and test cases, plus a small separate store for which panels and tabs are open. It saves to `localStorage` and owns `toWorkflow`, the only mapper from React Flow's nodes and edges to the domain `Workflow`.                            |
+| `src/features`   | One folder per feature (canvas, inspector, validation, simulation, testing, history, export). Components stay small; their logic lives in hooks next to them or in the domain.                                                                                                                                                          |
+| `src/components` | Shared UI: buttons, badges, tabs, tooltips, dialogs, empty states and the panel error boundary.                                                                                                                                                                                                                                         |
+| `src/app`        | The shell: top bar, panel layout and the bottom panel's tabs.                                                                                                                                                                                                                                                                           |
+| `src/lib`        | Small helpers with no domain knowledge, such as toasts, confirmations, ids and the guard on storage writes.                                                                                                                                                                                                                             |
 
 ## The node registry
 
 Each node type (trigger, condition, action, delay) is described once, in `src/domain/nodes/registry.ts`. A definition says everything the rest of the app needs to know about that type:
 
-- its label, whether it accepts input, and its outputs (a condition has `true` and `false`, labelled Yes and No);
+- its label, whether it accepts input, and its outputs (a condition has `true` and `false`, labelled Yes and No, and an action has an optional `failure` output, labelled On failure);
 - its default config and how to validate it;
 - what data it adds to a run, so later steps can offer those fields as variables;
 - which variable paths it reads, so references can be checked;
@@ -101,6 +107,14 @@ A run is computed in one go and played back afterwards:
 
 This keeps the engine a pure, fast and fully testable function (a 100-step run takes under a millisecond). Pausing, stepping back, jumping to a step and replaying come for free, because they only move the cursor. The trade-off is that a run can't react to anything outside the mock data, which is fine for a design-time simulator that never calls real services.
 
+## Test suite: derived like validation
+
+A saved test case is a named mock event, plus the result its run should give: the step the run ends at, and whether it completes or fails there. "Expect this result" records a run's result, like a snapshot test.
+
+`runTestCases` simulates every test case and compares the results; `measureCoverage` counts the paths the runs took. A path is a connected output of a step that has more than one, so a condition's Yes and No count, as do both ways on from an action with a failure path, but a step with a single way on doesn't. Both are pure domain functions.
+
+`useTestOutcome` reruns them whenever validation produces a new result, so the tests follow each burst of edits without a debounce of their own, and run on the same workflow that was just checked. They don't run while there are errors. The results reach the Simulation tab and the canvas through one context, like validation. "Show untested paths" marks steps and paths on the canvas in the same way the version comparison marks changes; a comparison or a simulation takes over the canvas while it's shown.
+
 ## Versions and diffs
 
 Saving a version stores a snapshot of the workflow in its domain shape, with an optional message. Each workflow keeps its latest 100 versions. `diffWorkflows` compares two snapshots: steps by id, connections by what they join rather than by their ids, and settings field by field. `describeChanges` turns the result into plain sentences. Restoring never deletes history: the restored snapshot becomes a new version, so a rollback can itself be undone.
@@ -111,9 +125,20 @@ The history slice watches the workflow and records a snapshot in its domain shap
 
 ## Export format
 
-The export format is defined once as a Zod schema in `src/domain/spec/specSchema.ts`. `npm run schema` generates the published JSON Schema from it, and a unit test fails if the two drift apart. `toSpec` converts a workflow to the format (each step lists its `next` steps, and design-time data such as mock responses is left out); `fromSpec` reads a file back. Importing an export and exporting again gives the same file. The format is documented in [`WORKFLOW_SPEC.md`](WORKFLOW_SPEC.md).
+The export format is defined once as a Zod schema in `src/domain/spec/specSchema.ts`. `npm run schema` generates the published JSON Schema from it, and a unit test fails if the two drift apart. `toSpec` converts a workflow to the format (each step lists its `next` steps, and design-time data such as mock responses is left out); `fromSpec` reads a file back. Importing an export and exporting again gives the same file. Version 1.1.0 added failure paths as an optional `onFailure` field on actions, and 1.0.0 files still import. The format is documented in [`WORKFLOW_SPEC.md`](WORKFLOW_SPEC.md).
 
 Share links are separate from the export. They carry the whole workflow, test data included, compressed into the link's hash, so it never reaches a server. Opening one checks it with the same Zod schema as saved work.
+
+## BPMN import
+
+Importing a `.bpmn` file takes two steps. `readBpmnXml` in `src/features/export` uses the browser's `DOMParser` to read the first process, its sequence flows and its diagram shapes into plain objects. `fromBpmn` in `src/domain/bpmn` maps those to a workflow, so the mapping is tested without a DOM:
+
+- start events become triggers (a message start listens for that event, a timer start runs on a schedule);
+- tasks become actions: send tasks send an email, and every other task calls an API;
+- an exclusive gateway that splits in two becomes a condition, with the default or unconditioned flow as No. A single comparison such as `${amount > 10000}` becomes a rule; anything else stays in the step's description for the user to rebuild;
+- gateways that only merge paths are passed through, timer events become delays, and end events end the path.
+
+Everything else, such as parallel gateways, subprocesses and boundary events, is left out and named in the import message. BPMN shapes are much smaller than FlowCanvas cards, so the diagram's positions are spread out to fit them, and steps without a shape are laid out as Tidy up would.
 
 ## Saving and recovering
 
@@ -129,4 +154,5 @@ The store saves the workflow in its domain shape, not React Flow's, so saved dat
 | React Flow's shape in the store, the domain shape everywhere else | React Flow edits nodes and edges directly, so the canvas stays fast and simple. `toWorkflow` is the single place that converts, so domain code never sees UI fields such as `selected`.                                                                               | Domain functions get a converted copy. That costs a little work on each validation run; it's measured as part of the validation timings.                                                      |
 | Validation derived rather than stored                             | One source of truth: problems can't disagree with the canvas.                                                                                                                                                                                                         | It reruns after edits, so it has to stay fast. The 50 ms budget for 500 steps is checked by a unit test.                                                                                      |
 | `localStorage` rather than a backend                              | No accounts, servers or network errors, and the app works offline.                                                                                                                                                                                                    | Work stays in one browser: versions and test cases don't sync between devices and are lost if the browser's data is cleared. Export files are the way to move or back up work.                |
+| A test expects where a run ends, not the whole trace              | Business users can read and update an expectation like "completes at Archive invoice" in one click, and edits elsewhere in the workflow don't break it.                                                                                                               | Two runs that end at the same step by different paths both pass. Coverage is what shows which paths the tests take.                                                                           |
 | Zod for runtime schemas                                           | The same schemas check saved data, imported files and exports, and generate the published JSON Schema, with TypeScript types inferred from them.                                                                                                                      | The schemas are the contract, so changing them needs care and, for the export format, a new `specVersion`.                                                                                    |
