@@ -33,17 +33,20 @@ describe('ConditionForm', () => {
     expect(within(rule(2)).getByLabelText('Data to check')).toHaveFocus();
   });
 
-  it('removes the chosen rule and keeps the others as they were', () => {
+  it('removes the chosen rule, keeps the others as they were and focuses Add rule', () => {
     renderForm();
     fireEvent.click(screen.getByRole('button', { name: 'Add rule' }));
     fireEvent.change(within(rule(2)).getByLabelText('Data to check'), {
       target: { value: 'trigger.order.total' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Remove rule 1' }));
+    const removeButton = screen.getByRole('button', { name: 'Remove rule 1' });
+    removeButton.focus();
+    fireEvent.click(removeButton);
 
     expect(ruleGroups()).toHaveLength(1);
     expect(within(rule(1)).getByLabelText('Data to check')).toHaveValue('trigger.order.total');
+    expect(screen.getByRole('button', { name: 'Add rule' })).toHaveFocus();
   });
 
   it('asks for a rule once the last one is removed', () => {

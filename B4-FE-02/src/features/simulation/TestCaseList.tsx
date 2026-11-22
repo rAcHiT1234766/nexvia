@@ -53,13 +53,13 @@ export function TestCaseList({ event, saveBlockedReason }: TestCaseListProps) {
   const testCases = useWorkflowStore(
     (state) => state.testCasesByWorkflowId[state.meta.id] ?? NO_TEST_CASES,
   );
-  const { runTestCase, confirmDelete } = useTestCaseActions();
+  const { sectionRef, runTestCase, confirmDelete } = useTestCaseActions();
   const { outcome } = useTestSuite();
   const [isSaving, setIsSaving] = useState(false);
   const headingId = useId();
 
   return (
-    <section aria-labelledby={headingId} className="w-80 shrink-0">
+    <section ref={sectionRef} tabIndex={-1} aria-labelledby={headingId} className="w-80 shrink-0">
       <div className="flex items-center justify-between">
         <h3 id={headingId} className="text-xs font-semibold text-neutral-700">
           Saved test cases

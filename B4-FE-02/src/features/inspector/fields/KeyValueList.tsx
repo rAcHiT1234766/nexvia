@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 
 import type { KeyValuePair } from '@/domain/nodes/action';
+import { useFocusAfterRemoval } from '@/lib/useFocusAfterRemoval';
 
 import type { ErrorLookup } from '../errorLookup';
 
@@ -79,6 +80,7 @@ export function KeyValueList({
   // The row added last gets focus, so keyboard users can type straight away.
   const [addedIndex, setAddedIndex] = useState<number | null>(null);
   const listError = errorFor(field);
+  const { fallbackRef: addButtonRef, expectRemoval } = useFocusAfterRemoval<HTMLButtonElement>();
 
   const updateRow = (index: number, changes: Partial<KeyValuePair>) =>
     onChange(rows.map((row, rowIndex) => (rowIndex === index ? { ...row, ...changes } : row)));
@@ -104,11 +106,16 @@ export function KeyValueList({
           keyErrorId={`${listId}-${index}-error`}
           isNew={index === addedIndex}
           onChange={(changes) => updateRow(index, changes)}
-          onRemove={() => onChange(rows.filter((_row, rowIndex) => rowIndex !== index))}
+          onRemove={() => {
+            expectRemoval();
+            onChange(rows.filter((_row, rowIndex) => rowIndex !== index));
+          }}
         />
       ))}
       {listError && <FieldError message={listError} />}
-      <AddButton onClick={addRow}>Add {itemName}</AddButton>
+      <AddButton ref={addButtonRef} onClick={addRow}>
+        Add {itemName}
+      </AddButton>
     </div>
   );
 }

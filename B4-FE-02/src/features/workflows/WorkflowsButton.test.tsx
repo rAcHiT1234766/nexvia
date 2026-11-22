@@ -72,7 +72,7 @@ describe('WorkflowsButton', () => {
     ]);
   });
 
-  it('asks before deleting a workflow, and keeps the dialog open', async () => {
+  it('asks before deleting a workflow, then keeps the dialog open with focus on the list', async () => {
     const dialog = openDialog();
     const deleteButton = within(dialog).getByRole('button', { name: 'Delete Invoice approval' });
 
@@ -81,8 +81,10 @@ describe('WorkflowsButton', () => {
     await answer(false);
     expect(rows(dialog)).toHaveLength(2);
 
+    deleteButton.focus();
     fireEvent.click(deleteButton);
     await answer(true);
     expect(rows(dialog)).toEqual(['Order fulfilment9 stepsOpen nowDelete Order fulfilment']);
+    expect(within(dialog).getByRole('list', { name: 'Workflows' })).toHaveFocus();
   });
 });

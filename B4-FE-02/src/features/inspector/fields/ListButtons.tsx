@@ -1,12 +1,18 @@
 import { Plus, Trash2 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 import { Button } from '@/components/Button';
 import { IconButton } from '@/components/IconButton';
 
-export function AddButton({ children, onClick }: { children: ReactNode; onClick: () => void }) {
+interface AddButtonProps {
+  children: ReactNode;
+  onClick: () => void;
+  ref?: Ref<HTMLButtonElement>;
+}
+
+export function AddButton({ children, onClick, ref }: AddButtonProps) {
   return (
-    <Button variant="ghost" size="sm" icon={Plus} onClick={onClick}>
+    <Button ref={ref} variant="ghost" size="sm" icon={Plus} onClick={onClick}>
       {children}
     </Button>
   );

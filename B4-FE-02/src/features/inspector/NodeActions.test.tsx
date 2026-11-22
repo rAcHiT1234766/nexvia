@@ -27,7 +27,9 @@ function renderActions(nodeId: string) {
   render(
     <ReactFlowProvider>
       <CanvasFromStore />
-      <NodeActions nodeId={nodeId} />
+      <aside tabIndex={-1} aria-label="Inspector">
+        <NodeActions nodeId={nodeId} />
+      </aside>
     </ReactFlowProvider>,
   );
 }
@@ -56,15 +58,18 @@ describe('NodeActions', () => {
     expect(nodeNames()).toEqual(['start', 'wait', 'wait 2']);
   });
 
-  it('deletes the step along with its connections', async () => {
+  it('deletes the step with its connections, and moves focus to the inspector', async () => {
     renderActions('wait');
 
+    const deleteButton = screen.getByRole('button', { name: 'Delete step' });
+    deleteButton.focus();
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Delete step' }));
+      fireEvent.click(deleteButton);
       await Promise.resolve();
     });
 
     expect(nodeNames()).toEqual(['start']);
     expect(useWorkflowStore.getState().edges).toEqual([]);
+    expect(screen.getByRole('complementary', { name: 'Inspector' })).toHaveFocus();
   });
 });

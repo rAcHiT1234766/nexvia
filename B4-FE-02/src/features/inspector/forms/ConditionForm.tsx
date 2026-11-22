@@ -5,6 +5,7 @@ import {
   type ConditionConfig,
   type ConditionRule,
 } from '@/domain/nodes/condition';
+import { useFocusAfterRemoval } from '@/lib/useFocusAfterRemoval';
 
 import { ChoiceField } from '../fields/ChoiceField';
 import { FieldError } from '../fields/Field';
@@ -23,6 +24,7 @@ export function ConditionForm({ config, errorFor, onChange }: NodeFormProps<'con
   // The rule added last gets focus, so keyboard users can fill it in straight away.
   const [addedRuleId, setAddedRuleId] = useState<string | null>(null);
   const rulesError = errorFor('rules');
+  const { fallbackRef: addButtonRef, expectRemoval } = useFocusAfterRemoval<HTMLButtonElement>();
 
   const updateRules = (rules: ConditionRule[]) => onChange({ ...config, rules });
 
@@ -53,11 +55,16 @@ export function ConditionForm({ config, errorFor, onChange }: NodeFormProps<'con
                 config.rules.map((existing) => (existing.id === rule.id ? changed : existing)),
               )
             }
-            onRemove={() => updateRules(config.rules.filter((existing) => existing.id !== rule.id))}
+            onRemove={() => {
+              expectRemoval();
+              updateRules(config.rules.filter((existing) => existing.id !== rule.id));
+            }}
           />
         ))}
         {rulesError && <FieldError message={rulesError} />}
-        <AddButton onClick={addRule}>Add rule</AddButton>
+        <AddButton ref={addButtonRef} onClick={addRule}>
+          Add rule
+        </AddButton>
       </div>
     </>
   );

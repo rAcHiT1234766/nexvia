@@ -35,6 +35,7 @@ export function Inspector() {
 
   return (
     <aside
+      tabIndex={-1}
       aria-label="Inspector"
       className="w-88 shrink-0 overflow-y-auto border-l border-neutral-200 bg-white"
     >

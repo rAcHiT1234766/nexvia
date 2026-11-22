@@ -24,8 +24,12 @@ export function NodeActions({ nodeId }: { nodeId: string }) {
         shortcut="Delete"
         icon={Trash2}
         tone="danger"
-        // Through React Flow, like the Delete key, so the step's connections go with it.
-        onClick={() => void deleteElements({ nodes: [{ id: nodeId }] })}
+        // Through React Flow, like the Delete key, so the step's connections go with it. The
+        // button goes too, so focus moves to the inspector first instead of being lost.
+        onClick={(event) => {
+          event.currentTarget.closest('aside')?.focus();
+          void deleteElements({ nodes: [{ id: nodeId }] });
+        }}
       />
     </>
   );

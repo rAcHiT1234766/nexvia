@@ -46,7 +46,7 @@ function WorkflowRow({
 
 export function WorkflowsDialog({ onClose }: { onClose: () => void }) {
   const workflows = useWorkflowList();
-  const { handleCreate, handleOpen, handleDelete } = useWorkflowActions(onClose);
+  const { listRef, handleCreate, handleOpen, handleDelete } = useWorkflowActions(onClose);
 
   return (
     <Dialog
@@ -61,6 +61,8 @@ export function WorkflowsDialog({ onClose }: { onClose: () => void }) {
       }
     >
       <ul
+        ref={listRef}
+        tabIndex={-1}
         aria-label="Workflows"
         className="max-h-[50vh] divide-y divide-neutral-200 overflow-auto rounded-lg border border-neutral-200"
       >

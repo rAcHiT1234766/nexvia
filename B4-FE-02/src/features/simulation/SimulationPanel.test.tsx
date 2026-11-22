@@ -116,12 +116,14 @@ describe('SimulationPanel', () => {
     expect(stepNames()[1]).toMatch(/Amount over 10,000\?No/);
   });
 
-  it('deletes a test case only once the deletion is confirmed', async () => {
+  it('deletes a test case only once confirmed, keeping focus in its section', async () => {
     renderPanel(invoiceApproval);
     saveEventAs('Small invoice');
     const deleteButtonName = { name: 'Delete Small invoice' };
     const answerDelete = async (isConfirmed: boolean) => {
-      fireEvent.click(screen.getByRole('button', deleteButtonName));
+      const deleteButton = screen.getByRole('button', deleteButtonName);
+      deleteButton.focus();
+      fireEvent.click(deleteButton);
       await act(async () => {
         answerConfirmation(isConfirmed);
         await Promise.resolve();
@@ -134,6 +136,7 @@ describe('SimulationPanel', () => {
     await answerDelete(true);
     expect(screen.queryByRole('button', deleteButtonName)).not.toBeInTheDocument();
     expect(lastToast()).toBe('Deleted the test case Small invoice.');
+    expect(screen.getByRole('region', { name: 'Saved test cases' })).toHaveFocus();
   });
 
   it("doesn't run a mock event that isn't valid JSON", () => {
