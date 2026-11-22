@@ -16,6 +16,7 @@ More screenshots, at 1280×720 and 1920×1080, are in [`docs/screenshots`](docs/
 - Duplicate and delete steps, plus a minimap, zoom controls and collapsible panels.
 - Undo and redo every change, from the top bar or with Ctrl/⌘+Z and Ctrl/⌘+Shift+Z.
 - Tidy up: one click lays the workflow out from left to right, with each Yes path above its No path.
+- "On failure" paths: an action can lead somewhere else when it fails, such as alerting a team.
 - Two sample workflows, and a getting-started card on a blank canvas.
 - Work is saved automatically in the browser.
 
@@ -55,7 +56,7 @@ More screenshots, at 1280×720 and 1920×1080, are in [`docs/screenshots`](docs/
 - Run the workflow with a mock event and watch the path light up on the canvas.
 - Play, pause, step forward and back, reset, and choose a speed from 0.5× to 4×.
 - A timeline of the run, and each step's input, resolved parameters, output, logs and branch reason.
-- Failing actions stop the run, delays move a simulated clock, and loops stop at a step limit.
+- A failing action takes its "On failure" path, or stops the run if it has none. Delays move a simulated clock, and loops stop at a step limit.
 - Save mock events as test cases and run them again later.
 
 **6. Export and import**
@@ -133,7 +134,7 @@ Full results, coverage and measurements are in [`docs/TEST_RESULTS.md`](docs/TES
 - **One workflow at a time.** Loading a sample or importing a file replaces the canvas. Versions are kept for each workflow, but there's no list for switching between workflows.
 - **Version history keeps the latest 100 versions** of each workflow.
 - **Undo history lasts for the session.** It isn't saved, so it starts empty after a reload. Saved versions are the way back further.
-- **Simple paths only.** There are no parallel branches, no "on failure" paths for actions, and condition rules combine with all or any but can't be nested.
+- **Simple paths only.** There are no parallel branches, and condition rules combine with all or any but can't be nested.
 - **Simulation is mock only.** Actions return their configured mock responses; nothing is sent to real services.
 - **Few keyboard shortcuts.** There are Delete and Ctrl/⌘+D for steps, and Ctrl/⌘+Z and Ctrl/⌘+Shift+Z for undo and redo. Everything else is reachable with Tab, including connections, through the inspector's "Next step" fields.
 - **Very large workflows:** at 500 steps, panning the canvas drops to about 50 fps.
@@ -141,6 +142,5 @@ Full results, coverage and measurements are in [`docs/TEST_RESULTS.md`](docs/TES
 ## Next steps
 
 - A list of saved workflows to switch between.
-- "On failure" paths for actions.
 - Importing a subset of BPMN files.
 - Rendering only the visible steps, to keep panning smooth beyond 500 steps.

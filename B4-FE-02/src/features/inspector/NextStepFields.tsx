@@ -1,5 +1,5 @@
 import { leavesOutput, nextStepOptions } from '@/domain/connections';
-import { nodeDefinitions } from '@/domain/nodes/registry';
+import { listOutputHandles, nodeDefinitions } from '@/domain/nodes/registry';
 import type { NodeKind } from '@/domain/types';
 import { useCurrentWorkflow } from '@/store/useCurrentWorkflow';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
@@ -38,16 +38,16 @@ function NextStepField({ nodeId, sourceHandle, label }: NextStepFieldProps) {
 
 // Lets keyboard users connect steps, since the handles on the canvas only work with a pointer.
 export function NextStepFields({ nodeId, kind }: { nodeId: string; kind: NodeKind }) {
-  const { outputHandles, outputLabels } = nodeDefinitions[kind];
+  const { outputLabels } = nodeDefinitions[kind];
 
-  return outputHandles.map((sourceHandle) => {
+  return listOutputHandles(kind).map((sourceHandle) => {
     const branch = outputLabels?.[sourceHandle];
     return (
       <NextStepField
         key={sourceHandle}
         nodeId={nodeId}
         sourceHandle={sourceHandle}
-        label={branch ? `Next step if ${branch}` : 'Next step'}
+        label={branch ? `Next step (${branch})` : 'Next step'}
       />
     );
   });

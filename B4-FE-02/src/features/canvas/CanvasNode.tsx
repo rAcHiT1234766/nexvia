@@ -4,7 +4,8 @@ import { CircleAlert } from 'lucide-react';
 import { memo } from 'react';
 
 import { Badge } from '@/components/Badge';
-import { nodeDefinitions } from '@/domain/nodes/registry';
+import { listOutputHandles, nodeDefinitions } from '@/domain/nodes/registry';
+import type { NodeKind } from '@/domain/types';
 import type { Severity, ValidationIssue } from '@/domain/validation/issues';
 import { useCanvasComparison } from '@/features/history/canvasComparisonContext';
 import { ChangeTag, changeOutlineClassName } from '@/features/history/ChangeTag';
@@ -51,8 +52,43 @@ function IssueBadge({ issues, severity }: { issues: ValidationIssue[]; severity:
   );
 }
 
+// Named outputs, like a condition's Yes and No or an action's On failure, get a labelled row.
+// The rest sit on the card's right edge.
+function OutputHandles({ kind }: { kind: NodeKind }) {
+  const { outputLabels, failureHandle } = nodeDefinitions[kind];
+  const outputs = listOutputHandles(kind);
+  const labelledOutputs = outputs.filter((handleId) => outputLabels?.[handleId]);
+
+  return (
+    <>
+      {outputs
+        .filter((handleId) => !outputLabels?.[handleId])
+        .map((handleId) => (
+          <Handle key={handleId} type="source" id={handleId} position={Position.Right} />
+        ))}
+      {labelledOutputs.length > 0 && (
+        <div className="space-y-1 border-t border-neutral-100 py-1.5">
+          {labelledOutputs.map((handleId) => (
+            <div
+              key={handleId}
+              // Most actions leave the failure output unconnected, so it's muted rather than red.
+              className={clsx(
+                'relative pr-4 text-right text-xs font-medium',
+                handleId === failureHandle ? 'text-neutral-500' : 'text-neutral-700',
+              )}
+            >
+              {outputLabels?.[handleId]}
+              <Handle type="source" id={handleId} position={Position.Right} />
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
 function CanvasNodeView({ id, data, selected }: NodeProps<FlowNode>) {
-  const { label, acceptsInput, outputHandles, outputLabels } = nodeDefinitions[data.kind];
+  const { label, acceptsInput } = nodeDefinitions[data.kind];
   const summary = summarizeNode(data);
   const issues = useValidation().byNodeId.get(id) ?? [];
   // Each node's issues keep the result's order, so the first is the most severe.
@@ -98,23 +134,7 @@ function CanvasNodeView({ id, data, selected }: NodeProps<FlowNode>) {
         {summary}
       </p>
 
-      {outputLabels ? (
-        <div className="space-y-1 border-t border-neutral-100 py-1.5">
-          {outputHandles.map((handleId) => (
-            <div
-              key={handleId}
-              className="relative pr-4 text-right text-xs font-medium text-neutral-700"
-            >
-              {outputLabels[handleId]}
-              <Handle type="source" id={handleId} position={Position.Right} />
-            </div>
-          ))}
-        </div>
-      ) : (
-        outputHandles.map((handleId) => (
-          <Handle key={handleId} type="source" id={handleId} position={Position.Right} />
-        ))
-      )}
+      <OutputHandles kind={data.kind} />
     </div>
   );
 }

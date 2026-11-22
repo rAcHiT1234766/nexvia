@@ -40,7 +40,7 @@ What the domain tests cover:
 | Validation rules           | A passing and a failing case for each rule, with the message and the highlighted steps                |
 | `templates.ts`, `paths.ts` | Extracting and resolving templates, missing paths, nested objects and arrays                          |
 | `evaluateCondition.ts`     | Every operator, numbers sent as text, empty values, all and any                                       |
-| `simulateWorkflow.ts`      | Both branches, a failing action, the delay clock, the growing context, the step limit                 |
+| `simulateWorkflow.ts`      | Both branches, a failing action, failure paths, the delay clock, the growing context, the step limit  |
 | `diffWorkflows.ts`         | Added, removed, changed and moved steps; connections matched by what they join                        |
 | `layout.ts`                | Chains, branches, merges, loops and measured sizes; no overlaps and every connection pointing right   |
 | `toSpec`, `fromSpec`       | Ajv checks each sample's export against the published JSON Schema; round trip; files that don't match |
@@ -58,7 +58,7 @@ Component tests cover the parts with behaviour of their own, such as the rule bu
 | Validation              | Connecting the last step back creates a loop. The error shows in the problems panel, the status badge and the step's card, then clears once the connection is removed                                                 |
 | Simulation              | Runs a large invoice through the sample: 6 steps, the Yes branch, and run status on the canvas                                                                                                                        |
 | Versions                | Saves v1, edits a rule, saves v2, compares v1 with the draft, restores v1, and checks that v3 exists with the original rule                                                                                           |
-| Export                  | Downloads `order-fulfilment.json`, which is valid JSON with `specVersion` 1.0.0 and every step                                                                                                                        |
+| Export                  | Downloads `order-fulfilment.json`, which is valid JSON with `specVersion` 1.1.0 and every step                                                                                                                        |
 | Undo                    | Deletes a step, then undoes and redoes it, connections included                                                                                                                                                       |
 | Tidy up                 | Drags the last step to the left of the first, tidies up so it's back on the right, and one undo puts it back                                                                                                          |
 | Share link (2 tests)    | A copied link opens the same workflow in a fresh browser; a damaged link shows a message and changes nothing                                                                                                          |

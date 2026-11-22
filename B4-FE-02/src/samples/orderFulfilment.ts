@@ -4,8 +4,9 @@ import { formatJson } from '@/lib/json';
 
 const defaultAction = actionDefinition.createDefaultConfig();
 
-// Based on Camunda's order handling examples: check stock, then either ship the order or tell
-// the customer about the delay and flag the order for follow-up.
+// Based on Camunda's order handling examples: check stock, then either ship the order (alerting
+// the shipping team if that fails) or tell the customer about the delay and flag the order for
+// follow-up.
 export const orderFulfilment: Workflow = {
   id: 'sample_order_fulfilment',
   name: 'Order fulfilment',
@@ -85,7 +86,7 @@ export const orderFulfilment: Workflow = {
         },
         mockResponse: { status: 201, body: formatJson({ trackingNumber: 'TRK-48213' }) },
       },
-      position: { x: 960, y: 20 },
+      position: { x: 960, y: 0 },
     },
     {
       id: 'n_send_confirmation',
@@ -101,7 +102,23 @@ export const orderFulfilment: Workflow = {
         },
         mockResponse: { status: 202, body: formatJson({ messageId: 'msg_9031' }) },
       },
-      position: { x: 1280, y: 20 },
+      position: { x: 1280, y: 0 },
+    },
+    {
+      id: 'n_alert_shipping_team',
+      kind: 'action',
+      name: 'Alert shipping team',
+      config: {
+        ...defaultAction,
+        actionType: 'send_email',
+        email: {
+          to: 'shipping@example.com',
+          subject: "Couldn't create a shipment for {{trigger.order.id}}",
+          body: 'The shipping service answered {{steps.n_create_shipment.status}}. Please ship the order by hand.',
+        },
+        mockResponse: { status: 202, body: formatJson({ messageId: 'msg_9033' }) },
+      },
+      position: { x: 1280, y: 160 },
     },
     {
       id: 'n_notify_delay',
@@ -117,14 +134,14 @@ export const orderFulfilment: Workflow = {
         },
         mockResponse: { status: 202, body: formatJson({ messageId: 'msg_9032' }) },
       },
-      position: { x: 960, y: 300 },
+      position: { x: 960, y: 320 },
     },
     {
       id: 'n_wait_for_restock',
       kind: 'delay',
       name: 'Wait for restock',
       config: { mode: 'duration', amount: 3, unit: 'days', until: '' },
-      position: { x: 1280, y: 300 },
+      position: { x: 1280, y: 320 },
     },
     {
       id: 'n_flag_backorder',
@@ -140,7 +157,7 @@ export const orderFulfilment: Workflow = {
         },
         mockResponse: { status: 200, body: formatJson({ updated: true }) },
       },
-      position: { x: 1600, y: 300 },
+      position: { x: 1600, y: 320 },
     },
   ],
   edges: [
@@ -163,6 +180,12 @@ export const orderFulfilment: Workflow = {
       source: 'n_create_shipment',
       sourceHandle: 'out',
       target: 'n_send_confirmation',
+    },
+    {
+      id: 'e_shipment_failed',
+      source: 'n_create_shipment',
+      sourceHandle: 'failure',
+      target: 'n_alert_shipping_team',
     },
     {
       id: 'e_delay_wait',
