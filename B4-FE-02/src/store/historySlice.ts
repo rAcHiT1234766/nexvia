@@ -58,7 +58,12 @@ export const createHistorySlice: StateCreator<
     });
   };
 
-  store.subscribe((state, previous) => {
+  // The saved workflow is loaded while the store is still being created, so that first update
+  // has no previous state. There's nothing to undo yet.
+  store.subscribe((state, previous: WorkflowStore | undefined) => {
+    if (!previous) {
+      return;
+    }
     if (state.meta.id !== previous.meta.id) {
       // Another workflow was loaded, so there's nothing to go back to.
       clearTimeout(pendingTimer);

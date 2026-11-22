@@ -143,4 +143,24 @@ describe('workflow persistence', () => {
     expect(store()).toMatchObject({ nodes: [], edges: [], meta: { name: 'Untitled workflow' } });
     expect(toastMessages()).toEqual([]);
   });
+
+  // The other tests reload into a store that already exists. On a real page load, saved work is
+  // read while the store is being created.
+  it.each([
+    ['saved work', JSON.stringify({ state: { workflow: invoiceApproval }, version: 1 })],
+    ['nothing saved', null],
+  ])('opens the page with %s without a warning', async (_case, saved) => {
+    if (saved !== null) {
+      localStorage.setItem(STORAGE_KEY, saved);
+    }
+
+    await jest.isolateModulesAsync(async () => {
+      const { useWorkflowStore: pageStore } = await import('./useWorkflowStore');
+      const { useToastStore: pageToasts } = await import('@/lib/toast');
+
+      expect(pageStore.persist.hasHydrated()).toBe(true);
+      expect(pageStore.getState().meta.name).toBe(saved ? 'Invoice approval' : 'Untitled workflow');
+      expect(pageToasts.getState().toasts).toEqual([]);
+    });
+  });
 });
