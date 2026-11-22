@@ -2,8 +2,8 @@
  * @jest-environment jsdom
  */
 
-import { ReactFlowProvider } from '@xyflow/react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { ReactFlowProvider } from '@xyflow/react';
 
 import { answerConfirmation, useConfirmStore } from '@/lib/confirm';
 import { invoiceApproval } from '@/samples/invoiceApproval';

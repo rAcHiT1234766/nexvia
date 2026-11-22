@@ -2,8 +2,8 @@
  * @jest-environment jsdom
  */
 
-import { ReactFlowProvider } from '@xyflow/react';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { ReactFlowProvider } from '@xyflow/react';
 
 import { testEdge, testNode, testWorkflow } from '@/domain/testing/testWorkflow';
 import { validateWorkflow } from '@/domain/validation/validateWorkflow';

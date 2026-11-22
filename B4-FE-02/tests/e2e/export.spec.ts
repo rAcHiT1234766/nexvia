@@ -1,6 +1,5 @@
-import { readFile } from 'node:fs/promises';
-
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 import { openSample } from './helpers.ts';
 

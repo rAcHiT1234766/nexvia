@@ -3,8 +3,8 @@ import { useMemo, type ComponentType } from 'react';
 import { PanelHeader } from '@/components/PanelHeader';
 import { nodeDefinitions, validateNodeConfig } from '@/domain/nodes/registry';
 import type { NodeKind } from '@/domain/types';
-import { NodeIcon } from '@/features/canvas/NodeIcon';
 import { nodeAppearance } from '@/features/canvas/nodeAppearance';
+import { NodeIcon } from '@/features/canvas/NodeIcon';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 import type { FlowNodeData, FlowNodeDataByKind } from '@/store/workflowMapping';
 

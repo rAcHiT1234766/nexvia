@@ -3,8 +3,8 @@ import { nodeKinds, type NodeKind } from '@/domain/types';
 import { selectIsSimulating } from '@/store/simulationSlice';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
-import { NodeIcon } from './NodeIcon';
 import { nodeAppearance } from './nodeAppearance';
+import { NodeIcon } from './NodeIcon';
 import { startPaletteDrag } from './paletteDrag';
 import { useNodePlacement } from './useNodePlacement';
 

@@ -3,13 +3,13 @@ import type { Workflow } from '../types';
 import { buildValidationContext, type ValidationRule } from './context';
 import type { ValidationIssue } from './issues';
 import { checkNodeSettings } from './rules/config';
-import { checkCycles } from './rules/cycles';
 import {
   checkDisconnectedNodes,
   checkMissingBranches,
   checkMultipleOutgoing,
   checkUnreachableNodes,
 } from './rules/connectivity';
+import { checkCycles } from './rules/cycles';
 import { checkReferences } from './rules/references';
 import { checkEmptyWorkflow, checkTriggerCount, checkTriggerInputs } from './rules/structure';
 

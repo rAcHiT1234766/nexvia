@@ -23,8 +23,8 @@ import { useValidation } from '@/features/validation/validationContext';
 import { formatCount } from '@/lib/formatCount';
 import type { FlowNode } from '@/store/workflowMapping';
 
-import { NodeIcon } from './NodeIcon';
 import { NODE_WIDTH, nodeAppearance, summarizeNode } from './nodeAppearance';
+import { NodeIcon } from './NodeIcon';
 import { useCanConnectHere } from './useCanConnectHere';
 
 const severityBorders = {

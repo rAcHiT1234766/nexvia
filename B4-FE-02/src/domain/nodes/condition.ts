@@ -9,13 +9,13 @@ import {
 } from '../simulation/evaluateCondition';
 import type { SimulateInput, SimulateResult } from '../simulation/types';
 
-import { collectIssues, isBlank, isNumeric, type ConfigIssue } from './configChecks';
 import {
   conditionOperators,
   operatorLabels,
   operatorTakesValue,
   type ConditionOperator,
 } from './conditionOperators';
+import { collectIssues, isBlank, isNumeric, type ConfigIssue } from './configChecks';
 import type { NodeDefinition } from './registry';
 
 const amountOperators: ReadonlySet<ConditionOperator> = new Set([
