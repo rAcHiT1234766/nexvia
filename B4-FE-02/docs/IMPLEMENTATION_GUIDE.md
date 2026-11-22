@@ -870,8 +870,8 @@ React Flow performance basics: memoise custom node components (`React.memo`), ke
    - Sizes come from React Flow's measured nodes, so the domain never sees React Flow.
    - A "Tidy up" button in the canvas controls moves the steps to their new positions over about 300 ms (instantly with reduced motion), then fits the view. It is one undo step.
 3. **Share links.**
-   - "Copy link" in the export dialog puts the export in the link's hash: the spec JSON, compressed with the browser's `CompressionStream` (`deflate-raw`) and base64url-encoded. The hash never reaches a server.
-   - Opening such a link checks it with `fromSpec` and loads it like an import, asking first if there are unsaved changes, then removes the hash from the address bar. A damaged link shows a clear message and changes nothing.
+   - "Copy link" in the export dialog puts the whole workflow in the link's hash: its JSON, compressed with the browser's `CompressionStream` (`deflate-raw`) and base64url-encoded. The hash never reaches a server. The export format leaves out test data, so the link carries the workflow itself, sample payloads and mock responses included, and whoever opens it can simulate straight away.
+   - Opening such a link checks it with the same Zod schema as saved work and loads it like an import, asking first if that would clear the canvas, then removes the hash from the address bar. Pasting a link into an open tab works too. A damaged link shows a clear message and changes nothing.
    - Like export, it's blocked while there are errors.
 
 **Acceptance criteria:**

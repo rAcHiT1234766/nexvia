@@ -11,6 +11,7 @@ import type { DragEvent } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 
 import { nodeKinds } from '@/domain/types';
+import { useOpenSharedLink } from '@/features/export/useOpenSharedLink';
 import { ComparisonBanner } from '@/features/history/ComparisonBanner';
 import { RemovedNodeOutlines } from '@/features/history/RemovedNodeOutlines';
 import { useSimulationEdges } from '@/features/simulation/useSimulationEdges';
@@ -55,6 +56,7 @@ export function WorkflowCanvas() {
   const { addNodeAtScreenPoint } = useNodePlacement();
   const fitWorkflow = useFitWorkflow();
   useDuplicateShortcut();
+  useOpenSharedLink();
 
   // Only fit a restored workflow. React Flow's `fitView` prop would wait for the first node on
   // an empty canvas and then jump the view away from where it was dropped.
