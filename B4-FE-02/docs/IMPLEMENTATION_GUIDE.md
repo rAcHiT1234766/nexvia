@@ -28,6 +28,7 @@
    - [Phase 10 — Editor Power Features](#phase-10--editor-power-features)
    - [Phase 11 — Test Workflows Like Code](#phase-11--test-workflows-like-code)
    - [Phase 12 — Several Workflows](#phase-12--several-workflows)
+   - [Phase 13 — Final Audit](#phase-13--final-audit)
 9. [UI Layout and Design](#9-ui-layout-and-design)
 10. [Code Quality Standards](#10-code-quality-standards)
 11. [Git Workflow and Commit Rules](#11-git-workflow-and-commit-rules)
@@ -857,7 +858,7 @@ React Flow performance basics: memoise custom node components (`React.memo`), ke
 
 ### Phase 10 — Editor Power Features
 
-> Added at the project owner's request, after the core phases: the features people try in their first minutes with an editor. Undo/redo and auto-layout are stretch goals from requirements §5. Deploying and recording the demo (Phase 9, items 5 and 6) move to after Phase 12, so the live link shows the finished app.
+> Added at the project owner's request, after the core phases: the features people try in their first minutes with an editor. Undo/redo and auto-layout are stretch goals from requirements §5. Deploying and recording the demo (Phase 9, items 5 and 6) move to after Phase 13, so the live link shows the finished app.
 
 1. **Undo and redo.**
    - Ctrl/⌘+Z undoes and Ctrl/⌘+Shift+Z (or Ctrl+Y) redoes any change to the workflow: adding, moving, connecting, deleting, duplicating, editing settings, renaming and restoring a version. Undo and Redo buttons in the top bar have tooltips that name the shortcuts.
@@ -937,7 +938,28 @@ React Flow performance basics: memoise custom node components (`React.memo`), ke
 - AC-12c: Deleting asks first and removes the workflow's versions and test cases too. Deleting the open workflow opens another one. Data saved before this phase loads as a list of one.
 - AC-12d: Unit tests cover the store actions and loading saved data. An E2E test creates, switches between, reloads and deletes workflows, and axe checks the workflows dialog.
 
-**Done when:** AC-12a to AC-12d pass, the README, `ARCHITECTURE.md` and `TEST_RESULTS.md` are updated, and Phase 9's deploy and demo can go ahead.
+**Done when:** AC-12a to AC-12d pass and the README, `ARCHITECTURE.md` and `TEST_RESULTS.md` are updated.
+
+### Phase 13 — Final Audit
+
+> Added at the project owner's request: before deploying, cross-check the whole project against the requirements, this guide and the code rules, as an outside reviewer would.
+
+1. **Code rules, checked by script over every file.** File and function length, `any`, non-null assertions, type assertions, `eslint-disable` comments, `console` calls, TODOs, commented-out code, default exports, JSDoc placement, `data-testid` use, unused exports, files and dependencies, import order and boolean names. Each exception is either fixed or listed with its reason.
+2. **Architecture rules.** `src/domain` imports nothing from React, the store or `features`. Only the registry describes node kinds. `toWorkflow` is the only mapper. Validation and test results are derived, never stored. Simulation is trace-then-play. Nothing is evaluated from strings.
+3. **Requirements traceability.** Every functional and non-functional requirement and the §13 checklist get a status with evidence: the code, the test that covers it, or a manual check in the production build.
+4. **Working flow.** Exploratory sessions in the production build across the journeys and where features meet: switching workflows during a simulation or comparison, undo around imports and restores, test cases across workflows, damaged saved data. Keyboard and screen reader names are checked along the way.
+5. **Folder structure.** Each folder has one clear job, similar files share a shape, and nothing sits in the wrong layer.
+6. **Security and robustness.** Every way untrusted data enters (imports, share links, saved data) is validated. No HTML injection sinks. `npm audit` for the dependencies.
+7. **Docs and git.** Every claim in the README, `ARCHITECTURE.md`, `WORKFLOW_SPEC.md` and `TEST_RESULTS.md` matches the code and the measurements. Commit messages follow the rules, and nothing tracked should be ignored.
+8. **Findings.** `docs/AUDIT.md` records the method, the results and each finding with its severity and outcome. Defects are fixed in focused commits with a test that fails without the fix.
+
+**Acceptance criteria:**
+- AC-13a: Every scripted check passes, or each exception is listed with its reason.
+- AC-13b: Every requirement has a status and evidence.
+- AC-13c: Every defect found is fixed with a test, or recorded as accepted with a reason.
+- AC-13d: `docs/AUDIT.md` describes the method, results and findings, and the README links to it.
+
+**Done when:** AC-13a to AC-13d pass with typecheck, lint, unit and E2E tests green, and Phase 9's deploy and demo can go ahead.
 
 ---
 
