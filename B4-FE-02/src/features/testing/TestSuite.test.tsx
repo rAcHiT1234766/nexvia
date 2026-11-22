@@ -91,6 +91,9 @@ describe('the test suite', () => {
     expect(
       screen.getByText('Tests cover 2 of 4 paths and reach 5 of 9 steps.'),
     ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show untested paths' }));
+    expect(screen.getByRole('button', { name: 'Hide untested paths' })).toBeInTheDocument();
   });
 
   it("doesn't run the test cases while the workflow has errors", async () => {

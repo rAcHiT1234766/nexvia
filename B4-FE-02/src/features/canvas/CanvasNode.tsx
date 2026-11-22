@@ -14,6 +14,11 @@ import {
   runStatusClassName,
   useNodeRunStatus,
 } from '@/features/simulation/RunStatusTag';
+import {
+  UNTESTED_OUTLINE_CLASS_NAME,
+  UntestedTag,
+  useIsUntested,
+} from '@/features/testing/UntestedTag';
 import { useValidation } from '@/features/validation/validationContext';
 import { formatCount } from '@/lib/formatCount';
 import type { FlowNode } from '@/store/workflowMapping';
@@ -94,6 +99,7 @@ function CanvasNodeView({ id, data, selected }: NodeProps<FlowNode>) {
   // Each node's issues keep the result's order, so the first is the most severe.
   const severity = issues[0]?.severity;
   const change = useCanvasComparison().changeById.get(id);
+  const isUntested = useIsUntested(id);
   const runStatus = useNodeRunStatus(id);
   const canConnectHere = useCanConnectHere(id);
 
@@ -107,9 +113,11 @@ function CanvasNodeView({ id, data, selected }: NodeProps<FlowNode>) {
           ? runStatusClassName(runStatus)
           : [selected && 'ring-3 ring-accent-500/30', borderClassName(severity, selected)],
         change && changeOutlineClassName(change),
+        isUntested && UNTESTED_OUTLINE_CLASS_NAME,
       )}
     >
       {change && <ChangeTag change={change} />}
+      {isUntested && <UntestedTag />}
       {runStatus && <RunStatusTag status={runStatus} />}
       {acceptsInput && (
         <Handle

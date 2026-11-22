@@ -1,3 +1,4 @@
+import { Button } from '@/components/Button';
 import type { Coverage } from '@/domain/simulation/measureCoverage';
 import type { TestCaseResult } from '@/domain/simulation/runTestCases';
 import { useValidation } from '@/features/validation/validationContext';
@@ -32,7 +33,7 @@ function describeCoverage({ pathCount, stepCount, untestedEdgeIds, untestedNodeI
 
 export function TestSuiteSummary() {
   const { errorCount } = useValidation();
-  const { outcome } = useTestSuite();
+  const { outcome, untested, showUntested } = useTestSuite();
 
   if (errorCount > 0) {
     return <p className="text-xs text-neutral-500">Fix the errors to run the test cases.</p>;
@@ -40,10 +41,18 @@ export function TestSuiteSummary() {
   if (!outcome) {
     return null;
   }
+  const { untestedEdgeIds, untestedNodeIds } = outcome.coverage;
+  const hasUntestedParts = untestedEdgeIds.length + untestedNodeIds.length > 0;
+
   return (
     <div className="text-xs text-neutral-600">
       <p>{describeVerdicts(outcome.results)}</p>
       <p>{describeCoverage(outcome.coverage)}</p>
+      {hasUntestedParts && (
+        <Button variant="ghost" size="sm" onClick={() => showUntested(!untested)} className="-ml-2">
+          {untested ? 'Hide untested paths' : 'Show untested paths'}
+        </Button>
+      )}
     </div>
   );
 }

@@ -15,6 +15,8 @@ import { useOpenSharedLink } from '@/features/export/useOpenSharedLink';
 import { ComparisonBanner } from '@/features/history/ComparisonBanner';
 import { RemovedNodeOutlines } from '@/features/history/RemovedNodeOutlines';
 import { useSimulationEdges } from '@/features/simulation/useSimulationEdges';
+import { UntestedBanner } from '@/features/testing/UntestedBanner';
+import { useUntestedEdges } from '@/features/testing/useUntestedEdges';
 import { selectIsSimulating } from '@/store/simulationSlice';
 import { useWorkflowStore, type WorkflowStore } from '@/store/useWorkflowStore';
 import type { FlowNode } from '@/store/workflowMapping';
@@ -50,7 +52,7 @@ const minimapSize = { width: 176, height: 112 };
 
 export function WorkflowCanvas() {
   const canvasState = useWorkflowStore(useShallow(selectCanvasState));
-  const edges = useSimulationEdges(useHighlightedEdges(canvasState.edges));
+  const edges = useSimulationEdges(useUntestedEdges(useHighlightedEdges(canvasState.edges)));
   const isSimulating = useWorkflowStore(selectIsSimulating);
   const showNodeStep = useWorkflowStore((state) => state.showNodeStep);
   const { addNodeAtScreenPoint } = useNodePlacement();
@@ -102,6 +104,7 @@ export function WorkflowCanvas() {
       )}
       <CanvasOnboarding />
       <ComparisonBanner />
+      <UntestedBanner />
       <RemovedNodeOutlines />
     </ReactFlow>
   );

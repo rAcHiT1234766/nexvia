@@ -8,9 +8,17 @@ export interface TestOutcome {
   coverage: Coverage;
 }
 
+export interface UntestedParts {
+  nodeIds: ReadonlySet<string>;
+  edgeIds: ReadonlySet<string>;
+}
+
 export interface TestSuite {
   // Undefined while there are no test cases, or errors keep the workflow from running.
   outcome: TestOutcome | undefined;
+  // What the canvas marks as untested, or undefined when it isn't showing them.
+  untested: UntestedParts | undefined;
+  showUntested: (isShowing: boolean) => void;
 }
 
 // Run once by TestSuiteProvider and shared by the Simulation tab and the canvas.
