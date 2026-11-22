@@ -2,7 +2,8 @@ import { useReactFlow } from '@xyflow/react';
 import { Copy, Trash2 } from 'lucide-react';
 
 import { IconButton } from '@/components/IconButton';
-import { duplicateShortcutLabel } from '@/features/canvas/useDuplicateShortcut';
+import { duplicateShortcut } from '@/features/canvas/useDuplicateShortcut';
+import { formatShortcut } from '@/lib/shortcuts';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
 // Buttons for what the canvas shortcuts do, so they can be found without knowing the keys.
@@ -14,7 +15,7 @@ export function NodeActions({ nodeId }: { nodeId: string }) {
     <>
       <IconButton
         label="Duplicate step"
-        shortcut={duplicateShortcutLabel}
+        shortcut={formatShortcut(duplicateShortcut)}
         icon={Copy}
         onClick={duplicateSelectedNodes}
       />
