@@ -96,9 +96,9 @@ Validation, the simulator, the variable picker and the exporter all go through t
 
 ## Validation is derived, never stored
 
-`validateWorkflow` is a pure function from a workflow to a list of issues. The UI never stores its result. `useWorkflowValidation` reruns it 150 ms after the last change to anything validation depends on (steps, settings and connections, but not positions or selection, so dragging doesn't re-validate). The result reaches the problems panel, the step cards, the status badge and the tab count through one React context. The inspector checks the selected step's settings itself for its inline errors, using the same rules from the registry. Simulating and exporting are blocked while there are errors.
+`validateWorkflow` is a pure function from a workflow to a list of issues. The UI never stores its result. `useWorkflowValidation` reruns it 150 ms after the last change to anything validation depends on (steps, settings and connections, but not positions or selection, so dragging doesn't re-validate). Opening another workflow isn't an edit to wait out, so it's validated straight away. The result reaches the problems panel, the step cards, the status badge and the tab count through one React context. The inspector checks the selected step's settings itself for its inline errors, using the same rules from the registry. Simulating and exporting are blocked while there are errors.
 
-Because the result is always recomputed from the workflow, it can't go stale or disagree with what's on the canvas. Validating 500 steps takes about 3 ms (see [`TEST_RESULTS.md`](TEST_RESULTS.md)).
+Because the result is always recomputed from the workflow, it can't drift from what's on the canvas: at most it trails an edit by those 150 ms. Validating 500 steps takes about 3 ms (see [`TEST_RESULTS.md`](TEST_RESULTS.md)).
 
 ## Simulation: trace, then play
 
@@ -151,7 +151,7 @@ Versions and test cases were already kept by workflow id, so each workflow bring
 
 ## Saving and recovering
 
-The store saves the workflow in its domain shape, not React Flow's, so saved data doesn't depend on a library's internals. On load the data is checked with Zod: anything that doesn't match starts a fresh workflow with a message instead of crashing, and data saved before version history existed is upgraded. The list of other workflows was added with a default of none, so data saved before it loads as a list of one. If a write fails, for example because storage is full, the app keeps working and says so once. Each panel has an error boundary, so a crash in one panel leaves the others usable.
+The store saves the workflow in its domain shape, not React Flow's, so saved data doesn't depend on a library's internals. On load the data is checked with Zod: anything that doesn't match starts afresh with a message instead of crashing, and is first copied to a key of its own so the next save can't destroy it. Data saved before version history existed is upgraded. The list of other workflows was added with a default of none, so data saved before it loads as a list of one. If a write fails, for example because storage is full, the app keeps working and says so once. Each panel has an error boundary, so a crash in one panel leaves the others usable.
 
 ## Key decisions
 

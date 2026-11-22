@@ -119,16 +119,18 @@ schema/          The published JSON Schema for exported files
 scripts/         Schema generation, the benchmark and the canvas measurement
 tests/e2e/       Playwright tests
 tests/fixtures/  BPMN files for the import tests
-docs/            Architecture, the export format, test results and screenshots
+docs/            Architecture, the export format, test results, the audit and screenshots
 ```
 
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) explains how these fit together, with a diagram and the main design decisions. [`docs/WORKFLOW_SPEC.md`](docs/WORKFLOW_SPEC.md) documents the export format.
 
 ## Testing
 
-- **414 unit and component tests** (Jest and React Testing Library). They cover 99.2% of the statements in the domain logic: every validation rule, the condition evaluator, the simulator and failure paths, the test runner and coverage, diffs, the layout, the export round trip, the BPMN mapping and the store, including undo and the list of workflows.
-- **20 end-to-end tests** (Playwright, against the production build):
+- **426 unit and component tests** (Jest and React Testing Library). They cover 99.6% of the statements in the domain logic: every validation rule, the condition evaluator, the simulator and failure paths, the test runner and coverage, diffs, the layout, the export round trip, the BPMN mapping and the store, including undo and the list of workflows.
+- **22 end-to-end tests** (Playwright, against the production build, in Chromium and Firefox):
   - the five main journeys: build a flow, catch and fix a loop, simulate, save, compare and restore versions, and export;
+  - editing locked while a simulation is shown;
+  - a step's summary on the canvas following its rule as it's edited;
   - undo and redo, tidying up, and opening a shared link in a fresh browser;
   - a run down a failure path, the test suite with coverage, and a BPMN import;
   - keeping several workflows through a reload, switching between them and deleting one;
@@ -136,7 +138,7 @@ docs/            Architecture, the export format, test results and screenshots
   - axe accessibility checks on the main screens.
 - **Performance:** validating 500 steps takes about 3 ms (the target is 50 ms), and simulating a 100-step run under 1 ms (the target is 20 ms). The canvas stays at 59–60 fps with 200 steps.
 
-Full results, coverage and measurements are in [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md).
+Full results, coverage and measurements are in [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md). [`docs/AUDIT.md`](docs/AUDIT.md) records the final audit: how the code, the requirements and the running app were checked, what was found and what was done about it.
 
 ## Known limitations
 
