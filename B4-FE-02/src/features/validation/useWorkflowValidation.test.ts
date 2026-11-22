@@ -38,6 +38,14 @@ describe('useWorkflowValidation', () => {
     expect(result.current.issues.map((issue) => issue.code)).toEqual(['NO_TRIGGER']);
   });
 
+  it('validates another workflow straight away when it opens', () => {
+    const { result } = renderHook(useWorkflowValidation);
+
+    act(() => store().loadWorkflow(testWorkflow([testNode('wait', 'delay')])));
+
+    expect(result.current.issues.map((issue) => issue.code)).toEqual(['NO_TRIGGER']);
+  });
+
   it('keeps the same result while nodes are only moved or selected', () => {
     const nodes = [testNode('start', 'trigger'), testNode('wait', 'delay')];
     store().loadWorkflow(testWorkflow(nodes, [testEdge('start', 'wait')]));

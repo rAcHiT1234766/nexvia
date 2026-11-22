@@ -15,16 +15,27 @@ const selectLogicalParts = ({ nodes, edges }: WorkflowStore): unknown[] => [
   ...edges.flatMap((edge) => [edge.id, edge.source, edge.target, edge.sourceHandle]),
 ];
 
-const validateCurrentWorkflow = () => validateWorkflow(toWorkflow(useWorkflowStore.getState()));
+// The result keeps the id of the workflow it belongs to.
+const validateOpenWorkflow = () => {
+  const state = useWorkflowStore.getState();
+  return { workflowId: state.meta.id, result: validateWorkflow(toWorkflow(state)) };
+};
 
 export function useWorkflowValidation(): ValidationResult {
+  const workflowId = useWorkflowStore((state) => state.meta.id);
   const logicalParts = useWorkflowStore(useShallow(selectLogicalParts));
-  const [result, setResult] = useState(validateCurrentWorkflow);
+  const [validated, setValidated] = useState(validateOpenWorkflow);
+
+  // Opening another workflow isn't an edit to wait out, or the problems of the one before it
+  // would show for a moment.
+  if (validated.workflowId !== workflowId) {
+    setValidated(validateOpenWorkflow());
+  }
 
   useEffect(() => {
-    const timer = setTimeout(() => setResult(validateCurrentWorkflow()), DEBOUNCE_MS);
+    const timer = setTimeout(() => setValidated(validateOpenWorkflow()), DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [logicalParts]);
 
-  return result;
+  return validated.result;
 }
