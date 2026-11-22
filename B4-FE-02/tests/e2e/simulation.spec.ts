@@ -21,3 +21,26 @@ test('runs a large invoice down the Yes path', async ({ page }) => {
   await expect(canvasNode(page, 'Ask manager to approve')).toContainText('Completed');
   await expect(canvasNode(page, 'Archive invoice')).toContainText('Current step');
 });
+
+// FR-5.10: nothing can change the workflow while a run is shown, and leaving the run unlocks it.
+test('locks editing while a run is shown', async ({ page }) => {
+  await openSample(page, 'Invoice approval');
+  const editingControls = [
+    page.getByRole('region', { name: 'Blocks' }).getByRole('button', { name: /^Action/ }),
+    page.getByRole('button', { name: 'Tidy up' }),
+  ];
+  const workflowName = page.getByRole('textbox', { name: 'Workflow name' });
+
+  await bottomPanel(page).getByRole('tab', { name: 'Simulation' }).click();
+  await page.getByRole('button', { name: 'Run simulation' }).click();
+  for (const control of editingControls) {
+    await expect(control).toBeDisabled();
+  }
+  await expect(workflowName).not.toBeEditable();
+
+  await page.getByRole('button', { name: 'Exit simulation' }).first().click();
+  for (const control of editingControls) {
+    await expect(control).toBeEnabled();
+  }
+  await expect(workflowName).toBeEditable();
+});
