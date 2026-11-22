@@ -10,7 +10,7 @@ import { fromWorkflow, toWorkflow, type FlowGraph } from './workflowMapping';
 export const EDIT_PAUSE_MS = 300;
 export const MAX_UNDO_STEPS = 100;
 
-export interface HistorySlice {
+export interface UndoSlice {
   // Workflows to go back to, newest last, and workflows undone, most recently undone first.
   past: Workflow[];
   future: Workflow[];
@@ -25,11 +25,11 @@ const isSameWorkflow = (first: Workflow, second: Workflow) =>
 const isSameGraph = (first: FlowGraph, second: FlowGraph) =>
   first.nodes === second.nodes && first.edges === second.edges && first.meta === second.meta;
 
-export const createHistorySlice: StateCreator<
+export const createUndoSlice: StateCreator<
   WorkflowStore,
   [['zustand/persist', unknown]],
   [],
-  HistorySlice
+  UndoSlice
 > = (set, get, store) => {
   // The workflow as of the last recorded step. Selecting nodes changes the store but not the
   // snapshot, so it never becomes a step.
@@ -46,7 +46,7 @@ export const createHistorySlice: StateCreator<
     return current;
   };
 
-  const restore = (workflow: Workflow, stacks: Pick<HistorySlice, 'past' | 'future'>) => {
+  const restore = (workflow: Workflow, stacks: Pick<UndoSlice, 'past' | 'future'>) => {
     recorded = workflow;
     const selectedIds = new Set(get().nodes.flatMap((node) => (node.selected ? [node.id] : [])));
     const { meta, nodes, edges } = fromWorkflow(workflow);

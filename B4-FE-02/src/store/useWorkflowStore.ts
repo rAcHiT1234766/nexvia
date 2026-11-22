@@ -8,9 +8,9 @@ import { workflowVersionSchema } from '@/domain/versioning/version';
 import { guardStorageWrites } from '@/lib/guardStorageWrites';
 import { showToast } from '@/lib/toast';
 
-import { createHistorySlice, type HistorySlice } from './historySlice';
 import { createSimulationSlice, type SimulationSlice } from './simulationSlice';
 import { createTestCasesSlice, type TestCasesSlice } from './testCasesSlice';
+import { createUndoSlice, type UndoSlice } from './undoSlice';
 import { createVersionsSlice, type VersionsSlice } from './versionsSlice';
 import { fromWorkflow, toWorkflow } from './workflowMapping';
 import { createWorkflowSlice, type WorkflowSlice } from './workflowSlice';
@@ -18,7 +18,7 @@ import { createWorkflowsSlice, type WorkflowsSlice } from './workflowsSlice';
 
 export type WorkflowStore = WorkflowSlice &
   WorkflowsSlice &
-  HistorySlice &
+  UndoSlice &
   VersionsSlice &
   SimulationSlice &
   TestCasesSlice;
@@ -45,7 +45,7 @@ export const useWorkflowStore = create<WorkflowStore>()(
     (...args) => ({
       ...createWorkflowSlice(...args),
       ...createWorkflowsSlice(...args),
-      ...createHistorySlice(...args),
+      ...createUndoSlice(...args),
       ...createVersionsSlice(...args),
       ...createSimulationSlice(...args),
       ...createTestCasesSlice(...args),

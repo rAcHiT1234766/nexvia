@@ -106,10 +106,11 @@ src/
   domain/        Pure TypeScript: workflow types, the node registry, graph searches,
                  validation rules, the simulator and test runner, version diffs, the
                  layout, the export format and the BPMN mapping
-  store/         Zustand store (workflow, versions, simulation, test cases), saving to
-                 localStorage, and toWorkflow, the mapper from the canvas to the domain
+  store/         Zustand store (the open workflow, the other workflows, undo history,
+                 versions, simulation, test cases), saving to localStorage, and
+                 toWorkflow, the mapper from the canvas to the domain
   features/      The UI by feature: canvas, inspector, validation, simulation,
-                 testing, history, export, workflows
+                 testSuite, history, undo, export, workflows
   components/    Shared UI: buttons, badges, tabs, tooltips, dialogs, empty states
   app/           The app shell: top bar, panels and the bottom panel's tabs
   lib/           Small helpers: toasts, confirmations, ids, formatting

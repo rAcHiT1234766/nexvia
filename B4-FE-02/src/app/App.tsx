@@ -8,7 +8,7 @@ import { SampleList } from '@/features/canvas/SampleList';
 import { WorkflowCanvas } from '@/features/canvas/WorkflowCanvas';
 import { CanvasComparisonProvider } from '@/features/history/CanvasComparisonProvider';
 import { Inspector } from '@/features/inspector/Inspector';
-import { TestSuiteProvider } from '@/features/testing/TestSuiteProvider';
+import { TestSuiteProvider } from '@/features/testSuite/TestSuiteProvider';
 import { ValidationProvider } from '@/features/validation/ValidationProvider';
 import { useLayoutStore } from '@/store/useLayoutStore';
 

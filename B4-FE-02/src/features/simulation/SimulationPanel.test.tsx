@@ -9,7 +9,7 @@ import { testNode, testWorkflow } from '@/domain/testing/testWorkflow';
 import type { Workflow } from '@/domain/types';
 import { validateWorkflow } from '@/domain/validation/validateWorkflow';
 import { CanvasComparisonProvider } from '@/features/history/CanvasComparisonProvider';
-import { TestSuiteProvider } from '@/features/testing/TestSuiteProvider';
+import { TestSuiteProvider } from '@/features/testSuite/TestSuiteProvider';
 import { ValidationContext } from '@/features/validation/validationContext';
 import { answerConfirmation } from '@/lib/confirm';
 import { useToastStore } from '@/lib/toast';

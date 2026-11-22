@@ -4,7 +4,7 @@
 
 import { testNode, testWorkflow } from '@/domain/testing/testWorkflow';
 
-import { EDIT_PAUSE_MS, MAX_UNDO_STEPS } from './historySlice';
+import { EDIT_PAUSE_MS, MAX_UNDO_STEPS } from './undoSlice';
 import { useWorkflowStore } from './useWorkflowStore';
 
 const store = () => useWorkflowStore.getState();

@@ -18,7 +18,7 @@ import {
   UNTESTED_OUTLINE_CLASS_NAME,
   UntestedTag,
   useIsUntested,
-} from '@/features/testing/UntestedTag';
+} from '@/features/testSuite/UntestedTag';
 import { useValidation } from '@/features/validation/validationContext';
 import { formatCount } from '@/lib/formatCount';
 import type { FlowNode } from '@/store/workflowMapping';

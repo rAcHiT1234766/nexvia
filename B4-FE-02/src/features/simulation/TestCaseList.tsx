@@ -5,9 +5,9 @@ import { Button } from '@/components/Button';
 import { IconButton } from '@/components/IconButton';
 import type { TestCaseResult } from '@/domain/simulation/runTestCases';
 import type { TestCase } from '@/domain/simulation/testCase';
-import { TestResult } from '@/features/testing/TestResult';
-import { useTestSuite } from '@/features/testing/testSuiteContext';
-import { TestSuiteSummary } from '@/features/testing/TestSuiteSummary';
+import { TestResult } from '@/features/testSuite/TestResult';
+import { useTestSuite } from '@/features/testSuite/testSuiteContext';
+import { TestSuiteSummary } from '@/features/testSuite/TestSuiteSummary';
 import { showToast } from '@/lib/toast';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
