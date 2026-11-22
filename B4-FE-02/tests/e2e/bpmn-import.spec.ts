@@ -19,7 +19,6 @@ test('imports BPMN diagrams and names the parts it leaves out', async ({ page })
   await expect(bottomPanel(page)).toContainText("'Prepare bank transfer': Enter the URL to call.");
 
   await importFile(page, 'tests/fixtures/bpmn/order-handling.bpmn');
-  await page.getByRole('button', { name: 'Replace workflow' }).click();
   await expect(
     page.getByText(
       'left out: boundary event "Reservation timed out", parallel gateway "Ship and bill" and parallel gateway.',

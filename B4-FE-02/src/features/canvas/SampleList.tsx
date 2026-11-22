@@ -18,7 +18,7 @@ export function SampleList() {
           <li key={sample.id}>
             <button
               type="button"
-              onClick={() => void loadSample(sample)}
+              onClick={() => loadSample(sample)}
               className="w-full rounded-lg border border-neutral-200 bg-white p-2.5 text-left hover:border-neutral-300 hover:bg-neutral-50"
             >
               <span className="block text-sm font-medium text-neutral-900">{sample.name}</span>

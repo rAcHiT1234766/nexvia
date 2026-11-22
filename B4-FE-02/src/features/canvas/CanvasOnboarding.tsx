@@ -37,7 +37,7 @@ export function CanvasOnboarding() {
             Add a trigger
           </Button>
           {sampleWorkflows.map((sample) => (
-            <Button key={sample.id} onClick={() => void loadSample(sample)}>
+            <Button key={sample.id} onClick={() => loadSample(sample)}>
               {sample.name}
             </Button>
           ))}

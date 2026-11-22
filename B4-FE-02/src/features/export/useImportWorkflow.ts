@@ -2,7 +2,7 @@ import { fromBpmn } from '@/domain/bpmn/fromBpmn';
 import { fromSpec } from '@/domain/spec/fromSpec';
 import type { Workflow } from '@/domain/types';
 import { joinWithAnd } from '@/domain/validation/naming';
-import { useReplaceWorkflow } from '@/features/canvas/useReplaceWorkflow';
+import { useAddWorkflow } from '@/features/workflows/useAddWorkflow';
 import { formatCount } from '@/lib/formatCount';
 import { parseJson } from '@/lib/json';
 import { showToast } from '@/lib/toast';
@@ -44,13 +44,13 @@ function describeErrors(fileName: string, [firstError, ...otherErrors]: string[]
 }
 
 export function useImportWorkflow() {
-  const replaceWorkflow = useReplaceWorkflow();
+  const addWorkflow = useAddWorkflow();
 
   return async (fileName: string, text: string) => {
     const result = /\.bpmn$/i.test(fileName) ? readBpmn(text) : readSpec(text);
     if (!result.ok) {
       showToast(describeErrors(fileName, result.errors));
-    } else if (await replaceWorkflow(result.workflow)) {
+    } else if (await addWorkflow(result.workflow)) {
       showToast(`Imported "${result.workflow.name}".${describeLeftOut(result.leftOut ?? [])}`);
     }
   };

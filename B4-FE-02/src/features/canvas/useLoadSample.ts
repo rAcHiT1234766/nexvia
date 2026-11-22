@@ -1,16 +1,16 @@
 import type { Workflow } from '@/domain/types';
-import { createId } from '@/lib/ids';
 import { showToast } from '@/lib/toast';
+import { useWorkflowStore } from '@/store/useWorkflowStore';
 
-import { useReplaceWorkflow } from './useReplaceWorkflow';
+import { useFitWorkflow } from './useFitWorkflow';
 
 export function useLoadSample() {
-  const replaceWorkflow = useReplaceWorkflow();
+  const createWorkflow = useWorkflowStore((state) => state.createWorkflow);
+  const fitWorkflow = useFitWorkflow();
 
-  return async (sample: Workflow) => {
-    // A fresh id makes each load its own workflow instead of a copy of an earlier one.
-    if (await replaceWorkflow({ ...sample, id: createId('wf') })) {
-      showToast(`Loaded the sample "${sample.name}".`);
-    }
+  return (sample: Workflow) => {
+    createWorkflow(sample);
+    fitWorkflow();
+    showToast(`Loaded the sample "${sample.name}".`);
   };
 }

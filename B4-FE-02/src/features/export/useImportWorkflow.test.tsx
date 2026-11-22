@@ -13,7 +13,7 @@ import { useWorkflowStore } from '@/store/useWorkflowStore';
 
 import { useImportWorkflow } from './useImportWorkflow';
 
-// Answers the question about replacing the canvas, when there is one.
+// Answers the question about replacing a draft, when there is one.
 async function importText(fileName: string, text: string, answer = true) {
   const { result } = renderHook(useImportWorkflow, { wrapper: ReactFlowProvider });
   await act(async () => {
@@ -80,24 +80,33 @@ describe('useImportWorkflow', () => {
     );
   });
 
-  it('asks before replacing a workflow that has steps', () => {
+  it('opens an imported workflow next to the current one without asking', async () => {
     useWorkflowStore.getState().addNode('trigger', { x: 0, y: 0 });
+
+    // Answering no would cancel the import if it asked.
+    await importText('invoice-approval.json', invoiceJson, false);
+
+    expect(useWorkflowStore.getState().meta.name).toBe('Invoice approval');
+    expect(useWorkflowStore.getState().otherWorkflows).toHaveLength(1);
+  });
+
+  it('asks before replacing the draft of a workflow that is already in the list', () => {
+    useWorkflowStore.getState().addWorkflow({ ...invoiceApproval, name: 'Invoice sign-off' });
     const { result } = renderHook(useImportWorkflow, { wrapper: ReactFlowProvider });
 
     act(() => void result.current('invoice-approval.json', invoiceJson));
 
     expect(useConfirmStore.getState().pending?.title).toBe(
-      'Replace the workflow with "Invoice approval"?',
+      'Replace your draft of "Invoice sign-off"?',
     );
-    expect(useWorkflowStore.getState().nodes).toHaveLength(1);
   });
 
-  it('keeps the current workflow when replacing it is cancelled', async () => {
-    useWorkflowStore.getState().addNode('trigger', { x: 0, y: 0 });
+  it('keeps the draft when replacing it is cancelled', async () => {
+    useWorkflowStore.getState().addWorkflow({ ...invoiceApproval, name: 'Invoice sign-off' });
 
     await importText('invoice-approval.json', invoiceJson, false);
 
-    expect(useWorkflowStore.getState().nodes).toHaveLength(1);
+    expect(useWorkflowStore.getState().meta.name).toBe('Invoice sign-off');
     expect(lastToast()).toBeUndefined();
   });
 });
