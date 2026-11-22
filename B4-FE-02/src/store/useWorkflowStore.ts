@@ -8,13 +8,18 @@ import { workflowVersionSchema } from '@/domain/versioning/version';
 import { guardStorageWrites } from '@/lib/guardStorageWrites';
 import { showToast } from '@/lib/toast';
 
+import { createHistorySlice, type HistorySlice } from './historySlice';
 import { createSimulationSlice, type SimulationSlice } from './simulationSlice';
 import { createTestCasesSlice, type TestCasesSlice } from './testCasesSlice';
 import { createVersionsSlice, type VersionsSlice } from './versionsSlice';
 import { fromWorkflow, toWorkflow } from './workflowMapping';
 import { createWorkflowSlice, type WorkflowSlice } from './workflowSlice';
 
-export type WorkflowStore = WorkflowSlice & VersionsSlice & SimulationSlice & TestCasesSlice;
+export type WorkflowStore = WorkflowSlice &
+  HistorySlice &
+  VersionsSlice &
+  SimulationSlice &
+  TestCasesSlice;
 
 const persistedStateSchema = z.object({
   workflow: workflowSchema,
@@ -31,6 +36,7 @@ export const useWorkflowStore = create<WorkflowStore>()(
   persist(
     (...args) => ({
       ...createWorkflowSlice(...args),
+      ...createHistorySlice(...args),
       ...createVersionsSlice(...args),
       ...createSimulationSlice(...args),
       ...createTestCasesSlice(...args),
@@ -40,7 +46,7 @@ export const useWorkflowStore = create<WorkflowStore>()(
       version: 2,
       storage: createJSONStorage(() => guardStorageWrites(localStorage)),
       // Saved in the domain shape, so stored data doesn't depend on React Flow internals. A
-      // simulation is only for the moment, so it isn't saved.
+      // simulation and the undo history are only for the moment, so they aren't saved.
       partialize: (state): PersistedState => ({
         workflow: toWorkflow(state),
         versionsByWorkflowId: state.versionsByWorkflowId,
