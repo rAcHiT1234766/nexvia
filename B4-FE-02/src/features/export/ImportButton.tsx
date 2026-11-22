@@ -30,7 +30,7 @@ export function ImportButton() {
       <input
         ref={inputRef}
         type="file"
-        accept=".json,application/json"
+        accept=".json,application/json,.bpmn"
         onChange={handleChange}
         className="hidden"
       />

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  id="Definitions_invoice" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:message id="Message_invoice" name="invoice.received" />
+  <bpmn:process id="Process_invoice" name="Invoice approval" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_invoice" name="Invoice received">
+      <bpmn:outgoing>Flow_to_check</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Definition_invoice" messageRef="Message_invoice" />
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Gateway_amount" name="Amount over 10,000?" default="Flow_small">
+      <bpmn:incoming>Flow_to_check</bpmn:incoming>
+      <bpmn:outgoing>Flow_large</bpmn:outgoing>
+      <bpmn:outgoing>Flow_small</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Activity_approve" name="Ask manager to approve">
+      <bpmn:incoming>Flow_large</bpmn:incoming>
+      <bpmn:outgoing>Flow_to_wait</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateCatchEvent id="Event_wait" name="Wait for approval">
+      <bpmn:incoming>Flow_to_wait</bpmn:incoming>
+      <bpmn:outgoing>Flow_approved</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Definition_wait">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P2D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gateway_merge">
+      <bpmn:incoming>Flow_small</bpmn:incoming>
+      <bpmn:incoming>Flow_approved</bpmn:incoming>
+      <bpmn:outgoing>Flow_to_pay</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Activity_pay" name="Prepare bank transfer">
+      <bpmn:incoming>Flow_to_pay</bpmn:incoming>
+      <bpmn:outgoing>Flow_to_notify</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="Activity_notify" name="Send remittance advice">
+      <bpmn:incoming>Flow_to_notify</bpmn:incoming>
+      <bpmn:outgoing>Flow_to_end</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="EndEvent_paid" name="Invoice paid">
+      <bpmn:incoming>Flow_to_end</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_to_check" sourceRef="StartEvent_invoice" targetRef="Gateway_amount" />
+    <bpmn:sequenceFlow id="Flow_large" name="Yes" sourceRef="Gateway_amount" targetRef="Activity_approve">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${amount &gt; 10000}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_small" name="No" sourceRef="Gateway_amount" targetRef="Gateway_merge" />
+    <bpmn:sequenceFlow id="Flow_to_wait" sourceRef="Activity_approve" targetRef="Event_wait" />
+    <bpmn:sequenceFlow id="Flow_approved" sourceRef="Event_wait" targetRef="Gateway_merge" />
+    <bpmn:sequenceFlow id="Flow_to_pay" sourceRef="Gateway_merge" targetRef="Activity_pay" />
+    <bpmn:sequenceFlow id="Flow_to_notify" sourceRef="Activity_pay" targetRef="Activity_notify" />
+    <bpmn:sequenceFlow id="Flow_to_end" sourceRef="Activity_notify" targetRef="EndEvent_paid" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_invoice">
+    <bpmndi:BPMNPlane id="Plane_invoice" bpmnElement="Process_invoice">
+      <bpmndi:BPMNShape id="Shape_start" bpmnElement="StartEvent_invoice">
+        <dc:Bounds x="152" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_amount" bpmnElement="Gateway_amount" isMarkerVisible="true">
+        <dc:Bounds x="245" y="95" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_approve" bpmnElement="Activity_approve">
+        <dc:Bounds x="350" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_wait" bpmnElement="Event_wait">
+        <dc:Bounds x="512" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_merge" bpmnElement="Gateway_merge" isMarkerVisible="true">
+        <dc:Bounds x="605" y="95" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_pay" bpmnElement="Activity_pay">
+        <dc:Bounds x="710" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_notify" bpmnElement="Activity_notify">
+        <dc:Bounds x="870" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_end" bpmnElement="EndEvent_paid">
+        <dc:Bounds x="1032" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_small" bpmnElement="Flow_small">
+        <di:waypoint x="270" y="145" />
+        <di:waypoint x="270" y="230" />
+        <di:waypoint x="630" y="230" />
+        <di:waypoint x="630" y="145" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
