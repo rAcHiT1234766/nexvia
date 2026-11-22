@@ -69,10 +69,8 @@ interface VariableMenuProps {
   onPick: (path: string) => void;
 }
 
-/**
- * A button that opens the list of variables available at the inspected node. Place it in a
- * wrapping flex row: the list takes a full row of its own below the field.
- */
+// A button that opens the list of variables available at the inspected node. Place it in a wrapping
+// flex row: the list takes a full row of its own below the field.
 export function VariableMenu({ fieldLabel, onPick }: VariableMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);

@@ -11,10 +11,8 @@ interface Rect extends Size {
 const GAP = 6;
 const VIEWPORT_MARGIN = 8;
 
-/**
- * Places a tooltip centred below its anchor, or above it when there's no room below, and keeps
- * it inside the viewport.
- */
+// Places a tooltip centred below its anchor, or above it when there's no room below, and keeps it
+// inside the viewport.
 export function placeTooltip(
   anchor: Rect,
   tooltip: Size,

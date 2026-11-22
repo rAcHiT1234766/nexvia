@@ -7,7 +7,7 @@ const units = [
   ['second', 1000],
 ] as const;
 
-/** A length of time in its two largest units, such as "3 days" or "1 hour 30 minutes". */
+// A length of time in its two largest units, such as "3 days" or "1 hour 30 minutes".
 export function formatDuration(ms: number): string {
   const parts: string[] = [];
   let rest = ms;

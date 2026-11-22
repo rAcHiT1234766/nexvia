@@ -52,7 +52,7 @@ function readBounds(xml: XMLDocument): Map<string, BpmnBounds> {
   );
 }
 
-/** Reads the first process in a .bpmn file, with its flows and diagram shapes, into plain objects. */
+// Reads the first process in a .bpmn file, with its flows and diagram shapes, into plain objects.
 export function readBpmnXml(text: string): ReadBpmnResult {
   const xml = new DOMParser().parseFromString(text, 'application/xml');
   if (xml.getElementsByTagName('parsererror').length > 0) {

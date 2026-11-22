@@ -21,10 +21,8 @@ export interface FlowGraph {
   edges: FlowEdge[];
 }
 
-/**
- * The boundary between React Flow and the domain: drops canvas-only state such as selection
- * and measured sizes. Validation, simulation, versioning and export all start from this.
- */
+// The boundary between React Flow and the domain: drops canvas-only state such as selection and
+// measured sizes. Validation, simulation, versioning and export all start from this.
 export function toWorkflow({ meta, nodes, edges }: FlowGraph): Workflow {
   return {
     ...meta,

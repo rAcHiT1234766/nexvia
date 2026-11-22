@@ -1,6 +1,6 @@
 import { formatPath, isRecord } from '../paths';
 
-/** One changed setting. `before` is undefined when it was added, `after` when it was removed. */
+// One changed setting. `before` is undefined when it was added, `after` when it was removed.
 export interface FieldChange {
   path: string;
   before: unknown;

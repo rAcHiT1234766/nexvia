@@ -20,10 +20,8 @@ export function answerConfirmation(isConfirmed: boolean) {
   pending?.resolve(isConfirmed);
 }
 
-/**
- * Asks in a dialog before something destructive, like `window.confirm`, and resolves with the
- * answer. Only one question is open at a time: asking again cancels an unanswered one.
- */
+// Asks in a dialog before something destructive, like `window.confirm`, and resolves with the
+// answer. Only one question is open at a time: asking again cancels an unanswered one.
 export function confirmAction(confirmation: Confirmation): Promise<boolean> {
   answerConfirmation(false);
   return new Promise((resolve) => {

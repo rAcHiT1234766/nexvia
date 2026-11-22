@@ -83,7 +83,7 @@ export const createSimulationSlice: StateCreator<
 
 export const selectIsSimulating = (state: WorkflowStore) => state.run !== null;
 
-/** The event a run starts with: what was typed in the panel, or else the trigger's sample. */
+// The event a run starts with: what was typed in the panel, or else the trigger's sample.
 export function selectMockEventText(state: WorkflowStore): string {
   if (state.mockEventDraft !== null) {
     return state.mockEventDraft;
