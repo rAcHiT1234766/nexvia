@@ -1,10 +1,11 @@
 import { z } from 'zod';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { testCaseSchema } from '@/domain/simulation/testCase';
 import { workflowSchema } from '@/domain/types';
 import { workflowVersionSchema } from '@/domain/versioning/version';
+import { guardStorageWrites } from '@/lib/guardStorageWrites';
 import { showToast } from '@/lib/toast';
 
 import { createSimulationSlice, type SimulationSlice } from './simulationSlice';
@@ -37,6 +38,7 @@ export const useWorkflowStore = create<WorkflowStore>()(
     {
       name: 'flowcanvas',
       version: 2,
+      storage: createJSONStorage(() => guardStorageWrites(localStorage)),
       // Saved in the domain shape, so stored data doesn't depend on React Flow internals. A
       // simulation is only for the moment, so it isn't saved.
       partialize: (state): PersistedState => ({

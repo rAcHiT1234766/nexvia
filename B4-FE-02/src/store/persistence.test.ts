@@ -22,12 +22,21 @@ async function reloadFromStorage(saved: string | null) {
   await useWorkflowStore.persist.rehydrate();
 }
 
+const fillStorage = () =>
+  jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+  });
+
 const toastMessages = () => useToastStore.getState().toasts.map((toast) => toast.message);
 
 beforeEach(() => {
   localStorage.clear();
   useToastStore.setState({ toasts: [] });
   useWorkflowStore.setState(useWorkflowStore.getInitialState(), true);
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
 });
 
 describe('workflow persistence', () => {
@@ -48,6 +57,24 @@ describe('workflow persistence', () => {
 
     expect(toWorkflow(store())).toEqual(before);
     expect(toastMessages()).toEqual([]);
+  });
+
+  it('keeps working and warns once when the browser storage is full', () => {
+    const setItem = fillStorage();
+
+    store().addNode('trigger', { x: 0, y: 0 });
+    store().addNode('action', { x: 300, y: 0 });
+
+    expect(store().nodes).toHaveLength(2);
+    expect(toastMessages()).toEqual([expect.stringMatching(/^FlowCanvas couldn't save/)]);
+
+    // Once a save works again, a later failure is worth another warning.
+    setItem.mockRestore();
+    store().updateWorkflowMeta({ name: 'Saved again' });
+    fillStorage();
+    store().updateWorkflowMeta({ name: 'Full again' });
+
+    expect(toastMessages()).toHaveLength(2);
   });
 
   it('starts fresh and says so when the saved data is not valid JSON', async () => {
