@@ -19,7 +19,7 @@ const sizeClassNames = {
   md: { button: 'h-8 gap-1.5 px-3 text-sm', icon: 'size-4' },
 } as const;
 
-export type ButtonVariant = keyof typeof variantClassNames;
+type ButtonVariant = keyof typeof variantClassNames;
 
 interface ButtonProps extends Omit<ComponentProps<'button'>, 'disabled'> {
   variant?: ButtonVariant;

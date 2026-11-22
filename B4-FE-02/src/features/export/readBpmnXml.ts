@@ -4,7 +4,7 @@ const MODEL = 'http://www.omg.org/spec/BPMN/20100524/MODEL';
 const DIAGRAM = 'http://www.omg.org/spec/BPMN/20100524/DI';
 const SHAPES = 'http://www.omg.org/spec/DD/20100524/DC';
 
-export type ReadBpmnResult = { ok: true; document: BpmnDocument } | { ok: false; error: string };
+type ReadBpmnResult = { ok: true; document: BpmnDocument } | { ok: false; error: string };
 
 // Elements are matched by namespace, so files work whatever prefix they use, such as bpmn: or none.
 const modelChildren = (parent: Element) =>

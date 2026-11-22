@@ -3,7 +3,7 @@ import { describeNodeOutput } from './nodes/registry';
 import { listPaths } from './paths';
 import type { Workflow, WorkflowNode } from './types';
 
-export interface Variable {
+interface Variable {
   // What goes between the braces, such as 'steps.n_abc123.body.id'.
   path: string;
   // The same path inside the node's own data, shown under the node's name.

@@ -2,7 +2,7 @@ import type { Workflow, WorkflowEdge, WorkflowNode } from '../types';
 
 import { diffValues, type FieldChange } from './diffValues';
 
-export interface NodeChange {
+interface NodeChange {
   node: WorkflowNode;
   changes: FieldChange[];
 }

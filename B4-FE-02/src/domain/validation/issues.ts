@@ -17,7 +17,7 @@ const severityByCode = {
   UNKNOWN_TRIGGER_FIELD: 'warning',
 } as const satisfies Record<string, Severity>;
 
-export type IssueCode = keyof typeof severityByCode;
+type IssueCode = keyof typeof severityByCode;
 
 export interface ValidationIssue {
   code: IssueCode;

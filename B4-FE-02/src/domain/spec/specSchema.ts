@@ -43,7 +43,7 @@ const specNodeSchema = z.discriminatedUnion('type', [
   specNodeSchemaFor('delay', delaySpecConfigSchema),
 ]);
 
-export type SpecNode = z.infer<typeof specNodeSchema>;
+type SpecNode = z.infer<typeof specNodeSchema>;
 
 const positionSchema = z.object({ x: z.number(), y: z.number() });
 

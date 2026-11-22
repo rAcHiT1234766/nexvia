@@ -7,7 +7,7 @@ import type { WorkflowStore } from './useWorkflowStore';
 import { toWorkflow } from './workflowMapping';
 
 export const playbackSpeeds = [0.5, 1, 2, 4] as const;
-export type PlaybackSpeed = (typeof playbackSpeeds)[number];
+type PlaybackSpeed = (typeof playbackSpeeds)[number];
 
 export interface SimulationSlice {
   // The full trace of the run on show. Editing is locked while there is one.

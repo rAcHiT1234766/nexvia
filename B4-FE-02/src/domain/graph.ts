@@ -7,7 +7,7 @@ export interface Graph {
   incoming: Map<string, WorkflowEdge[]>;
 }
 
-export interface Cycle {
+interface Cycle {
   // In the order the loop runs, starting anywhere in it.
   nodeIds: string[];
   edgeIds: string[];

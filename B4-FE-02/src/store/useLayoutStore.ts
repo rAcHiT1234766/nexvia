@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 export type BottomPanelTab = 'problems' | 'simulation' | 'history';
-export type CollapsiblePanel = 'palette' | 'inspector' | 'bottom';
+type CollapsiblePanel = 'palette' | 'inspector' | 'bottom';
 
 interface LayoutStore {
   activeTab: BottomPanelTab;

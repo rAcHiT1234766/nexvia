@@ -13,7 +13,7 @@ import {
 } from './configChecks';
 import type { NodeDefinition } from './registry';
 
-export const triggerTypes = ['manual', 'webhook', 'schedule', 'event'] as const;
+const triggerTypes = ['manual', 'webhook', 'schedule', 'event'] as const;
 
 // Every trigger type's fields are kept so switching types in the inspector doesn't lose input.
 // The export only includes the fields that apply to the chosen type.

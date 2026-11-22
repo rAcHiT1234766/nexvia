@@ -36,7 +36,7 @@ export const workflowNodeSchema = z.discriminatedUnion('kind', [
   workflowNodeSchemaFor('delay', delayConfigSchema),
 ]);
 
-export const workflowEdgeSchema = z.object({
+const workflowEdgeSchema = z.object({
   id: z.string().min(1),
   source: z.string(),
   target: z.string(),

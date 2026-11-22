@@ -59,8 +59,8 @@ export const conditionSpecConfigSchema = z.object({
 
 export type ConditionSpecConfig = z.infer<typeof conditionSpecConfigSchema>;
 
-/** Reads a rule's text value as a number or boolean when it looks like one, such as "10000". */
-export function parseRuleValue(text: string): string | number | boolean {
+// Reads a rule's text value as a number or boolean when it looks like one, such as "10000".
+function parseRuleValue(text: string): string | number | boolean {
   if (isNumeric(text)) {
     return Number(text);
   }

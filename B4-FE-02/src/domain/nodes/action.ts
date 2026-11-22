@@ -14,7 +14,7 @@ import {
 import type { NodeDefinition } from './registry';
 import { mockResponseOutput, simulateAction } from './simulateAction';
 
-export const actionTypes = ['http_request', 'send_email', 'update_record'] as const;
+const actionTypes = ['http_request', 'send_email', 'update_record'] as const;
 export const httpMethods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
 
 const keyValuePairSchema = z.object({ key: z.string(), value: z.string() });

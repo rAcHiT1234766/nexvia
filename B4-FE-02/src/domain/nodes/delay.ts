@@ -7,7 +7,7 @@ import type { SimulateInput, SimulateResult } from '../simulation/types';
 import { isBlank, type ConfigIssue } from './configChecks';
 import type { NodeDefinition } from './registry';
 
-export const delayUnits = ['minutes', 'hours', 'days'] as const;
+const delayUnits = ['minutes', 'hours', 'days'] as const;
 
 export const delayConfigSchema = z.object({
   mode: z.enum(['duration', 'until']),

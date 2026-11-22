@@ -13,7 +13,7 @@ export interface UntestedParts {
   edgeIds: ReadonlySet<string>;
 }
 
-export interface TestSuite {
+interface TestSuite {
   // Undefined while there are no test cases, or errors keep the workflow from running.
   outcome: TestOutcome | undefined;
   // What the canvas marks as untested, or undefined when it isn't showing them.

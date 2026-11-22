@@ -6,7 +6,7 @@ import type { Position, Workflow, WorkflowEdge } from '../types';
 import type { BpmnBounds, BpmnDocument, BpmnFlow } from './bpmnDocument';
 import { mapBpmnElement, type ElementMapping } from './mapBpmnElement';
 
-export type FromBpmnResult =
+type FromBpmnResult =
   { ok: true; workflow: Workflow; leftOut: string[] } | { ok: false; errors: string[] };
 
 // Not steps of the process, such as lanes and notes, so they're skipped without a mention.

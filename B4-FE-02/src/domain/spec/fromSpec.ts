@@ -8,7 +8,7 @@ import { listTransitions } from './next';
 import { formatSpecIssues } from './specIssues';
 import { workflowSpecSchema, type WorkflowSpec } from './specSchema';
 
-export type FromSpecResult = { ok: true; workflow: Workflow } | { ok: false; errors: string[] };
+type FromSpecResult = { ok: true; workflow: Workflow } | { ok: false; errors: string[] };
 
 function edgesFrom({ nodes }: WorkflowSpec): WorkflowEdge[] {
   return nodes.flatMap((node) =>

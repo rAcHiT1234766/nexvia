@@ -32,7 +32,7 @@ export interface NodeDefinition<TConfig, TSpecConfig> {
   simulate: (input: SimulateInput<TConfig>) => SimulateResult;
 }
 
-export interface SpecConfigByKind {
+interface SpecConfigByKind {
   trigger: TriggerSpecConfig;
   condition: ConditionSpecConfig;
   action: ActionSpecConfig;

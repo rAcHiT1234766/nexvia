@@ -5,7 +5,7 @@ import type { WorkflowVersion } from '@/domain/versioning/version';
 
 export type CanvasChange = 'added' | 'changed';
 
-export interface CanvasComparison {
+interface CanvasComparison {
   // The version the canvas is compared with, or undefined when no changes are shown.
   version: WorkflowVersion | undefined;
   changeById: ReadonlyMap<string, CanvasChange>;
