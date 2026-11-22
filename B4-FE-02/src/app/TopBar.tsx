@@ -7,6 +7,7 @@ import { UnsavedChangesIndicator } from '@/features/history/UnsavedChangesIndica
 import { SimulateButton } from '@/features/simulation/SimulateButton';
 import { UndoRedoButtons } from '@/features/undo/UndoRedoButtons';
 import { ValidationStatus } from '@/features/validation/ValidationStatus';
+import { WorkflowsButton } from '@/features/workflows/WorkflowsButton';
 import { selectIsSimulating } from '@/store/simulationSlice';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
@@ -49,6 +50,7 @@ export function TopBar() {
         <h1 className="text-sm font-semibold tracking-tight">FlowCanvas</h1>
       </div>
       <Divider />
+      <WorkflowsButton />
       <WorkflowNameField />
       <ValidationStatus />
       <UnsavedChangesIndicator />

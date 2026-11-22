@@ -47,3 +47,15 @@ test('the export dialog', async ({ page }) => {
 
   expect(await seriousViolations(page)).toEqual([]);
 });
+
+test('the workflows dialog', async ({ page }) => {
+  await openSample(page, 'Invoice approval');
+  await page
+    .getByRole('region', { name: 'Samples' })
+    .getByRole('button', { name: /^Order/ })
+    .click();
+  await page.getByRole('button', { name: 'Workflows' }).click();
+  await expect(page.getByRole('dialog', { name: 'Workflows' })).toBeVisible();
+
+  expect(await seriousViolations(page)).toEqual([]);
+});
