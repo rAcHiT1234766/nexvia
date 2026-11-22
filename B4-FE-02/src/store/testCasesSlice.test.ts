@@ -36,6 +36,21 @@ describe('the test cases slice', () => {
     expect(testCases()).toEqual([{ ...saved, event: '{ "invoice": { "amount": 30000 } }' }]);
   });
 
+  it('saves the result a test case expects, and keeps it when the event is replaced', () => {
+    store().saveTestCase('Large invoice', '{}');
+    store().saveTestCase('Small invoice', '{}');
+    const [large, small] = testCases();
+    const expected = { nodeId: 'n_archive_invoice', status: 'completed' } as const;
+
+    store().expectResult(large?.id ?? '', expected);
+    store().saveTestCase('Large invoice', '{ "invoice": { "amount": 30000 } }');
+
+    expect(testCases()).toEqual([
+      { ...large, event: '{ "invoice": { "amount": 30000 } }', expected },
+      small,
+    ]);
+  });
+
   it('deletes a test case', () => {
     store().saveTestCase('Large invoice', '{}');
     store().saveTestCase('Small invoice', '{}');

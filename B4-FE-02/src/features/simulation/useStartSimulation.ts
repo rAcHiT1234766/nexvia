@@ -5,7 +5,7 @@ import { selectMockEventText } from '@/store/simulationSlice';
 import { useLayoutStore } from '@/store/useLayoutStore';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
-import { parseMockEvent } from './mockEvent';
+import { parseMockEvent } from '@/domain/simulation/mockEvent';
 
 // Shared by the top bar and the Simulation tab, so both check the same things before a run.
 export function useStartSimulation() {

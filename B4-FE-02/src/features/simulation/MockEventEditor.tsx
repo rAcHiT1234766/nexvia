@@ -5,7 +5,7 @@ import { TextAreaField } from '@/features/inspector/fields/TextAreaField';
 import { selectMockEventText } from '@/store/simulationSlice';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
 
-import { parseMockEvent } from './mockEvent';
+import { parseMockEvent } from '@/domain/simulation/mockEvent';
 import { TestCaseList } from './TestCaseList';
 import { useStartSimulation } from './useStartSimulation';
 
