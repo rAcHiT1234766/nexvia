@@ -139,7 +139,7 @@ Full results, coverage and measurements are in [`docs/TEST_RESULTS.md`](docs/TES
 
 ## Known limitations
 
-- **Data stays in this browser.** Workflows, versions and test cases are saved in `localStorage`, so they don't sync between browsers or devices and are lost if the browser's site data is cleared. Export files are the way to back up or share a workflow.
+- **Data stays in this browser.** Workflows, versions and test cases are saved in `localStorage`, so they don't sync between browsers or devices and are lost if the browser's site data is cleared. Export files are the way to back up or share a workflow. If the saved data can't be read, FlowCanvas starts afresh and keeps a copy under the `flowcanvas-unreadable` key, so it can still be recovered by hand.
 - **Version history keeps the latest 100 versions** of each workflow.
 - **Undo history covers the open workflow for this session.** It isn't saved, so it starts empty after a reload or on opening another workflow. Saved versions are the way back further.
 - **Simple paths only.** There are no parallel branches, and condition rules combine with all or any but can't be nested.

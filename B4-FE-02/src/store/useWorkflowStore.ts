@@ -35,6 +35,11 @@ type PersistedState = z.infer<typeof persistedStateSchema>;
 // Version 1 was saved before version history existed, so it holds only the workflow.
 const persistedV1Schema = persistedStateSchema.pick({ workflow: true });
 
+const STORAGE_KEY = 'flowcanvas';
+// Saved data that can't be read is copied here before the next save replaces it, so a damaged
+// entry or a bad update never loses every workflow for good.
+const UNREADABLE_COPY_KEY = 'flowcanvas-unreadable';
+
 export const useWorkflowStore = create<WorkflowStore>()(
   persist(
     (...args) => ({
@@ -46,7 +51,7 @@ export const useWorkflowStore = create<WorkflowStore>()(
       ...createTestCasesSlice(...args),
     }),
     {
-      name: 'flowcanvas',
+      name: STORAGE_KEY,
       version: 2,
       storage: createJSONStorage(() => guardStorageWrites(localStorage)),
       // Saved in the domain shape, so stored data doesn't depend on React Flow internals. A
@@ -69,7 +74,9 @@ export const useWorkflowStore = create<WorkflowStore>()(
       },
       onRehydrateStorage: () => (_state, error) => {
         if (error) {
-          showToast("Your saved workflow couldn't be read, so FlowCanvas started a new one.");
+          const unreadable = localStorage.getItem(STORAGE_KEY) ?? '';
+          guardStorageWrites(localStorage).setItem(UNREADABLE_COPY_KEY, unreadable);
+          showToast("Your saved work couldn't be read, so FlowCanvas started afresh.");
         }
       },
     },

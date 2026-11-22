@@ -82,8 +82,18 @@ describe('workflow persistence', () => {
 
     expect(store().nodes).toEqual([]);
     expect(toastMessages()).toEqual([
-      "Your saved workflow couldn't be read, so FlowCanvas started a new one.",
+      "Your saved work couldn't be read, so FlowCanvas started afresh.",
     ]);
+  });
+
+  it('keeps a copy of unreadable data before the next save replaces it', async () => {
+    const unreadable = JSON.stringify({ state: { workflow: { id: 'wf_1' } }, version: 2 });
+    await reloadFromStorage(unreadable);
+
+    store().addNode('trigger', { x: 0, y: 0 });
+
+    expect(localStorage.getItem(STORAGE_KEY)).not.toBe(unreadable);
+    expect(localStorage.getItem('flowcanvas-unreadable')).toBe(unreadable);
   });
 
   it('starts fresh when the saved workflow has the wrong shape', async () => {
