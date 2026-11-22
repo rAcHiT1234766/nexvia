@@ -11,6 +11,7 @@ export function useLoadSample() {
   return (sample: Workflow) => {
     createWorkflow(sample);
     fitWorkflow();
-    showToast(`Loaded the sample "${sample.name}".`);
+    // The name it was given, which has a number when the sample's name was taken.
+    showToast(`Loaded the sample "${useWorkflowStore.getState().meta.name}".`);
   };
 }

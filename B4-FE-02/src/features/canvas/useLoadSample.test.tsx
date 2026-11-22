@@ -42,4 +42,11 @@ describe('useLoadSample', () => {
     expect(store().meta.name).toBe('Order fulfilment');
     expect(store().otherWorkflows.map(({ name }) => name)).toEqual(['Invoice approval']);
   });
+
+  it('names the copy it made when the sample was already loaded', () => {
+    loadSample(invoiceApproval);
+    loadSample(invoiceApproval);
+
+    expect(toastMessages().at(-1)).toBe('Loaded the sample "Invoice approval 2".');
+  });
 });
