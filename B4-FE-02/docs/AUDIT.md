@@ -72,7 +72,7 @@ Severity: **high** loses work or blocks a requirement, **medium** harms a group 
 
 ## Requirements traceability
 
-Status is **Met**, **Met with a deviation** (explained), **Open** or **Not built**. Unit and component tests are named by file, end-to-end tests by spec.
+Status is **Met**, **Met with a deviation**, **Mostly**, **Partly** or **Open**, with the details alongside. Unit and component tests are named by file, end-to-end tests by spec.
 
 ### FR-1 Designer
 
@@ -216,7 +216,7 @@ Status is **Met**, **Met with a deviation** (explained), **Open** or **Not built
 | Camunda samples and the BPMN mapping                       | Met    | Two samples; the mapping in `ARCHITECTURE.md`; the BPMN import stretch goal                                                                                                                          |
 | Several workflows (assumption 2)                           | Met    | Phase 12                                                                                                                                                                                             |
 | Stretch goals                                              | Mostly | Undo and redo, tidy up, BPMN import, failure paths and keyboard shortcuts are built. Parallel branches (left out by assumption 3), a templates gallery beyond the two samples, and dark mode are not |
-| Deployed demo and screen recording                         | Open   | Phase 9, next                                                                                                                                                                                        |
+| Deployed demo and screen recording                         | Partly | Deployed at <https://flowcanvas-woad.vercel.app>, where every step of `DEMO_SCRIPT.md` ran in a fresh browser. The screen recording is still to be made                                              |
 | Presentation and reflection                                | Open   | Written by the author, outside the code                                                                                                                                                              |
 
 ## Working flow

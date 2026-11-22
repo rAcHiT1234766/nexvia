@@ -6,7 +6,7 @@ The demo builds a small order approval flow: large orders need a manager's appro
 
 ## Before recording
 
-- Open the live app (linked from the README) in a private window, so the canvas is blank and nothing is saved yet.
+- Open the live app, <https://flowcanvas-woad.vercel.app>, in a private window, so the canvas is blank and nothing is saved yet.
 - Use a 1920×1080 window at 100% zoom. Smaller windows work, but leave little room on the canvas for this flow.
 - Keep this sample payload ready to paste:
 

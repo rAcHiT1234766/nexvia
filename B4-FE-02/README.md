@@ -2,6 +2,8 @@
 
 FlowCanvas is a visual workflow designer for people who know their business processes but don't write code. You draw a process from triggers, conditions, actions and delays, and FlowCanvas checks it as you go. You can run it with mock data to see exactly which path it takes and why, keep test cases that rerun after every edit, keep a history of versions to compare and restore, and export a documented JSON spec that a backend orchestrator can run. Everything happens in the browser, with no account or server.
 
+**Try it live: <https://flowcanvas-woad.vercel.app>**
+
 ![The FlowCanvas editor with the invoice approval sample](docs/screenshots/editor-1920x1080.png)
 
 More screenshots, at 1280×720 and 1920×1080, are in [`docs/screenshots`](docs/screenshots).
@@ -79,6 +81,8 @@ npm run dev
 ```
 
 Then open the address Vite prints, usually <http://localhost:5173>, and start from a sample or add a trigger.
+
+`npm run build` writes a static site to `dist`, which any static host can serve. The live demo is that build on Vercel.
 
 ## Scripts
 
