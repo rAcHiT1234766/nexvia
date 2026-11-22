@@ -28,6 +28,7 @@ flowchart LR
     VS[versions slice]
     SS[simulation slice<br/>run, cursor, speed]
     TC[test cases slice]
+    HS[undo history]
     Mapper{{toWorkflow}}
   end
 
@@ -38,12 +39,15 @@ flowchart LR
     Simulate[simulateWorkflow]
     Diff[diffWorkflows]
     Spec[toSpec / fromSpec]
+    Layout[layoutWorkflow]
   end
 
   Storage[(localStorage)]
 
   Palette & Canvas & Inspector --> WS
   WS --> Mapper
+  WS <--> HS
+  Canvas --> Layout --> WS
   Mapper --> Validate --> Validation
   Validation --> Problems & Canvas
   SimPanel --> Simulate --> SS --> Canvas
@@ -59,14 +63,14 @@ In one sentence: user actions update the store, the store saves itself, and ever
 
 ## Layers
 
-| Folder           | Responsibility                                                                                                                                                                                                                                                                             |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/domain`     | Pure TypeScript with no React or store imports: the workflow types and Zod schemas, the node registry, graph searches, connection rules, variables and templates, validation rules, the simulator, version diffs and the export format. All of it is unit tested.                          |
-| `src/store`      | The Zustand store, made of slices for the workflow, versions, the simulation and test cases, plus a small separate store for which panels and tabs are open. It saves to `localStorage` and owns `toWorkflow`, the only mapper from React Flow's nodes and edges to the domain `Workflow`. |
-| `src/features`   | One folder per feature (canvas, inspector, validation, simulation, history, export). Components stay small; their logic lives in hooks next to them or in the domain.                                                                                                                      |
-| `src/components` | Shared UI: buttons, badges, tabs, tooltips, dialogs, empty states and the panel error boundary.                                                                                                                                                                                            |
-| `src/app`        | The shell: top bar, panel layout and the bottom panel's tabs.                                                                                                                                                                                                                              |
-| `src/lib`        | Small helpers with no domain knowledge, such as toasts, confirmations, ids and the guard on storage writes.                                                                                                                                                                                |
+| Folder           | Responsibility                                                                                                                                                                                                                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/domain`     | Pure TypeScript with no React or store imports: the workflow types and Zod schemas, the node registry, graph searches, connection rules, variables and templates, validation rules, the simulator, version diffs, the automatic layout and the export format. All of it is unit tested.                      |
+| `src/store`      | The Zustand store, made of slices for the workflow, its undo history, versions, the simulation and test cases, plus a small separate store for which panels and tabs are open. It saves to `localStorage` and owns `toWorkflow`, the only mapper from React Flow's nodes and edges to the domain `Workflow`. |
+| `src/features`   | One folder per feature (canvas, inspector, validation, simulation, history, export). Components stay small; their logic lives in hooks next to them or in the domain.                                                                                                                                        |
+| `src/components` | Shared UI: buttons, badges, tabs, tooltips, dialogs, empty states and the panel error boundary.                                                                                                                                                                                                              |
+| `src/app`        | The shell: top bar, panel layout and the bottom panel's tabs.                                                                                                                                                                                                                                                |
+| `src/lib`        | Small helpers with no domain knowledge, such as toasts, confirmations, ids and the guard on storage writes.                                                                                                                                                                                                  |
 
 ## The node registry
 
@@ -101,9 +105,15 @@ This keeps the engine a pure, fast and fully testable function (a 100-step run t
 
 Saving a version stores a snapshot of the workflow in its domain shape, with an optional message. Each workflow keeps its latest 100 versions. `diffWorkflows` compares two snapshots: steps by id, connections by what they join rather than by their ids, and settings field by field. `describeChanges` turns the result into plain sentences. Restoring never deletes history: the restored snapshot becomes a new version, so a rollback can itself be undone.
 
+## Undo history
+
+The history slice watches the workflow and records a snapshot in its domain shape once edits pause for 300 ms, or once a drag ends. A burst of typing or one drag is therefore a single step, and selecting nodes never is, because it doesn't change the snapshot. Undo and redo swap snapshots in place. The history lives in memory only, keeps 100 steps, and starts afresh when another workflow is loaded. Tidy up moves the steps through the same store action every frame of its glide, so the whole glide is one step too.
+
 ## Export format
 
 The export format is defined once as a Zod schema in `src/domain/spec/specSchema.ts`. `npm run schema` generates the published JSON Schema from it, and a unit test fails if the two drift apart. `toSpec` converts a workflow to the format (each step lists its `next` steps, and design-time data such as mock responses is left out); `fromSpec` reads a file back. Importing an export and exporting again gives the same file. The format is documented in [`WORKFLOW_SPEC.md`](WORKFLOW_SPEC.md).
+
+Share links are separate from the export. They carry the whole workflow, test data included, compressed into the link's hash, so it never reaches a server. Opening one checks it with the same Zod schema as saved work.
 
 ## Saving and recovering
 

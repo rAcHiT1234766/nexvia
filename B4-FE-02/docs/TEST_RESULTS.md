@@ -1,6 +1,6 @@
 # Test results
 
-Measured on 22 November 2026 at commit `f2075ce`.
+Tests and coverage measured on 22 November 2026 at commit `0435cbb`. The performance numbers were measured at commit `f2075ce`; validation and simulation haven't changed since.
 
 ## Summary
 
@@ -9,8 +9,8 @@ Measured on 22 November 2026 at commit `f2075ce`.
 | Validation of a 500-step workflow  | under 50 ms  | 2.8 ms (median of 10)                    | Met                        |
 | Simulation of a 100-step run       | under 20 ms  | 0.7 ms (median of 10)                    | Met                        |
 | Smooth interaction with 200+ steps | smooth       | 59–60 fps at 200 steps; 49–59 fps at 500 | Met, see [canvas](#canvas) |
-| Unit test coverage of domain logic | 80%+         | 98.9% of statements, 92.6% of branches   | Met                        |
-| E2E tests for the main journeys    | all journeys | 11 tests, all passing 3 runs in a row    | Met                        |
+| Unit test coverage of domain logic | 80%+         | 99.0% of statements, 91.0% of branches   | Met                        |
+| E2E tests for the main journeys    | all journeys | 15 tests, all passing 3 runs in a row    | Met                        |
 
 ## Environment
 
@@ -24,13 +24,13 @@ Measured on 22 November 2026 at commit `f2075ce`.
 
 ## Unit tests
 
-`npm test` runs 287 tests in 52 suites, all passing, in about 10 seconds.
+`npm test` runs 329 tests in 57 suites, all passing, in about 10 seconds.
 
 Coverage of `src/domain`, where all the domain logic lives (`npm run test:coverage`):
 
 | Statements      | Branches        | Functions       | Lines           |
 | --------------- | --------------- | --------------- | --------------- |
-| 98.9% (841/850) | 92.6% (412/445) | 99.7% (291/292) | 99.5% (749/753) |
+| 99.0% (932/941) | 91.0% (447/491) | 99.7% (313/314) | 99.5% (835/839) |
 
 What the domain tests cover:
 
@@ -42,14 +42,15 @@ What the domain tests cover:
 | `evaluateCondition.ts`     | Every operator, numbers sent as text, empty values, all and any                                       |
 | `simulateWorkflow.ts`      | Both branches, a failing action, the delay clock, the growing context, the step limit                 |
 | `diffWorkflows.ts`         | Added, removed, changed and moved steps; connections matched by what they join                        |
+| `layout.ts`                | Chains, branches, merges, loops and measured sizes; no overlaps and every connection pointing right   |
 | `toSpec`, `fromSpec`       | Ajv checks each sample's export against the published JSON Schema; round trip; files that don't match |
-| Store slices               | `addNode`, saving a version only when something changed, rollback recorded as a new version           |
+| Store slices               | `addNode`, saving a version only when something changed, rollback recorded as a new version, undo     |
 
 Component tests cover the parts with behaviour of their own, such as the rule builder, the problems panel, the simulation panel and version history. Store tests cover saving to browser storage and reading it back, including corrupt data and a full quota.
 
 ## E2E tests
 
-`npm run test:e2e` builds the app and runs 11 Playwright tests against `vite preview`. All of them passed in three consecutive runs (`--repeat-each=3`, 33 of 33).
+`npm run test:e2e` builds the app and runs 15 Playwright tests against `vite preview`. All of them passed in three consecutive runs (`--repeat-each=3`, 45 of 45).
 
 | Test                    | What it checks                                                                                                                                                                                                        |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -58,6 +59,9 @@ Component tests cover the parts with behaviour of their own, such as the rule bu
 | Simulation              | Runs a large invoice through the sample: 6 steps, the Yes branch, and run status on the canvas                                                                                                                        |
 | Versions                | Saves v1, edits a rule, saves v2, compares v1 with the draft, restores v1, and checks that v3 exists with the original rule                                                                                           |
 | Export                  | Downloads `order-fulfilment.json`, which is valid JSON with `specVersion` 1.0.0 and every step                                                                                                                        |
+| Undo                    | Deletes a step, then undoes and redoes it, connections included                                                                                                                                                       |
+| Tidy up                 | Drags the last step to the left of the first, tidies up so it's back on the right, and one undo puts it back                                                                                                          |
+| Share link (2 tests)    | A copied link opens the same workflow in a fresh browser; a damaged link shows a message and changes nothing                                                                                                          |
 | Keyboard only           | Builds, configures, validates, simulates and exports using only the keyboard                                                                                                                                          |
 | Accessibility (5 tests) | axe finds no serious or critical violations on the blank canvas, the editor, the Simulation and History tabs, and the export dialog                                                                                   |
 

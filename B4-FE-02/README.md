@@ -14,6 +14,8 @@ More screenshots, at 1280×720 and 1920×1080, are in [`docs/screenshots`](docs/
 - Add steps by dragging them from the Blocks panel or clicking them, and connect them by drawing edges.
 - Connection rules apply while you draw: no step connects to itself, nothing leads into a trigger, and each output has one next step.
 - Duplicate and delete steps, plus a minimap, zoom controls and collapsible panels.
+- Undo and redo every change, from the top bar or with Ctrl/⌘+Z and Ctrl/⌘+Shift+Z.
+- Tidy up: one click lays the workflow out from left to right, with each Yes path above its No path.
 - Two sample workflows, and a getting-started card on a blank canvas.
 - Work is saved automatically in the browser.
 
@@ -61,6 +63,7 @@ More screenshots, at 1280×720 and 1920×1080, are in [`docs/screenshots`](docs/
 - Export to a documented, versioned JSON format with a published JSON Schema.
 - Preview the export, download it or copy it.
 - Import a file to recreate the workflow: exporting it again gives the same file.
+- Copy a link that opens the workflow in any browser, test data included. The workflow travels in the link itself, so nothing is sent to a server.
 
 ## Quick start
 
@@ -114,9 +117,10 @@ docs/            Architecture, the export format, test results and screenshots
 
 ## Testing
 
-- **287 unit and component tests** (Jest and React Testing Library). They cover 98.9% of the statements in the domain logic: every validation rule, the condition evaluator, the simulator, diffs, the export round trip and the store.
-- **11 end-to-end tests** (Playwright, against the production build):
+- **329 unit and component tests** (Jest and React Testing Library). They cover 99.0% of the statements in the domain logic: every validation rule, the condition evaluator, the simulator, diffs, the layout, the export round trip and the store, including undo.
+- **15 end-to-end tests** (Playwright, against the production build):
   - the five main journeys: build a flow, catch and fix a loop, simulate, save, compare and restore versions, and export;
+  - undo and redo, tidying up, and opening a shared link in a fresh browser;
   - a keyboard-only run through the whole app;
   - axe accessibility checks on the main screens.
 - **Performance:** validating 500 steps takes about 3 ms (the target is 50 ms), and simulating a 100-step run under 1 ms (the target is 20 ms). The canvas stays at 59–60 fps with 200 steps.
@@ -128,16 +132,15 @@ Full results, coverage and measurements are in [`docs/TEST_RESULTS.md`](docs/TES
 - **Data stays in this browser.** Workflows, versions and test cases are saved in `localStorage`, so they don't sync between browsers or devices and are lost if the browser's site data is cleared. Export files are the way to back up or share a workflow.
 - **One workflow at a time.** Loading a sample or importing a file replaces the canvas. Versions are kept for each workflow, but there's no list for switching between workflows.
 - **Version history keeps the latest 100 versions** of each workflow.
-- **No undo or redo.** Saved versions are the way back.
+- **Undo history lasts for the session.** It isn't saved, so it starts empty after a reload. Saved versions are the way back further.
 - **Simple paths only.** There are no parallel branches, no "on failure" paths for actions, and condition rules combine with all or any but can't be nested.
 - **Simulation is mock only.** Actions return their configured mock responses; nothing is sent to real services.
-- **Few keyboard shortcuts.** There are Delete and Ctrl/⌘+D for steps. Everything else is reachable with Tab, including connections, through the inspector's "Next step" fields.
+- **Few keyboard shortcuts.** There are Delete and Ctrl/⌘+D for steps, and Ctrl/⌘+Z and Ctrl/⌘+Shift+Z for undo and redo. Everything else is reachable with Tab, including connections, through the inspector's "Next step" fields.
 - **Very large workflows:** at 500 steps, panning the canvas drops to about 50 fps.
 
 ## Next steps
 
-- Undo and redo.
 - A list of saved workflows to switch between.
-- Automatic layout, and "on failure" paths for actions.
+- "On failure" paths for actions.
 - Importing a subset of BPMN files.
 - Rendering only the visible steps, to keep panning smooth beyond 500 steps.
