@@ -1,4 +1,11 @@
-import { buildGraph, findAncestors, findCycles, findReachable, findUpstream } from './graph';
+import {
+  buildGraph,
+  findAncestors,
+  findCycles,
+  findReachable,
+  findTrigger,
+  findUpstream,
+} from './graph';
 import { testEdge, testNode, testWorkflow } from './testing/testWorkflow';
 
 // start -> check -(yes)-> approve -> pay
@@ -28,6 +35,18 @@ function chainGraph(ids: string[], edges: [source: string, target: string][]) {
     ),
   );
 }
+
+describe('findTrigger', () => {
+  it('finds the trigger wherever it is in the list', () => {
+    const nodes = [testNode('check', 'condition'), testNode('start', 'trigger')];
+
+    expect(findTrigger(nodes)?.id).toBe('start');
+  });
+
+  it('finds nothing in a workflow without a trigger', () => {
+    expect(findTrigger([testNode('pay', 'action')])).toBeUndefined();
+  });
+});
 
 describe('findAncestors', () => {
   it('collects every node upstream of a node, across branches that join', () => {

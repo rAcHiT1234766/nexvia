@@ -1,4 +1,4 @@
-import { buildGraph, findAncestors } from './graph';
+import { buildGraph, findAncestors, findTrigger } from './graph';
 import { describeNodeOutput } from './nodes/registry';
 import { listPaths } from './paths';
 import type { Workflow, WorkflowNode } from './types';
@@ -36,7 +36,7 @@ export function listAvailableVariables(
   nodeId: string,
 ): VariableGroup[] {
   const ancestors = findAncestors(buildGraph(workflow), nodeId);
-  const trigger = workflow.nodes.find((node) => node.kind === 'trigger');
+  const trigger = findTrigger(workflow.nodes);
   // Workflow order rather than graph order keeps the list stable while nodes get connected.
   const upstreamSteps = workflow.nodes.filter(
     (node) => node.kind !== 'trigger' && node.id !== nodeId && ancestors.has(node.id),

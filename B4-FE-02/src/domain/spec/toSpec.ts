@@ -1,4 +1,4 @@
-import { buildGraph, type Graph } from '../graph';
+import { buildGraph, findTrigger, type Graph } from '../graph';
 import { nodeDefinitions, toNodeSpecConfig } from '../nodes/registry';
 import type { NodeKind, Workflow, WorkflowNode } from '../types';
 
@@ -55,7 +55,7 @@ function orderFromEntry<TNode extends OrderableNode>(nodes: TNode[], entryNodeId
  */
 export function buildSpec(workflow: Workflow) {
   const graph = buildGraph(workflow);
-  const entryNodeId = workflow.nodes.find((node) => node.kind === 'trigger')?.id ?? '';
+  const entryNodeId = findTrigger(workflow.nodes)?.id ?? '';
   const nodes = orderFromEntry(
     workflow.nodes.map((node) => ({
       id: node.id,

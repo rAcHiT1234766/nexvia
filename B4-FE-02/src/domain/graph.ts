@@ -1,4 +1,4 @@
-import type { Workflow, WorkflowEdge, WorkflowNode } from './types';
+import type { Workflow, WorkflowEdge, WorkflowNode, WorkflowNodeOf } from './types';
 
 export interface Graph {
   nodeIds: string[];
@@ -11,6 +11,11 @@ export interface Cycle {
   // In the order the loop runs, starting anywhere in it.
   nodeIds: string[];
   edgeIds: string[];
+}
+
+// The step a run starts from. Validation reports a workflow with no trigger or several.
+export function findTrigger(nodes: readonly WorkflowNode[]): WorkflowNodeOf<'trigger'> | undefined {
+  return nodes.find((node): node is WorkflowNodeOf<'trigger'> => node.kind === 'trigger');
 }
 
 export function buildGraph({ nodes, edges }: Pick<Workflow, 'nodes' | 'edges'>): Graph {

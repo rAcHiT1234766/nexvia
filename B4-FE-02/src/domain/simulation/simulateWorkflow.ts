@@ -1,4 +1,4 @@
-import { buildGraph, type Graph } from '../graph';
+import { buildGraph, findTrigger, type Graph } from '../graph';
 import { collectNodeReferences, nodeDefinitions, simulateNode } from '../nodes/registry';
 import { readPath } from '../paths';
 import type { Workflow, WorkflowEdge, WorkflowNode } from '../types';
@@ -68,7 +68,7 @@ export function simulateWorkflow(
   let context: RunContext = { trigger: mockEvent, steps: {} };
   let clockMs = 0;
   let status: SimulationStatus = 'completed';
-  let current: WorkflowNode | undefined = workflow.nodes.find((node) => node.kind === 'trigger');
+  let current: WorkflowNode | undefined = findTrigger(workflow.nodes);
 
   while (current) {
     if (steps.length === MAX_STEPS) {
