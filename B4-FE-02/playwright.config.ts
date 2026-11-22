@@ -11,7 +11,11 @@ export default defineConfig({
     baseURL,
     trace: 'on-first-retry',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // Chromium covers Chrome and Edge, which share its engine. Firefox is the other supported browser.
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+  ],
   // E2E runs against the production build. Never reuse a running server: another
   // app on the same port would otherwise be tested by mistake.
   webServer: {

@@ -2,6 +2,11 @@ import { expect, test } from '@playwright/test';
 
 import { openSample } from './helpers.ts';
 
+test.skip(
+  ({ browserName }) => browserName === 'firefox',
+  "Playwright can't grant clipboard access in Firefox",
+);
+
 test('opens a copied link in a fresh browser with the same workflow', async ({
   page,
   context,

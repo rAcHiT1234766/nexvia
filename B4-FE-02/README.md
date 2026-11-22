@@ -92,10 +92,12 @@ Then open the address Vite prints, usually <http://localhost:5173>, and start fr
 | `npm run format`         | Format the codebase with Prettier                                         |
 | `npm test`               | Run the Jest unit and component tests                                     |
 | `npm run test:coverage`  | Run Jest with a coverage report for the domain logic                      |
-| `npm run test:e2e`       | Build, then run the Playwright tests against the production build         |
+| `npm run test:e2e`       | Build, then run the Playwright tests in Chromium and Firefox              |
 | `npm run benchmark`      | Time validation and simulation on generated workflows                     |
 | `npm run measure:canvas` | Measure canvas frame rates with large workflows (needs `npm run preview`) |
 | `npm run schema`         | Regenerate `schema/workflow-spec.v1.json` from the spec's Zod schema      |
+
+The end-to-end tests need Playwright's browsers. Install them once with `npx playwright install chromium firefox`.
 
 ## Project structure
 

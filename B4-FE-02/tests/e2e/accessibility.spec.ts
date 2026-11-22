@@ -3,6 +3,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { openSample } from './helpers.ts';
 
+// Playwright's Firefox build crashes when axe reads a region's aria-labelledby elements after
+// Playwright has looked that region up by name. docs/AUDIT.md records a Firefox run without it.
+test.skip(({ browserName }) => browserName === 'firefox', "axe crashes Playwright's Firefox");
+
 // AC-7c: no serious or critical axe violations on the main screens.
 async function seriousViolations(page: Page): Promise<string[]> {
   const { violations } = await new AxeBuilder({ page }).analyze();
