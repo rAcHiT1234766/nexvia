@@ -5,6 +5,7 @@ import type { SimulationRun } from './types';
 
 export interface Coverage {
   pathCount: number;
+  stepCount: number;
   // The paths no run took, as edge ids, and the steps no run reached.
   untestedEdgeIds: string[];
   untestedNodeIds: string[];
@@ -27,6 +28,7 @@ export function measureCoverage(
 
   return {
     pathCount: pathEdges.length,
+    stepCount: graph.nodeIds.length,
     untestedEdgeIds: pathEdges.filter((edge) => !takenEdgeIds.has(edge.id)).map((edge) => edge.id),
     untestedNodeIds: graph.nodeIds.filter((id) => !reachedNodeIds.has(id)),
   };

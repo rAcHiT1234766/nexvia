@@ -17,6 +17,7 @@ describe('measureCoverage', () => {
 
     expect(measureCoverage(workflow, [runWith(workflow, 500)])).toEqual({
       pathCount: 4,
+      stepCount: 6,
       untestedEdgeIds: ['check->archive', 'ship->alert'],
       untestedNodeIds: ['alert', 'archive'],
     });
@@ -27,6 +28,7 @@ describe('measureCoverage', () => {
 
     expect(measureCoverage(workflow, [runWith(workflow, 500), runWith(workflow, 20)])).toEqual({
       pathCount: 4,
+      stepCount: 6,
       untestedEdgeIds: ['ship->alert'],
       untestedNodeIds: ['alert'],
     });
@@ -49,6 +51,7 @@ describe('measureCoverage', () => {
 
     expect(measureCoverage(chain, [])).toEqual({
       pathCount: 0,
+      stepCount: 3,
       untestedEdgeIds: [],
       untestedNodeIds: ['start', 'send', 'wait'],
     });

@@ -18,8 +18,14 @@ describe('runTestCases', () => {
     expect(verdictsFor([largeOrder])).toEqual(['passed']);
   });
 
-  it('fails it when the run ends at another step', () => {
-    expect(verdictsFor([largeOrder], shippingWorkflow({ limit: '1000' }))).toEqual(['failed']);
+  it('fails it when the run ends at another step, and says where it should have ended', () => {
+    expect(runTestCases(shippingWorkflow({ limit: '1000' }), [largeOrder], 0)).toEqual([
+      expect.objectContaining({
+        verdict: 'failed',
+        actual: { nodeId: 'archive', status: 'completed' },
+        expected: { nodeId: 'done', status: 'completed' },
+      }),
+    ]);
   });
 
   it('fails it when the run ends at the expected step but not in the expected way', () => {

@@ -4,6 +4,9 @@ import { useId, useState } from 'react';
 import { Button } from '@/components/Button';
 import { IconButton } from '@/components/IconButton';
 import type { TestCase } from '@/domain/simulation/testCase';
+import { TestResult } from '@/features/testing/TestResult';
+import { useTestSuite } from '@/features/testing/testSuiteContext';
+import { TestSuiteSummary } from '@/features/testing/TestSuiteSummary';
 import { confirmAction } from '@/lib/confirm';
 import { showToast } from '@/lib/toast';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
@@ -27,6 +30,7 @@ export function TestCaseList({ event, saveBlockedReason }: TestCaseListProps) {
   const deleteTestCase = useWorkflowStore((state) => state.deleteTestCase);
   const setMockEventDraft = useWorkflowStore((state) => state.setMockEventDraft);
   const { startSimulation } = useStartSimulation();
+  const { outcome } = useTestSuite();
   const [isSaving, setIsSaving] = useState(false);
   const headingId = useId();
 
@@ -48,7 +52,7 @@ export function TestCaseList({ event, saveBlockedReason }: TestCaseListProps) {
   };
 
   return (
-    <section aria-labelledby={headingId} className="w-72 shrink-0">
+    <section aria-labelledby={headingId} className="w-80 shrink-0">
       <div className="flex items-center justify-between">
         <h3 id={headingId} className="text-xs font-semibold text-neutral-700">
           Saved test cases
@@ -66,28 +70,37 @@ export function TestCaseList({ event, saveBlockedReason }: TestCaseListProps) {
       {testCases.length === 0 ? (
         <p className="mt-1 text-xs text-neutral-500">Save a mock event to run it again later.</p>
       ) : (
-        <ul className="mt-1 divide-y divide-neutral-100">
-          {testCases.map((testCase) => (
-            <li key={testCase.id} className="flex items-center gap-1 py-0.5">
-              <span className="min-w-0 flex-1 truncate text-sm text-neutral-800">
-                {testCase.name}
-              </span>
-              <IconButton
-                label={`Run ${testCase.name}`}
-                icon={Play}
-                size="sm"
-                onClick={() => runTestCase(testCase)}
-              />
-              <IconButton
-                label={`Delete ${testCase.name}`}
-                icon={Trash2}
-                tone="danger"
-                size="sm"
-                onClick={() => void handleDelete(testCase)}
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          <TestSuiteSummary />
+          <ul className="mt-1 divide-y divide-neutral-100">
+            {testCases.map((testCase) => {
+              const result = outcome?.results.find(
+                (candidate) => candidate.testCase.id === testCase.id,
+              );
+              return (
+                <li key={testCase.id} className="flex items-start gap-1 py-1">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm text-neutral-800">{testCase.name}</p>
+                    {result && <TestResult result={result} />}
+                  </div>
+                  <IconButton
+                    label={`Run ${testCase.name}`}
+                    icon={Play}
+                    size="sm"
+                    onClick={() => runTestCase(testCase)}
+                  />
+                  <IconButton
+                    label={`Delete ${testCase.name}`}
+                    icon={Trash2}
+                    tone="danger"
+                    size="sm"
+                    onClick={() => void handleDelete(testCase)}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
       {isSaving && <SaveTestCaseDialog event={event} onClose={() => setIsSaving(false)} />}
     </section>

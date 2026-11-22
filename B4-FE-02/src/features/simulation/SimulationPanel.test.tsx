@@ -9,6 +9,7 @@ import { testNode, testWorkflow } from '@/domain/testing/testWorkflow';
 import type { Workflow } from '@/domain/types';
 import { validateWorkflow } from '@/domain/validation/validateWorkflow';
 import { CanvasComparisonProvider } from '@/features/history/CanvasComparisonProvider';
+import { TestSuiteProvider } from '@/features/testing/TestSuiteProvider';
 import { ValidationContext } from '@/features/validation/validationContext';
 import { answerConfirmation } from '@/lib/confirm';
 import { useToastStore } from '@/lib/toast';
@@ -24,7 +25,9 @@ function renderPanel(workflow: Workflow) {
   store().loadWorkflow(workflow);
   const wrapper = ({ children }: { children: ReactNode }) => (
     <ValidationContext value={validateWorkflow(workflow)}>
-      <CanvasComparisonProvider>{children}</CanvasComparisonProvider>
+      <CanvasComparisonProvider>
+        <TestSuiteProvider>{children}</TestSuiteProvider>
+      </CanvasComparisonProvider>
     </ValidationContext>
   );
   render(<SimulationPanel />, { wrapper });
