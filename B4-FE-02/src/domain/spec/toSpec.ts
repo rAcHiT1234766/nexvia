@@ -1,8 +1,8 @@
 import { buildGraph, type Graph } from '../graph';
-import { toNodeSpecConfig } from '../nodes/registry';
+import { nodeDefinitions, toNodeSpecConfig } from '../nodes/registry';
 import type { NodeKind, Workflow, WorkflowNode } from '../types';
 
-import { buildNext, listNextTargets, type SpecNext } from './next';
+import { buildNext, listTransitions, type SpecNext } from './next';
 import { formatSpecIssues } from './specIssues';
 import { SPEC_VERSION, workflowSpecSchema, type WorkflowSpec } from './specSchema';
 
@@ -12,25 +12,29 @@ interface OrderableNode {
   id: string;
   type: NodeKind;
   next: SpecNext;
+  onFailure?: string;
 }
 
-function nextFor(node: WorkflowNode, graph: Graph): SpecNext {
+// The failure path is only listed when there is one, so files without them look as before.
+function transitionsFor(node: WorkflowNode, graph: Graph) {
   const outgoing = graph.outgoing.get(node.id) ?? [];
-  return buildNext(
-    node.kind,
-    (handle) => outgoing.find((edge) => edge.sourceHandle === handle)?.target ?? null,
-  );
+  const targetOf = (handle: string) =>
+    outgoing.find((edge) => edge.sourceHandle === handle)?.target ?? null;
+  const { failureHandle } = nodeDefinitions[node.kind];
+  const onFailure = failureHandle && targetOf(failureHandle);
+  return { next: buildNext(node.kind, targetOf), ...(onFailure && { onFailure }) };
 }
 
-// Breadth-first from the trigger, following outputs in order (Yes before No), then any nodes
-// that can't be reached, by id. The order never depends on when nodes or edges were drawn.
+// Breadth-first from the trigger, following outputs in order (Yes before No, then the failure
+// path), then any nodes that can't be reached, by id. The order never depends on when nodes or
+// edges were drawn.
 function orderFromEntry<TNode extends OrderableNode>(nodes: TNode[], entryNodeId: string) {
   const nodeById = new Map(nodes.map((node) => [node.id, node]));
   const orderedIds = new Set(nodeById.has(entryNodeId) ? [entryNodeId] : []);
   // Iterating a Set also visits values added during the loop.
   for (const id of orderedIds) {
     const node = nodeById.get(id);
-    for (const [, target] of node ? listNextTargets(node.type, node.next) : []) {
+    for (const [, target] of node ? listTransitions(node) : []) {
       if (target !== null && nodeById.has(target)) {
         orderedIds.add(target);
       }
@@ -59,7 +63,7 @@ export function buildSpec(workflow: Workflow) {
       name: node.name,
       description: node.description || undefined,
       config: toNodeSpecConfig(node),
-      next: nextFor(node, graph),
+      ...transitionsFor(node, graph),
     })),
     entryNodeId,
   );

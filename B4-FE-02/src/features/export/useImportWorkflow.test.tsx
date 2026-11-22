@@ -54,7 +54,7 @@ describe('useImportWorkflow', () => {
     await importText('old.json', JSON.stringify({ specVersion: '0.9.0', nodes: 'none' }));
 
     expect(lastToast()).toBe(
-      'Couldn\'t import old.json. specVersion: Invalid input: expected "1.0.0" (and 5 more problems)',
+      "Couldn't import old.json. specVersion: FlowCanvas reads spec versions 1.0.0 and 1.1.0. (and 5 more problems)",
     );
   });
 

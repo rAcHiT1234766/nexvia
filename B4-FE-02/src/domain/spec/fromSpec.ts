@@ -4,16 +4,16 @@ import { nodeConfigFromSpec } from '../nodes/registry';
 import { workflowNodeSchema, type Workflow, type WorkflowEdge } from '../types';
 
 import { layoutLeftToRight } from './fallbackLayout';
-import { listNextTargets } from './next';
+import { listTransitions } from './next';
 import { formatSpecIssues } from './specIssues';
 import { workflowSpecSchema, type WorkflowSpec } from './specSchema';
 
 export type FromSpecResult = { ok: true; workflow: Workflow } | { ok: false; errors: string[] };
 
 function edgesFrom({ nodes }: WorkflowSpec): WorkflowEdge[] {
-  return nodes.flatMap(({ id, type, next }) =>
-    listNextTargets(type, next).flatMap(([sourceHandle, target]) =>
-      target === null ? [] : [{ id: createId('e'), source: id, target, sourceHandle }],
+  return nodes.flatMap((node) =>
+    listTransitions(node).flatMap(([sourceHandle, target]) =>
+      target === null ? [] : [{ id: createId('e'), source: node.id, target, sourceHandle }],
     ),
   );
 }

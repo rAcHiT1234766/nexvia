@@ -18,6 +18,6 @@ test('downloads the workflow as a spec file', async ({ page }) => {
 
   expect(download.suggestedFilename()).toBe('order-fulfilment.json');
   const spec: unknown = JSON.parse(await readFile(await download.path(), 'utf8'));
-  expect(spec).toMatchObject({ specVersion: '1.0.0', name: 'Order fulfilment' });
+  expect(spec).toMatchObject({ specVersion: '1.1.0', name: 'Order fulfilment' });
   expect(spec).toHaveProperty('nodes.length', stepCount);
 });

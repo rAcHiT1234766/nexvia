@@ -58,7 +58,7 @@ describe('ExportButton', () => {
     fireEvent.click(renderButton(invoiceApproval));
 
     const dialog = screen.getByRole('dialog', { name: 'Export workflow' });
-    expect(dialog).toHaveTextContent('"specVersion": "1.0.0"');
+    expect(dialog).toHaveTextContent('"specVersion": "1.1.0"');
     expect(
       screen.getByRole('button', { name: 'Download invoice-approval.json' }),
     ).toBeInTheDocument();

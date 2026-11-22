@@ -21,7 +21,7 @@ const specNode = (spec: WorkflowSpec, id: string) => spec.nodes.find((node) => n
 describe('toSpec', () => {
   it('describes the workflow with its entry node and version', () => {
     expect(exportSpec(invoiceApproval)).toMatchObject({
-      specVersion: '1.0.0',
+      specVersion: '1.1.0',
       id: 'sample_invoice_approval',
       name: 'Invoice approval',
       exportedAt: EXPORTED_AT,

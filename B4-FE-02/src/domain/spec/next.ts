@@ -23,10 +23,30 @@ export function buildNext(kind: NodeKind, targetOf: (handle: string) => string |
   return targets.length > 1 ? Object.fromEntries(targets) : (targets[0]?.[1] ?? null);
 }
 
-/** The target of each output in output order, such as [['true', 'n_ok'], ['false', null]]. */
-export function listNextTargets(kind: NodeKind, next: SpecNext): [string, string | null][] {
+function listNextTargets(kind: NodeKind, next: SpecNext): [string, string | null][] {
   return nodeDefinitions[kind].outputHandles.map((handle) => [
     handle,
     typeof next === 'object' && next !== null ? (next[handle] ?? null) : next,
   ]);
+}
+
+interface SpecTransitions {
+  type: NodeKind;
+  next: SpecNext;
+  onFailure?: string;
+}
+
+/**
+ * Where a spec node can lead, as [output, target] pairs: each output in order, such as
+ * [['true', 'n_ok'], ['false', null]], then the failure path if it has one.
+ */
+export function listTransitions({
+  type,
+  next,
+  onFailure,
+}: SpecTransitions): [string, string | null][] {
+  const { failureHandle } = nodeDefinitions[type];
+  const failurePath: [string, string][] =
+    failureHandle && onFailure ? [[failureHandle, onFailure]] : [];
+  return [...listNextTargets(type, next), ...failurePath];
 }

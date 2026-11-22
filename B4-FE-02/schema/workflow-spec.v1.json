@@ -4,7 +4,7 @@
   "properties": {
     "specVersion": {
       "type": "string",
-      "const": "1.0.0"
+      "enum": ["1.0.0", "1.1.0"]
     },
     "id": {
       "type": "string",
@@ -364,6 +364,11 @@
                     "type": "null"
                   }
                 ]
+              },
+              "onFailure": {
+                "description": "The id of the node to run if this one fails, such as an API call answering 500. Without it, a failure ends the run. Added in 1.1.0.",
+                "type": "string",
+                "minLength": 1
               }
             },
             "required": ["id", "type", "name", "config", "next"],

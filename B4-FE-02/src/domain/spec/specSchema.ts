@@ -3,12 +3,15 @@ import { z } from 'zod';
 import { actionSpecConfigSchema } from '../nodes/action';
 import { conditionSpecConfigSchema } from '../nodes/condition';
 import { delaySpecConfigSchema } from '../nodes/delay';
+import { nodeDefinitions } from '../nodes/registry';
 import { triggerSpecConfigSchema } from '../nodes/trigger';
 import type { NodeKind } from '../types';
 
-import { listNextTargets, nextSchemaFor } from './next';
+import { listTransitions, nextSchemaFor } from './next';
 
-export const SPEC_VERSION = '1.0.0';
+export const SPEC_VERSION = '1.1.0';
+// Files from earlier 1.x versions are still valid, so they can be imported.
+const READABLE_SPEC_VERSIONS = ['1.0.0', SPEC_VERSION] as const;
 
 function specNodeSchemaFor<TKind extends NodeKind, TConfig extends z.ZodType>(
   kind: TKind,
@@ -24,10 +27,19 @@ function specNodeSchemaFor<TKind extends NodeKind, TConfig extends z.ZodType>(
   });
 }
 
+// Only actions can fail, which the registry describes with their failure output.
+const failurePathSchema = z
+  .string()
+  .min(1)
+  .optional()
+  .describe(
+    'The id of the node to run if this one fails, such as an API call answering 500. Without it, a failure ends the run. Added in 1.1.0.',
+  );
+
 const specNodeSchema = z.discriminatedUnion('type', [
   specNodeSchemaFor('trigger', triggerSpecConfigSchema),
   specNodeSchemaFor('condition', conditionSpecConfigSchema),
-  specNodeSchemaFor('action', actionSpecConfigSchema),
+  specNodeSchemaFor('action', actionSpecConfigSchema).extend({ onFailure: failurePathSchema }),
   specNodeSchemaFor('delay', delaySpecConfigSchema),
 ]);
 
@@ -61,12 +73,13 @@ function checkLinks(
     context.addIssue({ code: 'custom', path: ['entryNodeId'], message });
   }
 
-  nodes.forEach(({ type, next }, index) => {
-    for (const [, target] of listNextTargets(type, next)) {
+  nodes.forEach((node, index) => {
+    for (const [handle, target] of listTransitions(node)) {
       if (target !== null && !typeById.has(target)) {
+        const field = handle === nodeDefinitions[node.type].failureHandle ? 'onFailure' : 'next';
         context.addIssue({
           code: 'custom',
-          path: ['nodes', index, 'next'],
+          path: ['nodes', index, field],
           message: `"${target}" isn't one of the nodes.`,
         });
       }
@@ -76,7 +89,9 @@ function checkLinks(
 
 export const workflowSpecSchema = z
   .object({
-    specVersion: z.literal(SPEC_VERSION),
+    specVersion: z.enum(READABLE_SPEC_VERSIONS, {
+      error: `FlowCanvas reads spec versions ${READABLE_SPEC_VERSIONS.join(' and ')}.`,
+    }),
     id: z.string().min(1),
     name: z.string(),
     description: z.string().optional(),

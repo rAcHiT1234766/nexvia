@@ -77,7 +77,7 @@ describe('fromSpec', () => {
     [
       'another spec version',
       { ...invoiceSpec, specVersion: '2.0.0' },
-      ['specVersion: Invalid input: expected "1.0.0"'],
+      ['specVersion: FlowCanvas reads spec versions 1.0.0 and 1.1.0.'],
     ],
     [
       'a missing name',
