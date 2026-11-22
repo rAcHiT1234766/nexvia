@@ -5,6 +5,7 @@ import { ImportButton } from '@/features/export/ImportButton';
 import { SaveVersionButton } from '@/features/history/SaveVersionButton';
 import { UnsavedChangesIndicator } from '@/features/history/UnsavedChangesIndicator';
 import { SimulateButton } from '@/features/simulation/SimulateButton';
+import { UndoRedoButtons } from '@/features/undo/UndoRedoButtons';
 import { ValidationStatus } from '@/features/validation/ValidationStatus';
 import { selectIsSimulating } from '@/store/simulationSlice';
 import { useWorkflowStore } from '@/store/useWorkflowStore';
@@ -52,6 +53,8 @@ export function TopBar() {
       <ValidationStatus />
       <UnsavedChangesIndicator />
       <div className="ml-auto flex shrink-0 items-center gap-2">
+        <UndoRedoButtons />
+        <Divider />
         <PanelToggles />
         <Divider />
         <div role="group" aria-label="Versions and files" className="flex items-center gap-2">
