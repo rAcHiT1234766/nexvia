@@ -17,6 +17,7 @@ More screenshots, at 1280×720 and 1920×1080, are in [`docs/screenshots`](docs/
 - Undo and redo every change, from the top bar or with Ctrl/⌘+Z and Ctrl/⌘+Shift+Z.
 - Tidy up: one click lays the workflow out from left to right, with each Yes path above its No path.
 - "On failure" paths: an action can lead somewhere else when it fails, such as alerting a team.
+- Keep as many workflows as you need. The Workflows list creates, opens and deletes them, and each one keeps its own versions and test cases.
 - Two sample workflows, and a getting-started card on a blank canvas.
 - Work is saved automatically in the browser.
 
@@ -64,7 +65,7 @@ More screenshots, at 1280×720 and 1920×1080, are in [`docs/screenshots`](docs/
 
 - Export to a documented, versioned JSON format with a published JSON Schema.
 - Preview the export, download it or copy it.
-- Import a file to recreate the workflow: exporting it again gives the same file.
+- Import a file to add the workflow to your list: exporting it again gives the same file.
 - Import BPMN 2.0 files, the standard format that process modelling tools save. Start events, tasks, exclusive gateways, timer events and end events become steps; anything else is named rather than dropped silently.
 - Copy a link that opens the workflow in any browser, test data included. The workflow travels in the link itself, so nothing is sent to a server.
 
@@ -106,7 +107,7 @@ src/
   store/         Zustand store (workflow, versions, simulation, test cases), saving to
                  localStorage, and toWorkflow, the mapper from the canvas to the domain
   features/      The UI by feature: canvas, inspector, validation, simulation,
-                 testing, history, export
+                 testing, history, export, workflows
   components/    Shared UI: buttons, badges, tabs, tooltips, dialogs, empty states
   app/           The app shell: top bar, panels and the bottom panel's tabs
   lib/           Small helpers: toasts, confirmations, ids, formatting
@@ -122,11 +123,12 @@ docs/            Architecture, the export format, test results and screenshots
 
 ## Testing
 
-- **397 unit and component tests** (Jest and React Testing Library). They cover 99.2% of the statements in the domain logic: every validation rule, the condition evaluator, the simulator and failure paths, the test runner and coverage, diffs, the layout, the export round trip, the BPMN mapping and the store, including undo.
-- **18 end-to-end tests** (Playwright, against the production build):
+- **414 unit and component tests** (Jest and React Testing Library). They cover 99.2% of the statements in the domain logic: every validation rule, the condition evaluator, the simulator and failure paths, the test runner and coverage, diffs, the layout, the export round trip, the BPMN mapping and the store, including undo and the list of workflows.
+- **20 end-to-end tests** (Playwright, against the production build):
   - the five main journeys: build a flow, catch and fix a loop, simulate, save, compare and restore versions, and export;
   - undo and redo, tidying up, and opening a shared link in a fresh browser;
   - a run down a failure path, the test suite with coverage, and a BPMN import;
+  - keeping several workflows through a reload, switching between them and deleting one;
   - a keyboard-only run through the whole app;
   - axe accessibility checks on the main screens.
 - **Performance:** validating 500 steps takes about 3 ms (the target is 50 ms), and simulating a 100-step run under 1 ms (the target is 20 ms). The canvas stays at 59–60 fps with 200 steps.
@@ -136,18 +138,17 @@ Full results, coverage and measurements are in [`docs/TEST_RESULTS.md`](docs/TES
 ## Known limitations
 
 - **Data stays in this browser.** Workflows, versions and test cases are saved in `localStorage`, so they don't sync between browsers or devices and are lost if the browser's site data is cleared. Export files are the way to back up or share a workflow.
-- **One workflow at a time.** Loading a sample or importing a file replaces the canvas. Versions are kept for each workflow, but there's no list for switching between workflows.
 - **Version history keeps the latest 100 versions** of each workflow.
-- **Undo history lasts for the session.** It isn't saved, so it starts empty after a reload. Saved versions are the way back further.
+- **Undo history covers the open workflow for this session.** It isn't saved, so it starts empty after a reload or on opening another workflow. Saved versions are the way back further.
 - **Simple paths only.** There are no parallel branches, and condition rules combine with all or any but can't be nested.
 - **Simulation is mock only.** Actions return their configured mock responses; nothing is sent to real services.
 - **Test cases only change the event.** Mock responses belong to the workflow, so one set of test cases can't make the same step both succeed and fail. So coverage always reports one way on as untested for an action with a failure path, and for a condition that only checks mock responses.
 - **BPMN import covers a subset.** Parallel and inclusive gateways, subprocesses, boundary events and other elements are left out and named, conditions are read only when they are a single comparison such as `${amount > 10000}`, and tasks arrive without API or email settings.
 - **Few keyboard shortcuts.** There are Delete and Ctrl/⌘+D for steps, and Ctrl/⌘+Z and Ctrl/⌘+Shift+Z for undo and redo. Everything else is reachable with Tab, including connections, through the inspector's "Next step" fields.
 - **Very large workflows:** at 500 steps, panning the canvas drops to 42–50 fps.
+- **Screens at least 1280 pixels wide.** Below that, the top bar no longer fits and the page scrolls sideways.
 
 ## Next steps
 
-- A list of saved workflows to switch between.
 - Mock responses per test case, so a test can make a step fail and coverage can reach every path.
 - Rendering only the visible steps, to keep panning smooth beyond 500 steps.

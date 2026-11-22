@@ -1,6 +1,6 @@
 # Architecture
 
-FlowCanvas is a single-page app that runs entirely in the browser. There is no backend: the workflow, its version history and saved test cases live in `localStorage`, and the export is a file the user downloads.
+FlowCanvas is a single-page app that runs entirely in the browser. There is no backend: the workflows, their version histories and saved test cases live in `localStorage`, and the export is a file the user downloads.
 
 The code is split into three layers. The **domain** knows what a workflow is and what it means: the rules, the simulator, the diff and the export format. The **store** holds the current state and saves it. The **UI** shows the state and turns user actions into store updates. Each layer only depends on the ones below it.
 
@@ -16,6 +16,7 @@ flowchart LR
     SimPanel[Simulation panel]
     History[History panel]
     Files[Export and import]
+    List[Workflows dialog]
   end
 
   subgraph Derived["Derived in hooks"]
@@ -26,6 +27,7 @@ flowchart LR
 
   subgraph State["State: Zustand (src/store)"]
     WS[workflow slice<br/>meta, nodes, edges]
+    OW[workflows slice<br/>other drafts]
     VS[versions slice]
     SS[simulation slice<br/>run, cursor, speed]
     TC[test cases slice]
@@ -60,7 +62,8 @@ flowchart LR
   Files --> Bpmn
   Validation & TC --> RunTests --> Tests --> SimPanel & Canvas
   RunTests --> Simulate
-  WS & VS & TC <--> Storage
+  List --> OW <--> WS
+  WS & OW & VS & TC <--> Storage
   Validate & Simulate & Spec --> Registry
   Validate & Simulate --> GraphRules
 ```
@@ -72,8 +75,8 @@ In one sentence: user actions update the store, the store saves itself, and ever
 | Folder           | Responsibility                                                                                                                                                                                                                                                                                                                          |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/domain`     | Pure TypeScript with no React or store imports: the workflow types and Zod schemas, the node registry, graph searches, connection rules, variables and templates, validation rules, the simulator, the test runner and coverage, version diffs, the automatic layout, the export format and the BPMN mapping. All of it is unit tested. |
-| `src/store`      | The Zustand store, made of slices for the workflow, its undo history, versions, the simulation and test cases, plus a small separate store for which panels and tabs are open. It saves to `localStorage` and owns `toWorkflow`, the only mapper from React Flow's nodes and edges to the domain `Workflow`.                            |
-| `src/features`   | One folder per feature (canvas, inspector, validation, simulation, testing, history, export). Components stay small; their logic lives in hooks next to them or in the domain.                                                                                                                                                          |
+| `src/store`      | The Zustand store, made of slices for the open workflow, the drafts of the others, undo history, versions, the simulation and test cases, plus a small separate store for which panels and tabs are open. It saves to `localStorage` and owns `toWorkflow`, the only mapper from React Flow's nodes and edges to the domain `Workflow`. |
+| `src/features`   | One folder per feature (canvas, inspector, validation, simulation, testing, history, export, workflows). Components stay small; their logic lives in hooks next to them or in the domain.                                                                                                                                               |
 | `src/components` | Shared UI: buttons, badges, tabs, tooltips, dialogs, empty states and the panel error boundary.                                                                                                                                                                                                                                         |
 | `src/app`        | The shell: top bar, panel layout and the bottom panel's tabs.                                                                                                                                                                                                                                                                           |
 | `src/lib`        | Small helpers with no domain knowledge, such as toasts, confirmations, ids and the guard on storage writes.                                                                                                                                                                                                                             |
@@ -140,9 +143,15 @@ Importing a `.bpmn` file takes two steps. `readBpmnXml` in `src/features/export`
 
 Everything else, such as parallel gateways, subprocesses and boundary events, is left out and named in the import message. BPMN shapes are much smaller than FlowCanvas cards, so the diagram's positions are spread out to fit them, and steps without a shape are laid out as Tidy up would.
 
+## Several workflows
+
+Only the open workflow is in React Flow's shape. The workflows slice keeps the drafts of the others in their domain shape, most recently open first. Opening one moves the open draft to the front of that list and loads the chosen one with the same `loadWorkflow` as any other load, so a switch ends a simulation and clears the undo history, and the version comparison ends too. A blank workflow with no versions isn't kept when it's left, so the list doesn't fill up with empty canvases.
+
+Versions and test cases were already kept by workflow id, so each workflow brings its own back. Samples and new workflows get a fresh id. An imported file or shared link keeps its id, so one that matches a workflow in the list is that workflow: it replaces that draft after asking, and keeps its versions.
+
 ## Saving and recovering
 
-The store saves the workflow in its domain shape, not React Flow's, so saved data doesn't depend on a library's internals. On load the data is checked with Zod: anything that doesn't match starts a fresh workflow with a message instead of crashing, and data saved before version history existed is upgraded. If a write fails, for example because storage is full, the app keeps working and says so once. Each panel has an error boundary, so a crash in one panel leaves the others usable.
+The store saves the workflow in its domain shape, not React Flow's, so saved data doesn't depend on a library's internals. On load the data is checked with Zod: anything that doesn't match starts a fresh workflow with a message instead of crashing, and data saved before version history existed is upgraded. The list of other workflows was added with a default of none, so data saved before it loads as a list of one. If a write fails, for example because storage is full, the app keeps working and says so once. Each panel has an error boundary, so a crash in one panel leaves the others usable.
 
 ## Key decisions
 
@@ -155,4 +164,5 @@ The store saves the workflow in its domain shape, not React Flow's, so saved dat
 | Validation derived rather than stored                             | One source of truth: problems can't disagree with the canvas.                                                                                                                                                                                                         | It reruns after edits, so it has to stay fast. The 50 ms budget for 500 steps is checked by a unit test.                                                                                      |
 | `localStorage` rather than a backend                              | No accounts, servers or network errors, and the app works offline.                                                                                                                                                                                                    | Work stays in one browser: versions and test cases don't sync between devices and are lost if the browser's data is cleared. Export files are the way to move or back up work.                |
 | A test expects where a run ends, not the whole trace              | Business users can read and update an expectation like "completes at Archive invoice" in one click, and edits elsewhere in the workflow don't break it.                                                                                                               | Two runs that end at the same step by different paths both pass. Coverage is what shows which paths the tests take.                                                                           |
+| Only the open workflow in React Flow's shape                      | Editing works exactly as it did with one workflow: the canvas, undo, validation and the test suite only ever see the open one, and opening another is an ordinary load.                                                                                               | All the workflows are saved together in one `localStorage` entry, so many large workflows with long histories can fill the browser's quota (about 5 MB). The app keeps working and says so.   |
 | Zod for runtime schemas                                           | The same schemas check saved data, imported files and exports, and generate the published JSON Schema, with TypeScript types inferred from them.                                                                                                                      | The schemas are the contract, so changing them needs care and, for the export format, a new `specVersion`.                                                                                    |

@@ -1,6 +1,6 @@
 # Test results
 
-Tests, coverage and performance measured on 22 November 2026 at commit `0b93073`.
+Tests and coverage measured on 22 November 2026 at commit `37369cc`. The performance numbers were measured at commit `0b93073`; nothing they measure has changed since.
 
 ## Summary
 
@@ -10,7 +10,7 @@ Tests, coverage and performance measured on 22 November 2026 at commit `0b93073`
 | Simulation of a 100-step run       | under 20 ms  | 0.9 ms (median of 10)                    | Met                        |
 | Smooth interaction with 200+ steps | smooth       | 59–60 fps at 200 steps; 42–59 fps at 500 | Met, see [canvas](#canvas) |
 | Unit test coverage of domain logic | 80%+         | 99.2% of statements, 92.1% of branches   | Met                        |
-| E2E tests for the main journeys    | all journeys | 18 tests, all passing 3 runs in a row    | Met                        |
+| E2E tests for the main journeys    | all journeys | 20 tests, all passing 3 runs in a row    | Met                        |
 
 ## Environment
 
@@ -24,7 +24,7 @@ Tests, coverage and performance measured on 22 November 2026 at commit `0b93073`
 
 ## Unit tests
 
-`npm test` runs 397 tests in 65 suites, all passing, in about 12 seconds.
+`npm test` runs 414 tests in 67 suites, all passing, in about 12 seconds.
 
 Coverage of `src/domain`, where all the domain logic lives (`npm run test:coverage`):
 
@@ -34,25 +34,25 @@ Coverage of `src/domain`, where all the domain logic lives (`npm run test:covera
 
 What the domain tests cover:
 
-| Module                            | Covered                                                                                                                            |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `graph.ts`                        | Reachability, ancestors, and cycles: none, simple, starting later in the path, self-loop, several                                  |
-| Validation rules                  | A passing and a failing case for each rule, with the message and the highlighted steps                                             |
-| `templates.ts`, `paths.ts`        | Extracting and resolving templates, missing paths, nested objects and arrays                                                       |
-| `evaluateCondition.ts`            | Every operator, numbers sent as text, empty values, all and any                                                                    |
-| `simulateWorkflow.ts`             | Both branches, a failing action, failure paths, the delay clock, the growing context, the step limit                               |
-| `diffWorkflows.ts`                | Added, removed, changed and moved steps; connections matched by what they join                                                     |
-| `layout.ts`                       | Chains, branches, merges, loops, failure paths and measured sizes; no overlaps, every connection pointing right                    |
-| `runTestCases`, `measureCoverage` | Expected results that pass or fail by step and by outcome; paths and steps no run reached                                          |
-| `bpmn/`                           | Every supported element, merge gateways passed through, simple and complex conditions, timer durations, what's left out, positions |
-| `toSpec`, `fromSpec`              | Ajv checks each sample's export against the published JSON Schema; round trip; failure paths; 1.0.0 files; files that don't match  |
-| Store slices                      | `addNode`, saving a version only when something changed, rollback recorded as a new version, undo, expected results                |
+| Module                            | Covered                                                                                                                                                   |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `graph.ts`                        | Reachability, ancestors, and cycles: none, simple, starting later in the path, self-loop, several                                                         |
+| Validation rules                  | A passing and a failing case for each rule, with the message and the highlighted steps                                                                    |
+| `templates.ts`, `paths.ts`        | Extracting and resolving templates, missing paths, nested objects and arrays                                                                              |
+| `evaluateCondition.ts`            | Every operator, numbers sent as text, empty values, all and any                                                                                           |
+| `simulateWorkflow.ts`             | Both branches, a failing action, failure paths, the delay clock, the growing context, the step limit                                                      |
+| `diffWorkflows.ts`                | Added, removed, changed and moved steps; connections matched by what they join                                                                            |
+| `layout.ts`                       | Chains, branches, merges, loops, failure paths and measured sizes; no overlaps, every connection pointing right                                           |
+| `runTestCases`, `measureCoverage` | Expected results that pass or fail by step and by outcome; paths and steps no run reached                                                                 |
+| `bpmn/`                           | Every supported element, merge gateways passed through, simple and complex conditions, timer durations, what's left out, positions                        |
+| `toSpec`, `fromSpec`              | Ajv checks each sample's export against the published JSON Schema; round trip; failure paths; 1.0.0 files; files that don't match                         |
+| Store slices                      | `addNode`, saving a version only when something changed, rollback recorded as a new version, undo, expected results, keeping and deleting other workflows |
 
-Component tests cover the parts with behaviour of their own, such as the rule builder, the problems panel, the simulation panel, the test suite and version history. The BPMN reader is tested against the fixture files in `tests/fixtures/bpmn`. Store tests cover saving to browser storage and reading it back, including corrupt data and a full quota.
+Component tests cover the parts with behaviour of their own, such as the rule builder, the problems panel, the simulation panel, the test suite, version history and the workflows dialog. The BPMN reader is tested against the fixture files in `tests/fixtures/bpmn`. Store tests cover saving to browser storage and reading it back, including corrupt data, a full quota and data saved before the list of workflows existed.
 
 ## E2E tests
 
-`npm run test:e2e` builds the app and runs 18 Playwright tests against `vite preview`. All of them passed in three consecutive runs (`--repeat-each=3`, 54 of 54).
+`npm run test:e2e` builds the app and runs 20 Playwright tests against `vite preview`. All of them passed in three consecutive runs (`--repeat-each=3`, 60 of 60).
 
 | Test                    | What it checks                                                                                                                                                                                                        |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -66,9 +66,10 @@ Component tests cover the parts with behaviour of their own, such as the rule bu
 | Export                  | Downloads `order-fulfilment.json`, which is valid JSON with `specVersion` 1.1.0 and every step                                                                                                                        |
 | Undo                    | Deletes a step, then undoes and redoes it, connections included                                                                                                                                                       |
 | Tidy up                 | Drags the last step to the left of the first, tidies up so it's back on the right, and one undo puts it back                                                                                                          |
+| Workflows               | Starts a second workflow, reloads, finds both in the list with their step counts, opens the first and deletes the second                                                                                              |
 | Share link (2 tests)    | A copied link opens the same workflow in a fresh browser; a damaged link shows a message and changes nothing                                                                                                          |
 | Keyboard only           | Builds, configures, validates, simulates and exports using only the keyboard                                                                                                                                          |
-| Accessibility (5 tests) | axe finds no serious or critical violations on the blank canvas, the editor, the Simulation and History tabs, and the export dialog                                                                                   |
+| Accessibility (6 tests) | axe finds no serious or critical violations on the blank canvas, the editor, the Simulation and History tabs, the export dialog and the workflows dialog                                                              |
 
 ## Performance
 
@@ -103,14 +104,14 @@ The ranges cover three runs:
 
 ## Build
 
-`npm run build` produces about 660 kB of JavaScript (208 kB gzipped), split so that the libraries stay cached when only the app changes:
+`npm run build` produces about 664 kB of JavaScript (209 kB gzipped), split so that the libraries stay cached when only the app changes:
 
 | Chunk                                                   | Size   | Gzipped |
 | ------------------------------------------------------- | ------ | ------- |
-| App                                                     | 125 kB | 40 kB   |
+| App                                                     | 128 kB | 41 kB   |
 | React                                                   | 219 kB | 68 kB   |
 | React Flow and d3                                       | 183 kB | 59 kB   |
-| Other libraries (Zod, jsondiffpatch, Lucide and others) | 132 kB | 40 kB   |
+| Other libraries (Zod, jsondiffpatch, Lucide and others) | 133 kB | 40 kB   |
 | Styles                                                  | 55 kB  | 10 kB   |
 
 ## Reproducing the results
