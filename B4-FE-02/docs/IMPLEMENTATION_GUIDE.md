@@ -25,6 +25,8 @@
    - [Phase 7 — UI Polish and Design System](#phase-7--ui-polish-and-design-system)
    - [Phase 8 — Testing and Performance](#phase-8--testing-and-performance)
    - [Phase 9 — Docs, Deployment and Demo](#phase-9--docs-deployment-and-demo)
+   - [Phase 10 — Editor Power Features](#phase-10--editor-power-features)
+   - [Phase 11 — Test Workflows Like Code](#phase-11--test-workflows-like-code)
 9. [UI Layout and Design](#9-ui-layout-and-design)
 10. [Code Quality Standards](#10-code-quality-standards)
 11. [Git Workflow and Commit Rules](#11-git-workflow-and-commit-rules)
@@ -851,6 +853,65 @@ React Flow performance basics: memoise custom node components (`React.memo`), ke
 4. **docs/TEST_RESULTS.md:** test counts, coverage table, E2E results, performance table.
 5. **Deploy:** Vercel or Netlify (build `npm run build`, output `dist`). Add the live URL to the README.
 6. **Record a demo** (3–5 minutes): build a flow → hit an error → fix it → configure → simulate both branches and a failure → save versions → diff → roll back → export.
+
+### Phase 10 — Editor Power Features
+
+> Added at the project owner's request, after the core phases: the features people try in their first minutes with an editor. Undo/redo and auto-layout are stretch goals from requirements §5. Deploying and recording the demo (Phase 9, items 5 and 6) move to after Phase 11, so the live link shows the finished app.
+
+1. **Undo and redo.**
+   - Ctrl/⌘+Z undoes and Ctrl/⌘+Shift+Z (or Ctrl+Y) redoes any change to the workflow: adding, moving, connecting, deleting, duplicating, editing settings, renaming and restoring a version. Undo and Redo buttons in the top bar have tooltips that name the shortcuts.
+   - History holds snapshots of the workflow in its domain shape (`toWorkflow`), so selection, simulation and panel state are never part of it. A change is recorded once edits pause for 300 ms and never in the middle of a drag, so a burst of typing or one drag is a single step. Undoing records any pending change first.
+   - It's kept in memory only, up to 100 steps, and is cleared when another workflow is loaded (a sample or an import). Undo is disabled while simulating, like other edits. Inside a text field the shortcuts keep the browser's own undo for that field.
+2. **Tidy up (automatic layout).**
+   - `layoutWorkflow(workflow, sizes)` in `src/domain/layout.ts`, a layered layout written for this graph rather than a library:
+     - layers by longest path from the trigger, ignoring the edges that close a loop;
+     - nodes in a layer ordered so a condition's Yes path sits above its No path, then a few barycentre sweeps to reduce crossings;
+     - x from the layer, y from the average of a node's predecessors, with overlaps pushed apart.
+   - Sizes come from React Flow's measured nodes, so the domain never sees React Flow.
+   - A "Tidy up" button in the canvas controls moves the steps to their new positions over about 300 ms (instantly with reduced motion), then fits the view. It is one undo step.
+3. **Share links.**
+   - "Copy link" in the export dialog puts the export in the link's hash: the spec JSON, compressed with the browser's `CompressionStream` (`deflate-raw`) and base64url-encoded. The hash never reaches a server.
+   - Opening such a link checks it with `fromSpec` and loads it like an import, asking first if there are unsaved changes, then removes the hash from the address bar. A damaged link shows a clear message and changes nothing.
+   - Like export, it's blocked while there are errors.
+
+**Acceptance criteria:**
+- AC-10a: Every kind of edit can be undone and redone. A burst of typing or a drag is a single step, selecting and simulating never create one, and loading another workflow clears the history.
+- AC-10b: Tidy up lays out the samples and generated workflows from left to right with no overlapping steps, every edge that isn't part of a loop pointing right, Yes paths above No paths, and the same result every time. One undo reverses it.
+- AC-10c: Opening a copied link in a fresh browser recreates the workflow: exporting it again gives the same file apart from `exportedAt` and `version`. A damaged link is rejected with a message.
+- AC-10d: Unit tests cover recording history, the layout and the link encoding. E2E tests cover undo and redo, tidy up and opening a shared link.
+
+**Done when:** AC-10a to AC-10d pass and the README and `TEST_RESULTS.md` describe the new features.
+
+### Phase 11 — Test Workflows Like Code
+
+> Added at the project owner's request. "On failure" paths and BPMN import are stretch goals from requirements §5; the test suite builds on saved test cases (FR-5.11). Failure paths come first, so coverage can count them.
+
+1. **"On failure" paths for actions.**
+   - An action gets a second, optional output, "On failure". When a simulated action fails (a mock status of 400 or more) and that output is connected, the step is marked failed and the run continues along it, with the failed response as the step's output. Without the connection the run stops, as now.
+   - The registry says which outputs are optional, so validation doesn't ask for a failure path. The canvas, the Next step fields, the timeline and diffs pick the new output up from the registry.
+   - **The export format has to change; confirm the approach with the project owner before building it.** The default is to keep `next` as it is, add an optional `onFailure` target to action nodes, and call it `specVersion` 1.1.0, while still reading 1.0.0 files. An older reader would ignore `onFailure` and stop at the failure. That arguably changes the file's meaning, which `WORKFLOW_SPEC.md` treats as a major change. Update the JSON Schema, `WORKFLOW_SPEC.md` and the round-trip tests.
+2. **Test suite with path coverage.**
+   - A test case can hold an expected result: the step the run ends at, and whether it completes or fails there. "Expect this result" on a finished run saves it, like a snapshot test. Saved test cases without one stay valid.
+   - `runTestCases` and `measureCoverage` in `src/domain/simulation/`. Coverage counts each connected output of a node that has more than one (condition branches and failure paths), and reports the outputs no test leaves by and the steps no test reaches.
+   - Results are derived, like validation: a debounced hook reruns every test case after each change, so editing a rule turns a test red at once. They aren't run while there are errors.
+   - The Simulation tab lists each case as passed, failed (with the expected and actual result) or without an expectation, plus a summary such as "Tests cover 3 of 4 paths". "Show untested paths" marks those outputs and steps on the canvas, reusing the comparison highlight.
+3. **BPMN import.**
+   - The Import button also accepts `.bpmn` files. The browser's `DOMParser` reads the XML into plain objects (in `src/features/export`), and `fromBpmn` in `src/domain/bpmn/` maps them to a workflow:
+     - a start event becomes a trigger (message → an event, timer → a schedule, none → started by hand);
+     - a service task becomes "Call an API", a send task "Send an email", and any other task "Call an API" with the task's name;
+     - an exclusive gateway with two outgoing flows becomes a condition. The default or unconditioned flow is No; a simple expression such as `${amount > 10000}` becomes a rule, and anything else is left for the user to fill in. Gateways that only merge paths are passed through;
+     - a timer event with an ISO 8601 duration becomes a delay, and end events end the path;
+     - positions come from the diagram's shapes.
+   - Anything else (parallel gateways, subprocesses, boundary events) is named in a message rather than dropped silently. If what's left can't form a workflow, the import is refused.
+   - Test fixtures are small BPMN files written for the tests, in the style of the Camunda examples.
+
+**Acceptance criteria:**
+- AC-11a: A failing action with a connected failure path continues along it in simulation, validation never requires a failure path, and exported files round-trip and match the updated JSON Schema.
+- AC-11b: Test cases with expected results pass or fail correctly and update shortly after each edit. Coverage reports exactly the outputs and steps no test reaches, in the panel and on the canvas.
+- AC-11c: Importing the BPMN fixtures gives workflows with the expected steps, connections and positions. Unsupported elements are named, and invalid XML is rejected with a message.
+- AC-11d: Unit tests cover failure paths in the simulator and validation, the test runner, coverage and the BPMN mapping. E2E tests cover a run down a failure path, the test suite and a BPMN import.
+
+**Done when:** AC-11a to AC-11d pass, the README, `ARCHITECTURE.md`, `WORKFLOW_SPEC.md` and `TEST_RESULTS.md` are updated, and Phase 9's deploy and demo can go ahead.
 
 ---
 
