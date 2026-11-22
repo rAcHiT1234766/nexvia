@@ -27,6 +27,7 @@
    - [Phase 9 — Docs, Deployment and Demo](#phase-9--docs-deployment-and-demo)
    - [Phase 10 — Editor Power Features](#phase-10--editor-power-features)
    - [Phase 11 — Test Workflows Like Code](#phase-11--test-workflows-like-code)
+   - [Phase 12 — Several Workflows](#phase-12--several-workflows)
 9. [UI Layout and Design](#9-ui-layout-and-design)
 10. [Code Quality Standards](#10-code-quality-standards)
 11. [Git Workflow and Commit Rules](#11-git-workflow-and-commit-rules)
@@ -856,7 +857,7 @@ React Flow performance basics: memoise custom node components (`React.memo`), ke
 
 ### Phase 10 — Editor Power Features
 
-> Added at the project owner's request, after the core phases: the features people try in their first minutes with an editor. Undo/redo and auto-layout are stretch goals from requirements §5. Deploying and recording the demo (Phase 9, items 5 and 6) move to after Phase 11, so the live link shows the finished app.
+> Added at the project owner's request, after the core phases: the features people try in their first minutes with an editor. Undo/redo and auto-layout are stretch goals from requirements §5. Deploying and recording the demo (Phase 9, items 5 and 6) move to after Phase 12, so the live link shows the finished app.
 
 1. **Undo and redo.**
    - Ctrl/⌘+Z undoes and Ctrl/⌘+Shift+Z (or Ctrl+Y) redoes any change to the workflow: adding, moving, connecting, deleting, duplicating, editing settings, renaming and restoring a version. Undo and Redo buttons in the top bar have tooltips that name the shortcuts.
@@ -911,7 +912,32 @@ React Flow performance basics: memoise custom node components (`React.memo`), ke
 - AC-11c: Importing the BPMN fixtures gives workflows with the expected steps, connections and positions. Unsupported elements are named, and invalid XML is rejected with a message.
 - AC-11d: Unit tests cover failure paths in the simulator and validation, the test runner, coverage and the BPMN mapping. E2E tests cover a run down a failure path, the test suite and a BPMN import.
 
-**Done when:** AC-11a to AC-11d pass, the README, `ARCHITECTURE.md`, `WORKFLOW_SPEC.md` and `TEST_RESULTS.md` are updated, and Phase 9's deploy and demo can go ahead.
+**Done when:** AC-11a to AC-11d pass and the README, `ARCHITECTURE.md`, `WORKFLOW_SPEC.md` and `TEST_RESULTS.md` are updated.
+
+### Phase 12 — Several Workflows
+
+> Added at the project owner's request. Requirements §12 (question 2) defaults to "several saved workflows in a simple list". Until now FlowCanvas kept one workflow at a time, and loading a sample or a file replaced it.
+
+1. **A list of workflows.**
+   - The store keeps the drafts of the workflows that aren't open, in their domain shape, most recently open first. The open workflow stays in React Flow's shape as now, so editing doesn't change. Saved data gains an `otherWorkflows` list that defaults to empty, so data saved before this phase loads as a list of one without a new storage version.
+   - Versions and test cases are already kept by workflow id, so each workflow brings its own back when it's opened.
+   - A "Workflows" button in the top bar, before the workflow name, opens a dialog listing every workflow with its name and step count, the open one marked. Each row can open or delete its workflow.
+2. **New, switch and delete.**
+   - "New workflow" in the dialog keeps the current draft in the list and opens a blank "Untitled workflow", numbered if that name is taken. Opening another workflow keeps the current draft too. Neither asks first, because nothing is lost.
+   - Switching works like loading does now: it ends a simulation or a comparison and clears the undo history.
+   - A workflow with no steps and no saved versions isn't kept when you leave it, so the list doesn't fill up with blank canvases.
+   - Deleting asks first and removes the workflow's draft, versions and test cases. Deleting the open workflow opens the most recent other one, or a blank one if none is left.
+3. **Samples, imports and shared links add to the list.**
+   - Loading a sample, importing a file or opening a shared link adds a workflow and opens it, without the "Replace workflow" question. A sample gets a number when its name is taken, like a new workflow. Imported and shared workflows keep their names, so an export still round-trips.
+   - A file or link with the id of a workflow already in the list is that workflow, so it asks before replacing that workflow's draft. Its versions and test cases stay.
+
+**Acceptance criteria:**
+- AC-12a: New workflow and switching keep every draft. Each workflow keeps its own draft, versions and test cases, and the list survives a reload.
+- AC-12b: Samples, imports and shared links are added to the list without asking, except a workflow already in the list, which asks before its draft is replaced. Blank workflows aren't kept.
+- AC-12c: Deleting asks first and removes the workflow's versions and test cases too. Deleting the open workflow opens another one. Data saved before this phase loads as a list of one.
+- AC-12d: Unit tests cover the store actions and loading saved data. An E2E test creates, switches between, reloads and deletes workflows, and axe checks the workflows dialog.
+
+**Done when:** AC-12a to AC-12d pass, the README, `ARCHITECTURE.md` and `TEST_RESULTS.md` are updated, and Phase 9's deploy and demo can go ahead.
 
 ---
 
