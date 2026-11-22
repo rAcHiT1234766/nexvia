@@ -50,6 +50,22 @@ const selectCanvasState = (state: WorkflowStore) => ({
 const minimapNodeColor = (node: FlowNode) => nodeAppearance[node.data.kind].minimapColor;
 const minimapSize = { width: 176, height: 112 };
 
+function CanvasOverlays({ hasNodes }: { hasNodes: boolean }) {
+  return (
+    <>
+      <Background />
+      <Controls fitViewOptions={fitViewOptions}>
+        <TidyUpButton />
+      </Controls>
+      {hasNodes && <MiniMap nodeColor={minimapNodeColor} pannable zoomable style={minimapSize} />}
+      <CanvasOnboarding />
+      <ComparisonBanner />
+      <UntestedBanner />
+      <RemovedNodeOutlines />
+    </>
+  );
+}
+
 export function WorkflowCanvas() {
   const canvasState = useWorkflowStore(useShallow(selectCanvasState));
   const edges = useSimulationEdges(useUntestedEdges(useHighlightedEdges(canvasState.edges)));
@@ -95,17 +111,7 @@ export function WorkflowCanvas() {
       onDragOver={allowPaletteDrop}
       onDrop={isSimulating ? undefined : handleDrop}
     >
-      <Background />
-      <Controls fitViewOptions={fitViewOptions}>
-        <TidyUpButton />
-      </Controls>
-      {canvasState.nodes.length > 0 && (
-        <MiniMap nodeColor={minimapNodeColor} pannable zoomable style={minimapSize} />
-      )}
-      <CanvasOnboarding />
-      <ComparisonBanner />
-      <UntestedBanner />
-      <RemovedNodeOutlines />
+      <CanvasOverlays hasNodes={canvasState.nodes.length > 0} />
     </ReactFlow>
   );
 }

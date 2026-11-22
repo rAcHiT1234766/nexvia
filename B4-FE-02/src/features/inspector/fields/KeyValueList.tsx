@@ -19,6 +19,54 @@ interface KeyValueListProps {
   onChange: (rows: KeyValuePair[]) => void;
 }
 
+interface KeyValueRowProps {
+  row: KeyValuePair;
+  position: number;
+  itemName: string;
+  keyError: string | undefined;
+  keyErrorId: string;
+  isNew: boolean;
+  onChange: (changes: Partial<KeyValuePair>) => void;
+  onRemove: () => void;
+}
+
+function KeyValueRow({
+  row,
+  position,
+  itemName,
+  keyError,
+  keyErrorId,
+  isNew,
+  onChange,
+  onRemove,
+}: KeyValueRowProps) {
+  return (
+    <div className="space-y-1">
+      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] gap-1.5">
+        <input
+          aria-label={`Name of ${itemName} ${position}`}
+          aria-invalid={keyError ? true : undefined}
+          aria-describedby={keyError ? keyErrorId : undefined}
+          autoFocus={isNew}
+          value={row.key}
+          placeholder="Name"
+          onChange={(event) => onChange({ key: event.target.value })}
+          className={controlClassName(keyError)}
+        />
+        <TemplateInput
+          aria-label={`Value of ${itemName} ${position}`}
+          fieldLabel={`the value of ${itemName} ${position}`}
+          value={row.value}
+          placeholder="Value"
+          onChange={(value) => onChange({ value })}
+        />
+        <RemoveButton label={`Remove ${itemName} ${position}`} onClick={onRemove} />
+      </div>
+      {keyError && <FieldError id={keyErrorId} message={keyError} />}
+    </div>
+  );
+}
+
 export function KeyValueList({
   label,
   itemName,
@@ -45,40 +93,20 @@ export function KeyValueList({
       <p id={listId} className="text-xs font-medium text-neutral-700">
         {label}
       </p>
-      {rows.map((row, index) => {
-        const position = index + 1;
-        const keyError = errorFor(`${field}.${index}.key`);
-        const keyErrorId = `${listId}-${index}-error`;
-        return (
-          // Rows have no ids, and their values always come from props, so the index is a safe key.
-          <div key={index} className="space-y-1">
-            <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] gap-1.5">
-              <input
-                aria-label={`Name of ${itemName} ${position}`}
-                aria-invalid={keyError ? true : undefined}
-                aria-describedby={keyError ? keyErrorId : undefined}
-                autoFocus={index === addedIndex}
-                value={row.key}
-                placeholder="Name"
-                onChange={(event) => updateRow(index, { key: event.target.value })}
-                className={controlClassName(keyError)}
-              />
-              <TemplateInput
-                aria-label={`Value of ${itemName} ${position}`}
-                fieldLabel={`the value of ${itemName} ${position}`}
-                value={row.value}
-                placeholder="Value"
-                onChange={(value) => updateRow(index, { value })}
-              />
-              <RemoveButton
-                label={`Remove ${itemName} ${position}`}
-                onClick={() => onChange(rows.filter((_row, rowIndex) => rowIndex !== index))}
-              />
-            </div>
-            {keyError && <FieldError id={keyErrorId} message={keyError} />}
-          </div>
-        );
-      })}
+      {rows.map((row, index) => (
+        // Rows have no ids, and their values always come from props, so the index is a safe key.
+        <KeyValueRow
+          key={index}
+          row={row}
+          position={index + 1}
+          itemName={itemName}
+          keyError={errorFor(`${field}.${index}.key`)}
+          keyErrorId={`${listId}-${index}-error`}
+          isNew={index === addedIndex}
+          onChange={(changes) => updateRow(index, changes)}
+          onRemove={() => onChange(rows.filter((_row, rowIndex) => rowIndex !== index))}
+        />
+      ))}
       {listError && <FieldError message={listError} />}
       <AddButton onClick={addRow}>Add {itemName}</AddButton>
     </div>

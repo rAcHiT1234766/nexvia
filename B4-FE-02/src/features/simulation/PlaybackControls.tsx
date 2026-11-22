@@ -5,7 +5,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { Button } from '@/components/Button';
 import { IconButton } from '@/components/IconButton';
 import type { SimulationRun } from '@/domain/simulation/types';
-import { playbackSpeeds } from '@/store/simulationSlice';
+import { playbackSpeeds, type PlaybackSpeed } from '@/store/simulationSlice';
 import { useWorkflowStore, type WorkflowStore } from '@/store/useWorkflowStore';
 
 import { RunSummary } from './RunSummary';
@@ -19,6 +19,38 @@ const selectPlayback = (state: WorkflowStore) => ({
   setSpeed: state.setSpeed,
   stopSimulation: state.stopSimulation,
 });
+
+interface SpeedPickerProps {
+  speed: PlaybackSpeed;
+  onChange: (speed: PlaybackSpeed) => void;
+}
+
+function SpeedPicker({ speed, onChange }: SpeedPickerProps) {
+  return (
+    <div
+      role="group"
+      aria-label="Speed"
+      className="flex rounded-md border border-neutral-200 p-0.5"
+    >
+      {playbackSpeeds.map((option) => (
+        <button
+          key={option}
+          type="button"
+          aria-pressed={option === speed}
+          onClick={() => onChange(option)}
+          className={clsx(
+            'rounded-sm px-1.5 py-0.5 text-xs font-medium tabular-nums',
+            option === speed
+              ? 'bg-neutral-800 text-white'
+              : 'text-neutral-600 hover:bg-neutral-100',
+          )}
+        >
+          {option}×
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export function PlaybackControls({ run }: { run: SimulationRun }) {
   const { cursor, isPlaying, speed, setCursor, setPlaying, setSpeed, stopSimulation } =
@@ -52,28 +84,7 @@ export function PlaybackControls({ run }: { run: SimulationRun }) {
           onClick={() => setCursor(0)}
         />
       </div>
-      <div
-        role="group"
-        aria-label="Speed"
-        className="flex rounded-md border border-neutral-200 p-0.5"
-      >
-        {playbackSpeeds.map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={option === speed}
-            onClick={() => setSpeed(option)}
-            className={clsx(
-              'rounded-sm px-1.5 py-0.5 text-xs font-medium tabular-nums',
-              option === speed
-                ? 'bg-neutral-800 text-white'
-                : 'text-neutral-600 hover:bg-neutral-100',
-            )}
-          >
-            {option}×
-          </button>
-        ))}
-      </div>
+      <SpeedPicker speed={speed} onChange={setSpeed} />
       <span className="text-xs text-neutral-600 tabular-nums">
         Step {cursor + 1} of {run.steps.length}
       </span>

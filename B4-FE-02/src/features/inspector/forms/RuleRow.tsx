@@ -29,17 +29,45 @@ interface RuleRowProps {
   onRemove: () => void;
 }
 
-export function RuleRow({ rule, position, isNew, errorFor, onChange, onRemove }: RuleRowProps) {
-  const fieldInputRef = useRef<HTMLInputElement>(null);
-  const update = (changes: Partial<ConditionRule>) => onChange({ ...rule, ...changes });
-  const fieldError = errorFor('field');
+interface RuleFieldInputProps {
+  value: string;
+  error: string | undefined;
+  isNew: boolean;
+  onChange: (field: string) => void;
+}
+
+function RuleFieldInput({ value, error, isNew, onChange }: RuleFieldInputProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // Rules compare a plain path, so the picked variable replaces the text instead of being
   // inserted in braces.
   const pickField = (path: string) => {
-    update({ field: path });
-    fieldInputRef.current?.focus();
+    onChange(path);
+    inputRef.current?.focus();
   };
+
+  return (
+    <Field label="Data to check" error={error}>
+      {(control) => (
+        <div className="flex flex-wrap items-start gap-1">
+          <input
+            {...control}
+            ref={inputRef}
+            autoFocus={isNew}
+            value={value}
+            placeholder="trigger.order.total"
+            onChange={(event) => onChange(event.target.value)}
+            className={controlClassName(error, 'flex-1 font-mono text-xs')}
+          />
+          <VariableMenu fieldLabel="Data to check" onPick={pickField} />
+        </div>
+      )}
+    </Field>
+  );
+}
+
+export function RuleRow({ rule, position, isNew, errorFor, onChange, onRemove }: RuleRowProps) {
+  const update = (changes: Partial<ConditionRule>) => onChange({ ...rule, ...changes });
 
   return (
     <div
@@ -51,22 +79,12 @@ export function RuleRow({ rule, position, isNew, errorFor, onChange, onRemove }:
         <span className="text-xs font-semibold text-neutral-600">Rule {position}</span>
         <RemoveButton label={`Remove rule ${position}`} onClick={onRemove} />
       </div>
-      <Field label="Data to check" error={fieldError}>
-        {(control) => (
-          <div className="flex flex-wrap items-start gap-1">
-            <input
-              {...control}
-              ref={fieldInputRef}
-              autoFocus={isNew}
-              value={rule.field}
-              placeholder="trigger.order.total"
-              onChange={(event) => update({ field: event.target.value })}
-              className={controlClassName(fieldError, 'flex-1 font-mono text-xs')}
-            />
-            <VariableMenu fieldLabel="Data to check" onPick={pickField} />
-          </div>
-        )}
-      </Field>
+      <RuleFieldInput
+        value={rule.field}
+        error={errorFor('field')}
+        isNew={isNew}
+        onChange={(field) => update({ field })}
+      />
       <div className="grid grid-cols-2 items-start gap-2">
         <SelectField
           label="Operator"
