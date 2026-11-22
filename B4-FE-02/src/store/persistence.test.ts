@@ -117,13 +117,25 @@ describe('workflow persistence', () => {
     expect(store().testCasesByWorkflowId).toEqual(testCases);
   });
 
-  it('reads data saved before test cases existed', async () => {
+  it('keeps the drafts of the workflows that are not open after a reload', async () => {
+    store().loadWorkflow(invoiceApproval);
+    store().createWorkflow();
+    store().addNode('trigger', { x: 0, y: 0 });
+
+    await reloadFromStorage(localStorage.getItem(STORAGE_KEY));
+
+    expect(store().meta.name).toBe('Untitled workflow');
+    expect(store().otherWorkflows).toEqual([invoiceApproval]);
+  });
+
+  it('reads data saved before test cases and the workflow list existed', async () => {
     const saved = { state: { workflow: invoiceApproval, versionsByWorkflowId: {} }, version: 2 };
 
     await reloadFromStorage(JSON.stringify(saved));
 
     expect(toWorkflow(store())).toEqual(invoiceApproval);
     expect(store().testCasesByWorkflowId).toEqual({});
+    expect(store().otherWorkflows).toEqual([]);
     expect(toastMessages()).toEqual([]);
   });
 

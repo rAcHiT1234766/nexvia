@@ -12,6 +12,7 @@ import { createNode } from '@/domain/nodes/createNode';
 import { nodeDefinitions } from '@/domain/nodes/registry';
 import type { NodeKind, Position, Workflow } from '@/domain/types';
 import { createId } from '@/lib/ids';
+import { pickUnusedName } from '@/lib/pickUnusedName';
 
 import { stoppedSimulation } from './simulationSlice';
 import type { WorkflowStore } from './useWorkflowStore';
@@ -45,7 +46,7 @@ export interface WorkflowSlice {
   loadWorkflow: (workflow: Workflow) => void;
 }
 
-function createEmptyWorkflow(): Workflow {
+export function createEmptyWorkflow(): Workflow {
   return { id: createId('wf'), name: 'Untitled workflow', nodes: [], edges: [] };
 }
 
@@ -157,16 +158,3 @@ function setSelection<TItem extends Selectable>(items: TItem[], selectedIds: Rea
 }
 
 const deselectAll = <TItem extends Selectable>(items: TItem[]) => setSelection(items, new Set());
-
-// "Action", "Action 2", "Action 3"... so problem messages can tell nodes apart.
-function pickUnusedName(name: string, usedNames: ReadonlySet<string>): string {
-  if (!usedNames.has(name)) {
-    return name;
-  }
-  const baseName = name.replace(/ \d+$/, '');
-  let suffix = 2;
-  while (usedNames.has(`${baseName} ${suffix}`)) {
-    suffix += 1;
-  }
-  return `${baseName} ${suffix}`;
-}

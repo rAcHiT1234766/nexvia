@@ -14,8 +14,10 @@ import { createTestCasesSlice, type TestCasesSlice } from './testCasesSlice';
 import { createVersionsSlice, type VersionsSlice } from './versionsSlice';
 import { fromWorkflow, toWorkflow } from './workflowMapping';
 import { createWorkflowSlice, type WorkflowSlice } from './workflowSlice';
+import { createWorkflowsSlice, type WorkflowsSlice } from './workflowsSlice';
 
 export type WorkflowStore = WorkflowSlice &
+  WorkflowsSlice &
   HistorySlice &
   VersionsSlice &
   SimulationSlice &
@@ -24,8 +26,9 @@ export type WorkflowStore = WorkflowSlice &
 const persistedStateSchema = z.object({
   workflow: workflowSchema,
   versionsByWorkflowId: z.record(z.string(), z.array(workflowVersionSchema)),
-  // Added later without a new version, so data saved before then defaults to none.
+  // These were added later without a new version, so data saved before then defaults to none.
   testCasesByWorkflowId: z.record(z.string(), z.array(testCaseSchema)).default({}),
+  otherWorkflows: z.array(workflowSchema).default([]),
 });
 type PersistedState = z.infer<typeof persistedStateSchema>;
 
@@ -36,6 +39,7 @@ export const useWorkflowStore = create<WorkflowStore>()(
   persist(
     (...args) => ({
       ...createWorkflowSlice(...args),
+      ...createWorkflowsSlice(...args),
       ...createHistorySlice(...args),
       ...createVersionsSlice(...args),
       ...createSimulationSlice(...args),
@@ -49,6 +53,7 @@ export const useWorkflowStore = create<WorkflowStore>()(
       // simulation and the undo history are only for the moment, so they aren't saved.
       partialize: (state): PersistedState => ({
         workflow: toWorkflow(state),
+        otherWorkflows: state.otherWorkflows,
         versionsByWorkflowId: state.versionsByWorkflowId,
         testCasesByWorkflowId: state.testCasesByWorkflowId,
       }),
