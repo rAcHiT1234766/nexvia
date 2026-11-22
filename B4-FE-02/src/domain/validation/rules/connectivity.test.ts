@@ -65,6 +65,15 @@ describe('checkUnreachableNodes', () => {
     ]);
   });
 
+  it('counts a step that only a failure path leads to as reachable', () => {
+    const context = testContext(
+      [start, approve, pay],
+      [testEdge('start', 'approve'), testEdge('approve', 'pay', 'failure')],
+    );
+
+    expect(checkUnreachableNodes(context)).toEqual([]);
+  });
+
   it('says nothing without a trigger, which is reported on its own', () => {
     const context = testContext([approve, pay], [testEdge('approve', 'pay')]);
 
@@ -108,6 +117,12 @@ describe('checkMissingBranches', () => {
     const [issue] = checkMissingBranches(testContext([start, check], [testEdge('start', 'check')]));
 
     expect(issue?.message).toMatch(/^'check' has nothing on its Yes and No paths/);
+  });
+
+  it("never asks for an action's failure path", () => {
+    const context = testContext([start, approve], [testEdge('start', 'approve')]);
+
+    expect(checkMissingBranches(context)).toEqual([]);
   });
 
   it('leaves disconnected conditions to the disconnected-node check', () => {

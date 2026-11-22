@@ -48,6 +48,24 @@ describe('nodeStatusAt', () => {
       'skipped',
     ]);
   });
+
+  it('keeps a failed step marked failed once the run has moved on down its failure path', () => {
+    const workflow = testWorkflow(
+      [
+        testNode('start', 'trigger'),
+        testNode('notify', 'action', { mockResponse: { status: 500, body: '{}' } }),
+        testNode('alert', 'delay'),
+      ],
+      [testEdge('start', 'notify'), testEdge('notify', 'alert', 'failure')],
+    );
+    const run = simulateWorkflow(workflow, {}, 0);
+
+    expect(['start', 'notify', 'alert'].map((id) => nodeStatusAt(run, 2, id))).toEqual([
+      'completed',
+      'failed',
+      'active',
+    ]);
+  });
 });
 
 describe('traversedEdgeIdsAt', () => {

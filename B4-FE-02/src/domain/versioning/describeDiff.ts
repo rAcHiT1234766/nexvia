@@ -31,7 +31,7 @@ function describeChange({ path, before, after }: FieldChange): string {
 
 const kindLabel = (node: WorkflowNode) => nodeDefinitions[node.kind].label.toLowerCase();
 
-// "'Check amount' (Yes) to 'Approve'": the branch is named for conditions only.
+// "'Check amount' (Yes) to 'Approve'": only named outputs, like Yes or On failure, are shown.
 function describeConnection(edge: WorkflowEdge, workflow: Workflow, joinWord: string): string {
   const nameOf = (id: string) => {
     const node = workflow.nodes.find((candidate) => candidate.id === id);

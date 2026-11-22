@@ -95,7 +95,7 @@ Because the result is always recomputed from the workflow, it can't go stale or 
 
 A run is computed in one go and played back afterwards:
 
-1. `simulateWorkflow(workflow, mockEvent, startTime)` walks the workflow from the trigger and returns the full trace. For each step that's the input context, the resolved parameters, the output, the branch taken with the reason, and the logs. Actions return their mock responses; delays move a virtual clock instead of waiting. A run stops at a failing action, at the end of a path, or after 1,000 steps if the workflow loops.
+1. `simulateWorkflow(workflow, mockEvent, startTime)` walks the workflow from the trigger and returns the full trace. For each step that's the input context, the resolved parameters, the output, the branch taken with the reason, and the logs. Actions return their mock responses; delays move a virtual clock instead of waiting. A failing action continues down its "On failure" path if it has one. Otherwise the run stops there; it also stops at the end of a path, or after 1,000 steps if the workflow loops.
 2. The simulation slice stores the trace, a cursor and a speed. During playback the cursor advances every 800 ms at 1× speed.
 3. The canvas, timeline and step inspector all derive what to show from the trace and the cursor.
 

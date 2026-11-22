@@ -4,8 +4,9 @@ export type NodeRunStatus = 'active' | 'completed' | 'failed' | 'skipped';
 
 /**
  * How a node shows at a point in the replay. The node of the step on show is active, or failed
- * if that step failed. Nodes the run passed earlier are completed, and nodes it never reached
- * show as skipped once the replay is at the last step.
+ * if that step failed. Nodes the run passed earlier show how their step ended, since a failed
+ * step can lead on down a failure path. Nodes it never reached show as skipped once the replay
+ * is at the last step.
  */
 export function nodeStatusAt(
   run: SimulationRun,
@@ -16,9 +17,9 @@ export function nodeStatusAt(
   if (step?.nodeId === nodeId) {
     return step.status === 'failed' ? 'failed' : 'active';
   }
-  const firstVisit = run.steps.findIndex((earlier) => earlier.nodeId === nodeId);
-  if (firstVisit !== -1 && firstVisit < cursor) {
-    return 'completed';
+  const earlierStep = run.steps.slice(0, cursor).find((earlier) => earlier.nodeId === nodeId);
+  if (earlierStep) {
+    return earlierStep.status;
   }
   const isAtEnd = cursor >= run.steps.length - 1;
   return isAtEnd && run.skippedNodeIds.includes(nodeId) ? 'skipped' : undefined;

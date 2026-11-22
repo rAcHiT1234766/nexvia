@@ -10,8 +10,13 @@ import { triggerDefinition, type TriggerSpecConfig } from './trigger';
 export interface NodeDefinition<TConfig, TSpecConfig> {
   label: string;
   acceptsInput: boolean;
+  // The outputs a successful step leaves by. A node with more than one, like a condition with its
+  // Yes and No branches, needs every one connected.
   outputHandles: readonly string[];
-  // Names for nodes whose outputs are branches, used on the canvas and in messages.
+  // An extra output for a step that can fail, such as an API call answering 500. A failed step
+  // leaves by it when it's connected; otherwise the run stops there.
+  failureHandle?: string;
+  // Names for outputs, used on the canvas and in messages.
   outputLabels?: Readonly<Record<string, string>>;
   createDefaultConfig: () => TConfig;
   validateConfig: (config: TConfig) => ConfigIssue[];
@@ -43,6 +48,12 @@ export const nodeDefinitions: {
   action: actionDefinition,
   delay: delayDefinition,
 };
+
+/** Every output a node has: the outputs a successful step leaves by, then the failure output. */
+export function listOutputHandles(kind: NodeKind): string[] {
+  const { outputHandles, failureHandle } = nodeDefinitions[kind];
+  return failureHandle ? [...outputHandles, failureHandle] : [...outputHandles];
+}
 
 // The generic keeps each node's kind and config paired, so no cast is needed.
 interface NodeSettings<TKind extends NodeKind> {

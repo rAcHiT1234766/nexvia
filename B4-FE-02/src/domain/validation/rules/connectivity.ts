@@ -37,17 +37,18 @@ export const checkUnreachableNodes: ValidationRule = ({ nodes, graph, triggers, 
           ),
         );
 
-// Only nodes with named branches, like a condition's Yes and No, need every output connected.
+// Only nodes with branches, like a condition's Yes and No, need every output connected. A failure
+// output is optional, so it's never listed.
 export const checkMissingBranches: ValidationRule = ({ nodes, graph }) =>
   nodes.flatMap((node) => {
     const { outputHandles, outputLabels } = nodeDefinitions[node.kind];
-    if (!outputLabels || isDisconnected(graph, node.id)) {
+    if (outputHandles.length < 2 || isDisconnected(graph, node.id)) {
       return [];
     }
     const connected = new Set(graph.outgoing.get(node.id)?.map((edge) => edge.sourceHandle));
     const missing = outputHandles
       .filter((handle) => !connected.has(handle))
-      .map((handle) => outputLabels[handle] ?? handle);
+      .map((handle) => outputLabels?.[handle] ?? handle);
     if (missing.length === 0) {
       return [];
     }

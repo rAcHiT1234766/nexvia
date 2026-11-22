@@ -1,5 +1,5 @@
 import { buildGraph, type Graph } from './graph';
-import { nodeDefinitions } from './nodes/registry';
+import { listOutputHandles } from './nodes/registry';
 import type { Position, Workflow, WorkflowEdge } from './types';
 
 export interface Size {
@@ -26,10 +26,11 @@ function groupBy<TItem, TKey>(items: readonly TItem[], keyOf: (item: TItem) => T
   return groups;
 }
 
-// Outgoing edges in output order, so a condition's Yes path is visited before its No path.
+// Outgoing edges in output order, so a condition's Yes path is visited before its No path, and
+// an action's usual next step before its failure path.
 function outgoingInOrder(graph: Graph, nodeId: string): WorkflowEdge[] {
   const node = graph.nodeById.get(nodeId);
-  const handles: readonly string[] = node ? nodeDefinitions[node.kind].outputHandles : [];
+  const handles = node ? listOutputHandles(node.kind) : [];
   return (graph.outgoing.get(nodeId) ?? [])
     .filter((edge) => graph.nodeById.has(edge.target))
     .sort(

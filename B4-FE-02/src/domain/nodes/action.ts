@@ -168,6 +168,8 @@ export const actionDefinition: NodeDefinition<ActionConfig, ActionSpecConfig> = 
   label: 'Action',
   acceptsInput: true,
   outputHandles: ['out'],
+  failureHandle: 'failure',
+  outputLabels: { failure: 'On failure' },
   createDefaultConfig: createDefaultAction,
   validateConfig: validateAction,
   describeOutput: ({ mockResponse }) => mockResponseOutput(mockResponse),

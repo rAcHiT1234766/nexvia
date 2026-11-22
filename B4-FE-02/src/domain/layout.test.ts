@@ -68,6 +68,26 @@ it("keeps a condition's Yes path level with it and puts the No path below", () =
   });
 });
 
+it("puts an action's failure path below its usual next step, however they were drawn", () => {
+  const position = layOut(
+    testWorkflow(
+      [
+        testNode('trigger', 'trigger'),
+        testNode('ship', 'action'),
+        testNode('alert', 'action'),
+        testNode('done', 'delay'),
+      ],
+      [testEdge('trigger', 'ship'), testEdge('ship', 'alert', 'failure'), testEdge('ship', 'done')],
+    ),
+  );
+
+  expect(position('done')).toEqual({ x: COLUMN_STEP * 2, y: position('ship').y });
+  expect(position('alert')).toEqual({
+    x: COLUMN_STEP * 2,
+    y: position('done').y + DEFAULT_HEIGHT + ROW_GAP,
+  });
+});
+
 it('centres a step between the paths that lead to it', () => {
   const position = layOut(branchingWorkflow);
 
