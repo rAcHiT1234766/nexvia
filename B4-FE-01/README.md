@@ -27,8 +27,8 @@ You need [Node.js](https://nodejs.org) 24 or later and [pnpm](https://pnpm.io) 1
 (`npm install --global pnpm@12`). Ports 4000 and 5173 must be free.
 
 ```sh
-git clone https://github.com/rAcHiT1234766/fe-06.git dashkit
-cd dashkit
+git clone https://github.com/rAcHiT1234766/nexvia.git
+cd nexvia/B4-FE-01
 pnpm install
 pnpm dev
 ```
