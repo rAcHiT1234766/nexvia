@@ -1,7 +1,7 @@
 # Performance
 
 Every number on this page was measured on 18 November 2026: the timings in the main table on the
-code at commit `a0f0817`, the bundle sizes at `9637048`, the last change to code, and the timings
+code at commit `2c76afc`, the bundle sizes at `52a646b`, the last change to code, and the timings
 under "Re-measured after Phase 7" at both. The sections after that one give their own dates and
 commits. The targets come from the project requirements (NFR-P1
 to NFR-P6). Where a target is missed, the row says so and why.
@@ -68,10 +68,10 @@ the way a hand moves.
 ## Re-measured after Phase 7
 
 Everything after Phase 7, from paged tables to multi-select, was checked for a slowdown on 18
-November 2026: `pnpm perf` ran at `a0f0817`, the code measured above, and at `9637048`, the last
+November 2026: `pnpm perf` ran at `2c76afc`, the code measured above, and at `52a646b`, the last
 change to code, one after the other and each from a fresh clone.
 
-| Measurement, medians                                     |  `a0f0817` |  `9637048` | Target                 |
+| Measurement, medians                                     |  `2c76afc` |  `52a646b` | Target                 |
 | -------------------------------------------------------- | ---------: | ---------: | ---------------------- |
 | Mount to first chart finished, animation on              |     243 ms |     207 ms | ≤ 1.5 s                |
 | Same, reduced motion                                     |     122 ms |     110 ms | ≤ 1.5 s                |
@@ -85,10 +85,10 @@ change to code, one after the other and each from a fresh clone.
 The two are within the spread between runs, so the changes did not slow the dashboard: the
 commits in between, measured the same way, gave 184 to 284 ms for the first row and 257 to 273 ms
 for the fourth. The machine was slower than when the table above was made, since the same code at
-`a0f0817` now took 2001 ms rather than 1281 ms to mount on a CPU slowed four times. That row misses
+`2c76afc` now took 2001 ms rather than 1281 ms to mount on a CPU slowed four times. That row misses
 its target on both commits; the normal-speed rows meet theirs.
 
-Two earlier runs at `9637048`, made inside the working repository rather than a fresh clone, were
+Two earlier runs at `52a646b`, made inside the working repository rather than a fresh clone, were
 slower and erratic: one measured a cross-filter at 334 ms and failed. The likely difference is the
 editor and other tools watching that folder while the builds write to it, though that was not
 proven. Measure from a clean clone, with nothing else busy.
@@ -96,12 +96,12 @@ proven. Measure from a clean clone, with nothing else busy.
 ## Re-measured after the features beyond the requirements
 
 CSV export, drill-down, filter controls, the dashboard picker and the map widget were checked for a
-slowdown on 21 November 2026: `pnpm perf` ran at `9637048`, the code measured in the section
-above, and at `c278550`, the last change to code apart from a comment in this test, one after the
-other and each from a fresh clone. Both ran the drag and resize test as `c278550` has it; why it
+slowdown on 21 November 2026: `pnpm perf` ran at `52a646b`, the code measured in the section
+above, and at `6a16d2f`, the last change to code apart from a comment in this test, one after the
+other and each from a fresh clone. Both ran the drag and resize test as `6a16d2f` has it; why it
 changed is below.
 
-| Measurement, medians                                     |  `9637048` |  `c278550` | Target                 |
+| Measurement, medians                                     |  `52a646b` |  `6a16d2f` | Target                 |
 | -------------------------------------------------------- | ---------: | ---------: | ---------------------- |
 | Mount to first chart finished, animation on              |     149 ms |     165 ms | ≤ 1.5 s                |
 | Same, reduced motion                                     |     102 ms |      87 ms | ≤ 1.5 s                |
@@ -118,10 +118,10 @@ time. A cross-filter on the slowed CPU still misses its 300 ms at both.
 
 ### The resize test measured the page around the grid
 
-The first run at `570ce15`, the map's commit, found resizing on the slowed CPU much worse than at
-`9637048`: 72 of 156 frames over 50 ms instead of 12 of 218, and at full speed a 95th percentile of
+The first run at `35fa809`, the map's commit, found resizing on the slowed CPU much worse than at
+`52a646b`: 72 of 156 frames over 50 ms instead of 12 of 218, and at full speed a 95th percentile of
 33.3 ms instead of 16.8 ms. Repeated runs agreed. Measuring each commit in between put most of the
-rise at `2c4e9ce`, the dashboard picker, and some at `217c644`, the filter controls; removing the
+rise at `f3437fe`, the dashboard picker, and some at `0536366`, the filter controls; removing the
 picker from the demo took it back to the level before that commit.
 
 What the two commits share is room above the grid: the builder's row of filter-control
@@ -133,31 +133,31 @@ at 811, outside it.
 While the mouse button is held, Chrome scrolls the page once the pointer comes within about 20
 pixels of the window's edge, as it does to extend a text selection, because the grid's drag library
 does not cancel the mouse press; and while the pointer moves, the widget being resized grows with
-every pixel scrolled. In a probe at `570ce15`, the page started scrolling when the pointer reached
+every pixel scrolled. In a probe at `35fa809`, the page started scrolling when the pointer reached
 701 pixels, a quarter of the way through the drag, and scrolled 5218 pixels; with the mouse press
-cancelled, it did not scroll at all and 4 of 200 frames were over 50 ms. At `9637048` the drag
+cancelled, it did not scroll at all and 4 of 200 frames were over 50 ms. At `52a646b` the drag
 reached that band only in its last tenth, and the page scrolled 142 pixels.
 
 The test now scrolls each drag's start point to 300 pixels down the window first, so it measures
-the same drag whatever sits above the grid. With that change, `9637048` and `570ce15` gave the same
+the same drag whatever sits above the grid. With that change, `52a646b` and `35fa809` gave the same
 frames in two rounds each: 10 of about 210 over 50 ms on the slowed CPU. The table above uses the
 changed test for both commits, so the rows are comparable with each other but not with the tables
 above, which used the old one.
 
 A user who held a resize corner near the bottom of the window in Chrome saw the same until
-`59132a6`: the page scrolled and the widget stopped following the pointer. The grid now cancels the
+`b19d8da`: the page scrolled and the widget stopped following the pointer. The grid now cancels the
 press on a resize corner, so the page stays still. The test keeps its start height, so that its
 numbers stay comparable with the runs before.
 
 ## Re-measured after closing the known gaps
 
 The charts drawn once at the end of a resize, the page kept still during one, and the map's own
-entry were measured on 21 November 2026: `pnpm perf` ran from fresh clones of `111c8e0`, the code
-measured in the section above with only comments and documentation changed since, and `7690cff`,
-which has every change measured here. Each ran twice, in the order `111c8e0`, `7690cff`, `7690cff`, `111c8e0`,
+entry were measured on 21 November 2026: `pnpm perf` ran from fresh clones of `30d56f0`, the code
+measured in the section above with only comments and documentation changed since, and `e0cf813`,
+which has every change measured here. Each ran twice, in the order `30d56f0`, `e0cf813`, `e0cf813`, `30d56f0`,
 and each cell gives the first run and then the second.
 
-| Measurement                                               |            `111c8e0` |           `7690cff` | Target                 |
+| Measurement                                               |            `30d56f0` |           `e0cf813` | Target                 |
 | --------------------------------------------------------- | -------------------: | ------------------: | ---------------------- |
 | Mount to first chart finished, animation on, median       |         206 / 205 ms |        232 / 160 ms | ≤ 1.5 s                |
 | Same, reduced motion                                      |          101 / 98 ms |         116 / 99 ms | ≤ 1.5 s                |
@@ -181,14 +181,14 @@ so it shows where the long frame can fall rather than that it always falls there
 
 The other rows are within the spread between runs. Moving the map to its own entry changes none of
 them, since the demo imports that entry and so loads the same code as before. The machine was
-slower than earlier the same day: `111c8e0` mounted in 1889 and 1649 ms on the slowed CPU, against
+slower than earlier the same day: `30d56f0` mounted in 1889 and 1649 ms on the slowed CPU, against
 1226 ms for the same code in the section above, so that row missed its 1.5 s at both commits, as it
 did on 18 November. A cross-filter on the slowed CPU missed its 300 ms at both, as before.
 
 ## Lighthouse on the deployed demo
 
 Lighthouse 13.6.0 ran in Chrome 137, headless, on 22 November 2026, against the demo app at
-https://dashkit-demo.onrender.com as Render served it from `f888433`, with the API on Render awake.
+https://dashkit-demo.onrender.com as Render served it from `0769e3c`, with the API on Render awake.
 It ran three times with its default mobile settings (a phone-sized screen, a CPU slowed four times
 and a slow 4G network, simulated) and three times with its desktop preset, on the machine described
 above.
@@ -202,8 +202,8 @@ above.
 | Mobile 2  | 77          | 100           | 100            | 100 | 2.7 s       | 3.5 s         | 393 ms        |
 | Mobile 3  | 87          | 100           | 100            | 100 | 2.5 s       | 3.3 s         | 159 ms        |
 
-Layout shift stayed at 0.006 or below in every run. The first runs, at `6c6dcd7`, scored SEO 91,
-for the missing meta description that `f888433` added; their other scores were within the ranges
+Layout shift stayed at 0.006 or below in every run. The first runs, at `e7952a4`, scored SEO 91,
+for the missing meta description that `0769e3c` added; their other scores were within the ranges
 above.
 
 On the mobile settings, the demo app's one script, 1,001.7 kB (327.0 kB gzipped), is what holds

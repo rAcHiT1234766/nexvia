@@ -1,6 +1,6 @@
 # Test results
 
-Tests, coverage and the validation and simulation timings measured on 22 November 2026 at commit `63dcf9f`. The canvas measurements were taken at commit `0b93073`; only refactors have touched the canvas since.
+Tests, coverage and the validation and simulation timings measured on 22 November 2026 at commit `70c89c7`. The canvas measurements were taken at commit `87c1f3e`; only refactors have touched the canvas since.
 
 ## Summary
 

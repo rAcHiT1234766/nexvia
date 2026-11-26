@@ -16,9 +16,9 @@ with the commands in `render.yaml`, the global pnpm install included.
 
 | Commit    | Change                                                                                      |
 | --------- | ------------------------------------------------------------------------------------------- |
-| `6c6dcd7` | Storybook's in-browser API has https addresses, so Storybook served over https can reach it |
-| `f888433` | The demo app and the plain HTML page have a meta description                                |
-| `1498753` | The API's bare address says what it is, with no token needed                                |
+| `e7952a4` | Storybook's in-browser API has https addresses, so Storybook served over https can reach it |
+| `0769e3c` | The demo app and the plain HTML page have a meta description                                |
+| `f864f56` | The API's bare address says what it is, with no token needed                                |
 
 ### What the deploy found
 
@@ -26,24 +26,24 @@ The first run of the deployed-site checks against Render stopped at Storybook's 
 never drew. The stories call made-up addresses such as `http://dashkit-api.test`, which a service
 worker answers inside the browser. Render serves Storybook over https, and the browser blocked those
 http requests as mixed content before the service worker saw them. Locally, and in the rehearsal
-below, Storybook was served over http, so neither could show it. `6c6dcd7` makes the three addresses
+below, Storybook was served over http, so neither could show it. `e7952a4` makes the three addresses
 https.
 
-Lighthouse's first runs scored SEO 91, for a missing meta description, which `f888433` added.
+Lighthouse's first runs scored SEO 91, for a missing meta description, which `0769e3c` added.
 
 Opening the API's bare address showed `{"error":{"code":"UNAUTHENTICATED","message":"Missing
 bearer token"}}`: the API refusing an anonymous request, as it should, but it read as a fault. Since
-`1498753`, `GET /` answers without a token with the API's name, `"status": "ok"` and where its health
+`f864f56`, `GET /` answers without a token with the API's name, `"status": "ok"` and where its health
 check is. Every other method on `/`, and every data route, still answers 401 without one.
 
 ### Check results
 
 | Check                | Result                                                                                                        |
 | -------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Deployed-site checks | 12 of 12 at `6c6dcd7`, `f888433` and `1498753`                                                                |
-| Demo script          | 25 of 25 at `6c6dcd7`, in 28 seconds, with no page errors                                                     |
-| Lighthouse, desktop  | medians of three runs at `f888433`: performance 96, accessibility 100, best practices 100, SEO 100            |
-| Lighthouse, mobile   | medians of three runs at `f888433`: performance 82 (77 to 87), accessibility 100, best practices 100, SEO 100 |
+| Deployed-site checks | 12 of 12 at `e7952a4`, `0769e3c` and `f864f56`                                                                |
+| Demo script          | 25 of 25 at `e7952a4`, in 28 seconds, with no page errors                                                     |
+| Lighthouse, desktop  | medians of three runs at `0769e3c`: performance 96, accessibility 100, best practices 100, SEO 100            |
+| Lighthouse, mobile   | medians of three runs at `0769e3c`: performance 82 (77 to 87), accessibility 100, best practices 100, SEO 100 |
 
 [PERFORMANCE.md](PERFORMANCE.md) has each Lighthouse run and what holds back the mobile score.
 
@@ -51,11 +51,11 @@ The demo script saves an edited dashboard as Asha. Afterwards, Acme's Overview d
 live API was put back to the starting one, read from a fresh local API, and compared with it: the
 same apart from the save stamps. The next deploy restarted the API, which removed those too.
 
-Before `6c6dcd7`: Prettier, lint, typecheck, and the 15 Storybook end-to-end tests in Chromium on a
-fresh Storybook build. Before `1498753`: Prettier, lint, typecheck and the unit tests with coverage,
+Before `e7952a4`: Prettier, lint, typecheck, and the 15 Storybook end-to-end tests in Chromium on a
+fresh Storybook build. Before `f864f56`: Prettier, lint, typecheck and the unit tests with coverage,
 528 passing, above both gates; its new test failed with the route removed. On Render it answered
-at `/` and still gave 401 for `POST /` and `GET /meta`. Before `f888433`: Prettier, lint and the demo build, which put the
-description in both pages. The demo's end-to-end tests were not run for `f888433`, because another
+at `/` and still gave 401 for `POST /` and `GET /meta`. Before `0769e3c`: Prettier, lint and the demo build, which put the
+description in both pages. The demo's end-to-end tests were not run for `0769e3c`, because another
 program held port 5173 and Playwright would have tested it instead; the deployed-site checks ran on
 the deployed pages in their place.
 
@@ -93,7 +93,7 @@ steps.
 
 | Commit    | Change                                                                                   |
 | --------- | ---------------------------------------------------------------------------------------- |
-| `4fe0ad5` | The static sites set `SKIP_INSTALL_DEPS`, so only their build commands install with pnpm |
+| `99492a3` | The static sites set `SKIP_INSTALL_DEPS`, so only their build commands install with pnpm |
 
 ### Render's documentation
 
@@ -110,7 +110,7 @@ steps.
 
 ### Rehearsal on Linux
 
-Each service was cloned from `4fe0ad5` in a fresh Ubuntu 24.04 container with Node 24.22.1, the
+Each service was cloned from `99492a3` in a fresh Ubuntu 24.04 container with Node 24.22.1, the
 version Render's documentation gives as its default, installed in a folder owned by the user that
 runs the build. Each ran the build command from that commit's `render.yaml`:
 
@@ -178,13 +178,13 @@ the fix measured it.
 
 | Commit    | Change                                                                           |
 | --------- | -------------------------------------------------------------------------------- |
-| `81e5956` | A chart being resized with the mouse is drawn once, when the drag ends           |
-| `59132a6` | The page stays still while a resize corner is held near the window's edge        |
-| `9fc1548` | An edit undone by hand counts as nothing to save                                 |
-| `646a504` | The map test finds India by its tooltip, and each unit test file ends quietly    |
-| `7690cff` | The map is an entry of its own, `@dashkit/sdk/map`, which only map hosts import  |
-| `22bf826` | The warning for a missing map names the map entry                                |
-| `3787e16` | The comments and reports say what Chrome's scroll does to a widget being resized |
+| `b7d85bd` | A chart being resized with the mouse is drawn once, when the drag ends           |
+| `b19d8da` | The page stays still while a resize corner is held near the window's edge        |
+| `af09f92` | An edit undone by hand counts as nothing to save                                 |
+| `f85875a` | The map test finds India by its tooltip, and each unit test file ends quietly    |
+| `e0cf813` | The map is an entry of its own, `@dashkit/sdk/map`, which only map hosts import  |
+| `fc2bc40` | The warning for a missing map names the map entry                                |
+| `49731da` | The comments and reports say what Chrome's scroll does to a widget being resized |
 
 ### Check results
 
@@ -199,14 +199,14 @@ the fix measured it.
 | `pnpm build-storybook` | pass; JSDoc found on all 39 public exports and their members                                                                                                                                                                      |
 | `pnpm size` (gzipped)  | npm `dist/index.js` 25.8 kB; as bundled by a host 222.7 kB, or 246.2 kB with the map entry (target 300); `dashkit.js` 313.9 kB (target 500)                                                                                       |
 | `pnpm check:package`   | the nine expected files; each build carries the libraries it should, and only the map entry imports the map chart; the packed SDK installs and type-checks on React 18 and 19, strictest and default settings                     |
-| `pnpm perf`            | from fresh clones of `111c8e0` and `7690cff`, twice each: resizing on a CPU slowed four times dropped 3 frames over 50 ms in each run at `7690cff`, against 9 and 10 at `111c8e0`; [PERFORMANCE.md](PERFORMANCE.md) has the table |
+| `pnpm perf`            | from fresh clones of `30d56f0` and `e0cf813`, twice each: resizing on a CPU slowed four times dropped 3 frames over 50 ms in each run at `e0cf813`, against 9 and 10 at `30d56f0`; [PERFORMANCE.md](PERFORMANCE.md) has the table |
 
-These ran on a fresh clone of `3787e16`, which has every change above; `pnpm perf` ran at
-`7690cff`, and the commits after it change a warning's text and comments only.
+These ran on a fresh clone of `49731da`, which has every change above; `pnpm perf` ran at
+`e0cf813`, and the commits after it change a warning's text and comments only.
 [TEST_REPORT.md](TEST_REPORT.md) has the output. The one error line the unit tests still print comes from the test that makes the
-API unreachable on purpose; the last full run before `646a504` printed 18.
+API unreachable on purpose; the last full run before `f85875a` printed 18.
 
-The demo script was run again at `3787e16`: all eleven steps against production builds of the
+The demo script was run again at `49731da`: all eleven steps against production builds of the
 API, the demo and Storybook, served as the Blueprint deploys them, passed 25 of 25 checks with no
 page errors, and the demo's Population explorer drew its map through the new map entry.
 
@@ -214,28 +214,28 @@ page errors, and the demo's Population explorer drew its map through the new map
 
 Before each commit, the working repository passed Prettier, lint, typecheck, the unit tests with
 coverage, build, size, build-storybook, `check:package` and the full `test:e2e`, with the ports
-checked free first, apart from the exceptions below. The changes in `81e5956`, `59132a6`,
-`9fc1548`, `7690cff` and `22bf826` were each undone once and their new tests run again, and those
-failed without them. `646a504` changes tests only: its error lines were counted before and after, and the
+checked free first, apart from the exceptions below. The changes in `b7d85bd`, `b19d8da`,
+`af09f92`, `e0cf813` and `fc2bc40` were each undone once and their new tests run again, and those
+failed without them. `f85875a` changes tests only: its error lines were counted before and after, and the
 map test was run at three window sizes.
 
 | Commit    | Unit tests                   | End to end, passed |
 | --------- | ---------------------------- | ------------------ |
-| `81e5956` | 514, under the coverage gate | 105                |
-| `59132a6` | 516, under the coverage gate | 108                |
-| `9fc1548` | 522, under the coverage gate | 108                |
-| `646a504` | 522, under the coverage gate | 108                |
-| `7690cff` | 524, under the coverage gate | 108                |
-| `22bf826` | 526, under the coverage gate | 108                |
-| `3787e16` | 526, under the coverage gate | 108                |
+| `b7d85bd` | 514, under the coverage gate | 105                |
+| `b19d8da` | 516, under the coverage gate | 108                |
+| `af09f92` | 522, under the coverage gate | 108                |
+| `f85875a` | 522, under the coverage gate | 108                |
+| `e0cf813` | 524, under the coverage gate | 108                |
+| `fc2bc40` | 526, under the coverage gate | 108                |
+| `49731da` | 526, under the coverage gate | 108                |
 
-- `22bf826` and `3787e16` were checked together, before being committed as two.
-- At `81e5956`, Prettier's check also read a file of the author's that is kept out of the
+- `fc2bc40` and `49731da` were checked together, before being committed as two.
+- At `b7d85bd`, Prettier's check also read a file of the author's that is kept out of the
   repository, and failed on it. The check has left that file out since; every file in the
   repository passed.
-- At `59132a6`, Prettier rewrapped one import line after the full run had passed every other check.
+- At `b19d8da`, Prettier rewrapped one import line after the full run had passed every other check.
   Only Prettier's check was run again for that change.
-- At `646a504`, the full run's unit tests failed while the machine was busy, in a test whose wait
+- At `f85875a`, the full run's unit tests failed while the machine was busy, in a test whose wait
   for the mock API passed Testing Library's 1-second limit. Run one after the other, the suite
   failed the same way without the commit's change. With the limit at 5 seconds, the unit tests with
   coverage passed, and Prettier, lint and typecheck were run again; the other checks are from the
@@ -281,15 +281,15 @@ video, presenting and answering the reflection.
 
 | Commit    | Change                                                                    |
 | --------- | ------------------------------------------------------------------------- |
-| `d669eb9` | A widget's data downloads as a CSV file, when the host allows it          |
-| `0b60937` | A click on a region drills down to its countries                          |
-| `217c644` | Filter lists above the grid filter every widget                           |
-| `2c4e9ce` | A picker switches, creates and deletes dashboards                         |
-| `570ce15` | A map widget shows a measure by country                                   |
-| `44c80cb` | The performance test starts each drag at the same height in the window    |
-| `c278550` | axe checks the Population explorer, drilled down, and the picker          |
-| `cbb62eb` | The drag test's comment on why the page scrolls; it named the wrong cause |
-| `f9edd8c` | That comment corrected: Chrome's autoscroll moves the page, not the grid  |
+| `5898696` | A widget's data downloads as a CSV file, when the host allows it          |
+| `775280c` | A click on a region drills down to its countries                          |
+| `0536366` | Filter lists above the grid filter every widget                           |
+| `f3437fe` | A picker switches, creates and deletes dashboards                         |
+| `35fa809` | A map widget shows a measure by country                                   |
+| `d0859b8` | The performance test starts each drag at the same height in the window    |
+| `6a16d2f` | axe checks the Population explorer, drilled down, and the picker          |
+| `81d24e9` | The drag test's comment on why the page scrolls; it named the wrong cause |
+| `af6f7eb` | That comment corrected: Chrome's autoscroll moves the page, not the grid  |
 
 ### Check results
 
@@ -304,38 +304,38 @@ video, presenting and answering the reflection.
 | `pnpm build-storybook` | pass; JSDoc found on all 39 public exports and their members                                                                                                                                                          |
 | `pnpm size` (gzipped)  | npm `dist/index.js` 25.4 kB; as bundled by a host 245.8 kB (target 300); `dashkit.js` 313.4 kB (target 500)                                                                                                           |
 | `pnpm check:package`   | each build carries the libraries it should; the packed SDK installs and type-checks on React 18 and 19, strictest and default settings                                                                                |
-| `pnpm perf`            | no slowdown from the five features: from fresh clones of `9637048` and `c278550`, mount medians of 149 and 165 ms and cross-filter medians of 251 and 256 ms; [PERFORMANCE.md](PERFORMANCE.md) has the table          |
+| `pnpm perf`            | no slowdown from the five features: from fresh clones of `52a646b` and `6a16d2f`, mount medians of 149 and 165 ms and cross-filter medians of 251 and 256 ms; [PERFORMANCE.md](PERFORMANCE.md) has the table          |
 
-These ran on a fresh clone of `c278550`, the last change to code apart from the drag test's
+These ran on a fresh clone of `6a16d2f`, the last change to code apart from the drag test's
 comment. [TEST_REPORT.md](TEST_REPORT.md) has the output.
 
 ### Each commit
 
-Before each of `d669eb9` to `570ce15` was committed, the working repository passed Prettier, lint,
+Before each of `5898696` to `35fa809` was committed, the working repository passed Prettier, lint,
 typecheck, the unit tests with coverage, build, size, build-storybook, `check:package` and the full
-`test:e2e`, with the ports checked free first. `570ce15` and `c278550` were checked from fresh
+`test:e2e`, with the ports checked free first. `35fa809` and `6a16d2f` were checked from fresh
 clones: a frozen-lockfile install, lint, typecheck, the unit tests with coverage, build,
 build-storybook, size, `check:package`, `test:e2e` and `perf`, and every check passed. The last row
 below is from that clone.
 
 | Commit    | Unit tests                   | End to end, passed |
 | --------- | ---------------------------- | ------------------ |
-| `d669eb9` | 429, under the coverage gate | 84                 |
-| `0b60937` | 451, under the coverage gate | 87                 |
-| `217c644` | 471, under the coverage gate | 90                 |
-| `2c4e9ce` | 496, under the coverage gate | 93                 |
-| `570ce15` | 512, under the coverage gate | 100                |
-| `c278550` | 512, under the coverage gate | 102                |
+| `5898696` | 429, under the coverage gate | 84                 |
+| `775280c` | 451, under the coverage gate | 87                 |
+| `0536366` | 471, under the coverage gate | 90                 |
+| `f3437fe` | 496, under the coverage gate | 93                 |
+| `35fa809` | 512, under the coverage gate | 100                |
+| `6a16d2f` | 512, under the coverage gate | 102                |
 
-`44c80cb`, `cbb62eb` and `f9edd8c` change only the performance test, which `pnpm perf` ran at
-`c278550`.
+`d0859b8`, `81d24e9` and `af6f7eb` change only the performance test, which `pnpm perf` ran at
+`6a16d2f`.
 
-The first performance run at `570ce15` reported resizing much slower than before. It was the test:
+The first performance run at `35fa809` reported resizing much slower than before. It was the test:
 the filter lists and the picker put the grid 96 pixels lower, so the resize drag reached the
 bottom of the window, where Chrome scrolls the page while the button is held. The test now starts
 each drag at the same height; [PERFORMANCE.md](PERFORMANCE.md) has the measurements.
 
-The demo script was run again at `cbb62eb`: all eleven steps against production builds of the API,
+The demo script was run again at `81d24e9`: all eleven steps against production builds of the API,
 the demo and Storybook, served as the Blueprint deploys them, passed 25 of 25 checks with no page
 errors.
 
@@ -381,18 +381,18 @@ backup video, presenting and answering the reflection.
 
 | Commit    | Change                                                               |
 | --------- | -------------------------------------------------------------------- |
-| `03e8927` | Test coverage measured with `@vitest/coverage-v8`                    |
-| `9e316a8` | At tablet width, widgets that share a row stay side by side          |
-| `76f98c0` | A layout item's own `minW` and `minH` apply                          |
-| `e74291d` | Tables split into pages with `options.pageSize`                      |
-| `48a82b2` | The builder's save status in the theme's success and warning colours |
-| `2a58fcf` | CI fails on a drop in coverage of the SDK core and the query engine  |
-| `011b777` | The demo plays a host product around the dashboard                   |
-| `4e94399` | The decisions and sizes since Phase 7 recorded (documentation only)  |
-| `2710a7b` | Column-level scope enforced (FR-3.11, stretch)                       |
-| `b777000` | Undo and redo in the builder (FR-5.10, stretch)                      |
-| `d2df657` | Moving and resizing widgets from the keyboard (FR-5.11, stretch)     |
-| `9637048` | Several values selected with Ctrl- or Cmd-click (FR-4.10, stretch)   |
+| `c826487` | Test coverage measured with `@vitest/coverage-v8`                    |
+| `6ac6e03` | At tablet width, widgets that share a row stay side by side          |
+| `81ebe9e` | A layout item's own `minW` and `minH` apply                          |
+| `1d5580c` | Tables split into pages with `options.pageSize`                      |
+| `fbfb5f7` | The builder's save status in the theme's success and warning colours |
+| `22078ce` | CI fails on a drop in coverage of the SDK core and the query engine  |
+| `14e19ef` | The demo plays a host product around the dashboard                   |
+| `9acfd70` | The decisions and sizes since Phase 7 recorded (documentation only)  |
+| `03e708d` | Column-level scope enforced (FR-3.11, stretch)                       |
+| `79614e0` | Undo and redo in the builder (FR-5.10, stretch)                      |
+| `4f9cc20` | Moving and resizing widgets from the keyboard (FR-5.11, stretch)     |
+| `52a646b` | Several values selected with Ctrl- or Cmd-click (FR-4.10, stretch)   |
 
 ### Check results
 
@@ -407,32 +407,32 @@ backup video, presenting and answering the reflection.
 | `pnpm build-storybook` | pass; JSDoc found on all 33 public exports and their members                                                                                                                                                         |
 | `pnpm size` (gzipped)  | npm `dist/index.js` 20.1 kB; as bundled by a host 217.6 kB (target 300); `dashkit.js` 284.6 kB (target 500)                                                                                                          |
 | `pnpm check:package`   | each build carries the libraries it should; the packed SDK installs and type-checks on React 18 and 19, strictest and default settings                                                                               |
-| `pnpm perf`            | no slowdown since Phase 7: from fresh clones of `a0f0817` and `9637048`, mount medians of 243 and 207 ms and cross-filter medians of 259 and 266 ms; [PERFORMANCE.md](PERFORMANCE.md) has the table                  |
+| `pnpm perf`            | no slowdown since Phase 7: from fresh clones of `2c76afc` and `52a646b`, mount medians of 243 and 207 ms and cross-filter medians of 259 and 266 ms; [PERFORMANCE.md](PERFORMANCE.md) has the table                  |
 
-These ran at `9637048`, the last change to code. [TEST_REPORT.md](TEST_REPORT.md) has the output.
+These ran at `52a646b`, the last change to code. [TEST_REPORT.md](TEST_REPORT.md) has the output.
 
 ### Each commit
 
-Each commit from `03e8927` to `9637048` was checked from its own fresh clone with a
+Each commit from `c826487` to `52a646b` was checked from its own fresh clone with a
 frozen-lockfile install, lint, typecheck, the unit tests, build, build-storybook and `test:e2e`.
-`4e94399`, which changes only documentation, was checked with its install and Prettier. Every
+`9acfd70`, which changes only documentation, was checked with its install and Prettier. Every
 commit passed every check.
 
 | Commits                | Unit tests                   | End to end, passed     |
 | ---------------------- | ---------------------------- | ---------------------- |
-| `03e8927` to `2a58fcf` | 347, 351, 359, 371, 372, 372 | 51, 51, 51, 52, 52, 52 |
-| `011b777`              | 372, under the coverage gate | 66                     |
-| `2710a7b`              | 382, under the coverage gate | 69                     |
-| `b777000`              | 394, under the coverage gate | 72                     |
-| `d2df657`              | 403, under the coverage gate | 75                     |
-| `9637048`              | 410, under the coverage gate | 78                     |
+| `c826487` to `22078ce` | 347, 351, 359, 371, 372, 372 | 51, 51, 51, 52, 52, 52 |
+| `14e19ef`              | 372, under the coverage gate | 66                     |
+| `03e708d`              | 382, under the coverage gate | 69                     |
+| `79614e0`              | 394, under the coverage gate | 72                     |
+| `4f9cc20`              | 403, under the coverage gate | 75                     |
+| `52a646b`              | 410, under the coverage gate | 78                     |
 
-The end-to-end run for `2a58fcf` reused a development server already running on the machine, so
+The end-to-end run for `22078ce` reused a development server already running on the machine, so
 it did not test that commit's own build. That commit changes only the coverage settings and CI,
-and its application code is the same as `48a82b2`'s, which passed on servers of its own. Every
-run from `011b777` on started its own servers, with the ports checked free first.
+and its application code is the same as `fbfb5f7`'s, which passed on servers of its own. Every
+run from `14e19ef` on started its own servers, with the ports checked free first.
 
-The demo script was run again at `9637048`, since the demo now plays a host product: all eleven
+The demo script was run again at `52a646b`, since the demo now plays a host product: all eleven
 steps against production builds of the API, the demo and Storybook, served as the Blueprint
 deploys them, passed 25 of 25 checks with no page errors.
 
@@ -446,7 +446,7 @@ These replace the list in the Phase 7 section.
 
 - Two performance targets are missed on a CPU slowed four times, though met at full speed: a
   cross-filter (NFR-P4) and smooth resizing (NFR-P5). In the re-run, on a slower day, mounting on
-  a slowed CPU missed its 1.5 s too, at `a0f0817` as at `9637048` (2001 and 2150 ms). Runs inside
+  a slowed CPU missed its 1.5 s too, at `2c76afc` as at `52a646b` (2001 and 2150 ms). Runs inside
   the working repository came out slower and erratic; PERFORMANCE.md says how to measure.
 - Nothing has been tested on the deployed services yet, Lighthouse included, and Render's build
   image has not been tried.
@@ -483,8 +483,8 @@ reflection. [DEPLOYMENT.md](DEPLOYMENT.md), [DEMO_SCRIPT.md](DEMO_SCRIPT.md),
 | `pnpm size` (gzipped)  | npm `dist/index.js` 16.7 kB; as bundled by a host 214.6 kB (target 300); `dashkit.js` 281.7 kB (target 500)                                               |
 | `pnpm check:package`   | each build carries the libraries it should; the packed SDK installs and type-checks on React 18 and 19, strictest and default settings                    |
 
-All but the end-to-end tests ran on a fresh clone of `fdc8e2d`; the end-to-end tests ran on a fresh
-clone of `6988833`, which adds only documentation. [TEST_REPORT.md](TEST_REPORT.md) has the
+All but the end-to-end tests ran on a fresh clone of `ee924cc`; the end-to-end tests ran on a fresh
+clone of `26c53d4`, which adds only documentation. [TEST_REPORT.md](TEST_REPORT.md) has the
 output.
 
 The deployment was rehearsed before any account existed. From a fresh clone, each service's build
@@ -501,9 +501,9 @@ without an account.
 
 | Item                                                                                        | Status                                 | Evidence                                                                                                                                                                                                                                                                                                                               |
 | ------------------------------------------------------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Every `M` requirement in section 6 is implemented and has at least one automated test       | Done                                   | All 46 are named by a test or check. FR-5.2 is covered by the builder test named "FR-5.1 to FR-5.7", which drags a widget. FR-6.2 is enforced by `scripts/api-reference.ts`, which fails `build-storybook` when a public export or member has no JSDoc. FR-1.3, FR-1.4 and FR-6.4 to FR-6.6 had no test until `1a46377` and `da796fc`. |
+| Every `M` requirement in section 6 is implemented and has at least one automated test       | Done                                   | All 46 are named by a test or check. FR-5.2 is covered by the builder test named "FR-5.1 to FR-5.7", which drags a widget. FR-6.2 is enforced by `scripts/api-reference.ts`, which fails `build-storybook` when a public export or member has no JSDoc. FR-1.3, FR-1.4 and FR-6.4 to FR-6.6 had no test until `b97ae69` and `a500f7a`. |
 | The demo script runs start to finish without errors                                         | Done locally; to repeat once deployed  | All eleven steps against production builds served as the Blueprint deploys them: 25 of 25 checks, no page errors.                                                                                                                                                                                                                      |
-| `install`, `build`, `lint`, `typecheck` and `test` pass from a fresh clone                  | Done                                   | A fresh clone of `fdc8e2d`: every check passed, with 347 tests. Each Phase 7 commit was also checked from its own clone, below.                                                                                                                                                                                                        |
+| `install`, `build`, `lint`, `typecheck` and `test` pass from a fresh clone                  | Done                                   | A fresh clone of `ee924cc`: every check passed, with 347 tests. Each Phase 7 commit was also checked from its own clone, below.                                                                                                                                                                                                        |
 | The package installs from a tarball into a separate project and its types resolve           | Done                                   | `pnpm check:package`: four fresh projects, React 18 and 19, strictest and default TypeScript settings, `skipLibCheck` off.                                                                                                                                                                                                             |
 | The script-tag build works in a plain HTML file                                             | Done                                   | `e2e/plain-html.spec.ts` in Chromium, Firefox and WebKit: the dashboard from one script tag, untouched by hostile CSS, its events, and a second dashboard from `DashKit.mount()`. An axe check covers the page in Chromium.                                                                                                            |
 | The permission test suite proves no out-of-scope row is returned for any demo user          | Done                                   | `packages/mock-engine/src/permission-matrix.test.ts`: 32 tests over every demo user.                                                                                                                                                                                                                                                   |
@@ -514,11 +514,11 @@ without an account.
 
 ### Each Phase 7 commit
 
-Each commit from `ab8f936` to `6988833` was checked from its own fresh clone with a
+Each commit from `3789a71` to `26c53d4` was checked from its own fresh clone with a
 frozen-lockfile install, lint, typecheck, test, build, build-storybook and `test:e2e`. All eight
-passed every check. `pnpm test` ran 345 tests up to `9bbf1c7` and 347 from `1a46377`, which adds
-the FR-1.3 test on both React versions; the end-to-end run grew from 38 to 51 passed at `da796fc`,
-which adds the Storybook checks. The commits after `6988833` change only documentation, and each
+passed every check. `pnpm test` ran 345 tests up to `535fd24` and 347 from `b97ae69`, which adds
+the FR-1.3 test on both React versions; the end-to-end run grew from 38 to 51 passed at `a500f7a`,
+which adds the Storybook checks. The commits after `26c53d4` change only documentation, and each
 passed Prettier's check.
 
 ### After deployment
