@@ -1,21 +1,22 @@
-# Presentation: ten minutes
+# Presentation: six and a half minutes
 
-Slide by slide, with speaker notes, following the timing in section 19.4 of the implementation
-guide. Every number comes from [TEST_REPORT.md](TEST_REPORT.md), [PERFORMANCE.md](PERFORMANCE.md),
-[PROGRESS.md](PROGRESS.md) or the code. The live demo follows [DEMO_SCRIPT.md](DEMO_SCRIPT.md).
+Slide by slide, with speaker notes, in the order of section 19.4 of the implementation guide but
+without its demo slot. Every number comes from [TEST_REPORT.md](TEST_REPORT.md),
+[PERFORMANCE.md](PERFORMANCE.md), [PROGRESS.md](PROGRESS.md) or the code. The slides are
+[DashKit-presentation.pptx](DashKit-presentation.pptx), and [SPEAKER_SCRIPT.md](SPEAKER_SCRIPT.md)
+has the words to say, timed.
 
-| Slide | Time       | Title                                |
-| ----- | ---------- | ------------------------------------ |
-| 1     | 0:00–0:15  | DashKit                              |
-| 2     | 0:15–1:00  | The problem                          |
-| 3     | 1:00–4:30  | Live demo                            |
-| 4     | 4:30–5:30  | Three layers, one config             |
-| 5     | 5:30–6:30  | One query path, and who decides      |
-| 6     | 6:30–7:15  | Hard problem 1: one app, two worlds  |
-| 7     | 7:15–8:00  | Hard problem 2: 549 ms to 257 ms     |
-| 8     | 8:00–9:00  | Results                              |
-| 9     | 9:00–9:45  | What is missing, and what comes next |
-| 10    | 9:45–10:00 | Thank you                            |
+| Slide | Time      | Title                                |
+| ----- | --------- | ------------------------------------ |
+| 1     | 0:00–0:15 | DashKit                              |
+| 2     | 0:15–1:00 | The problem                          |
+| 3     | 1:00–2:00 | Three layers, one config             |
+| 4     | 2:00–3:00 | One query path, and who decides      |
+| 5     | 3:00–3:45 | Hard problem 1: one app, two worlds  |
+| 6     | 3:45–4:30 | Hard problem 2: 549 ms to 257 ms     |
+| 7     | 4:30–5:30 | Results                              |
+| 8     | 5:30–6:15 | What is missing, and what comes next |
+| 9     | 6:15–6:30 | Thank you                            |
 
 ---
 
@@ -44,24 +45,12 @@ between customers. DashKit does four things: it takes the host's brand, it enfor
 permissions on the server, clicking one chart filters the rest, and editors can rearrange and save
 their dashboards. It installs from npm into a React app, or with one script tag into any page."
 
-## 3. Live demo (1:00–4:30)
-
-**On the slide:**
-
-- Demo: https://dashkit-demo.onrender.com
-- Plain HTML: https://dashkit-demo.onrender.com/plain-html/
-- Storybook: https://dashkit-storybook.onrender.com
-- Backup: recording
-
-**Say:** follow shots 1 to 9 of [DEMO_SCRIPT.md](DEMO_SCRIPT.md). Leave Storybook and the numbers
-to the slides. If the API is still waking up, go to slide 4 and come back.
-
-## 4. Three layers, one config (4:30–5:30)
+## 3. Three layers, one config (1:00–2:00)
 
 **On the slide:** the SDK layers diagram from [ARCHITECTURE.md](ARCHITECTURE.md):
 
 - **core**: types, the query client, the filter store, themes, layouts. No React.
-- **react**: the provider, the dashboard, five widgets, the builder.
+- **react**: the provider, the dashboard, six widget types, the builder.
 - **element**: `<dashkit-dashboard>`, a thin wrapper that renders the same React tree in a shadow
   root.
 
@@ -73,7 +62,7 @@ React in it, so the logic is tested without a browser. Both install paths are th
 script-tag build just bundles React in. A dashboard is one JSON document, which keeps the viewer,
 the builder and the API in agreement: there is no second format to drift."
 
-## 5. One query path, and who decides (5:30–6:30)
+## 4. One query path, and who decides (2:00–3:00)
 
 **On the slide:** the data path and trust boundaries diagrams from ARCHITECTURE.md.
 
@@ -92,7 +81,7 @@ queries come back 403 rather than being hidden by the page, and why Ravi's save 
 with a valid token. The demo's sign-in route is for the demo only; the README shows
 how a real backend mints the token."
 
-## 6. Hard problem 1: one app, two worlds (6:30–7:15)
+## 5. Hard problem 1: one app, two worlds (3:00–3:45)
 
 **On the slide:**
 
@@ -111,7 +100,7 @@ before the page's next script sets `getToken`, so the first request went out wit
 showed 'Session invalid' until the element learned to wait. A pixel comparison now proves the
 host's CSS cannot reach the dashboard."
 
-## 7. Hard problem 2: 549 ms to 257 ms (7:15–8:00)
+## 6. Hard problem 2: 549 ms to 257 ms (3:45–4:30)
 
 **On the slide:**
 
@@ -128,7 +117,7 @@ back, and the table and KPI drawn, within 60 ms: the time went on ECharts' defau
 a series' own defaults override the chart's. Setting a short transition on every series brought the median to
 257 ms."
 
-## 8. Results (8:00–9:00)
+## 7. Results (4:30–5:30)
 
 **On the slide:**
 
@@ -144,7 +133,7 @@ a series' own defaults override the chart's. Setting a short transition on every
 | Mount to first chart                     | median 155 ms (target 1.5 s)                                                                                               |
 | Cross-filter, click to every chart drawn | median 257 ms (target 300 ms)                                                                                              |
 | Identical queries from 10 widgets        | 5 requests for 5 distinct queries                                                                                          |
-| Lighthouse on the live demo              | Desktop: performance 96; accessibility, best practices and SEO 100. Mobile: performance 82                                 |
+| Lighthouse on the deployed demo          | Desktop: performance 96; accessibility, best practices and SEO 100. Mobile: performance 82                                 |
 
 **Say:** "All of this runs in CI on every push, apart from the performance and Lighthouse runs,
 which depend on the machine. On a simulated phone, Lighthouse scores performance 82, because the
@@ -156,7 +145,7 @@ slowed CPU missed its 1.5 seconds as well. Another after the five extra features
 from those either. Drawing a chart being resized only when the drag ends then cut the frames dropped
 on the slowed CPU from about ten to three."
 
-## 9. What is missing, and what comes next (9:00–9:45)
+## 8. What is missing, and what comes next (5:30–6:15)
 
 **On the slide:**
 
@@ -174,7 +163,7 @@ the brief there is CSV export, drill-down, filter lists, a dashboard picker and 
 missing is the production back end: the demo API is a stand-in, and a real deployment would store
 dashboards in a database and let the host's backend sign tokens."
 
-## 10. Thank you (9:45–10:00)
+## 9. Thank you (6:15–6:30)
 
 **On the slide:**
 

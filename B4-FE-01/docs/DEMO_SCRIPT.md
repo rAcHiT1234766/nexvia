@@ -1,11 +1,9 @@
 # Demo script
 
 This follows the eleven steps in section 11 of the project requirements, shot by shot. It serves
-three purposes:
+two purposes:
 
 - **The backup recording** (deliverable D1): record it once, in 4 to 5 minutes.
-- **The live demo** in the presentation, which has about 3 minutes 30 seconds for it; see
-  [Keeping to time live](#keeping-to-time-live).
 - **The acceptance test** on the deployed version: every step's "Expect" column must hold.
 
 ## Addresses
@@ -74,17 +72,8 @@ It asks the API for Ravi's token, reads his dashboard, and tries to save it unch
 console prints `403` and an error object; expand it to show the code `FORBIDDEN` and the message
 "Only editors can change dashboards".
 
-## Keeping to time live
+## If something goes wrong
 
-The presentation gives the demo about 3 minutes 30 seconds. Do shots 1 to 9 live and leave
-shots 10 and 11 to the slides: the results slide carries the numbers, and Storybook can be shown
-in the questions if asked. If time runs short, shorten shot 7 to one drag, one added widget and
-Save.
-
-## If something goes wrong live
-
-- **The demo cannot reach the API:** it is waking up. Talk through the architecture slide for a
-  minute and reload.
-- **A step fails outright:** switch to the backup recording at that step.
+- **The demo cannot reach the API:** it is waking up. Wait a minute and reload.
 - **The saved dashboard from a rehearsal is still there:** that is expected until the API
   restarts; edit it again or leave it.
