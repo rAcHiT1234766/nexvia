@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  id="Definitions_order" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_order" name="Order handling" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_order" name="Order received">
+      <bpmn:outgoing>Flow_to_reserve</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Activity_reserve" name="Reserve stock">
+      <bpmn:incoming>Flow_to_reserve</bpmn:incoming>
+      <bpmn:outgoing>Flow_to_split</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:boundaryEvent id="Event_timeout" name="Reservation timed out" attachedToRef="Activity_reserve">
+      <bpmn:outgoing>Flow_to_apology</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Definition_timeout">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT1H</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:sendTask id="Activity_apology" name="Tell customer about delay">
+      <bpmn:incoming>Flow_to_apology</bpmn:incoming>
+    </bpmn:sendTask>
+    <bpmn:parallelGateway id="Gateway_split" name="Ship and bill">
+      <bpmn:incoming>Flow_to_split</bpmn:incoming>
+      <bpmn:outgoing>Flow_to_ship</bpmn:outgoing>
+      <bpmn:outgoing>Flow_to_bill</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:serviceTask id="Activity_ship" name="Ship order">
+      <bpmn:incoming>Flow_to_ship</bpmn:incoming>
+      <bpmn:outgoing>Flow_shipped</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_bill" name="Send invoice">
+      <bpmn:incoming>Flow_to_bill</bpmn:incoming>
+      <bpmn:outgoing>Flow_billed</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:parallelGateway id="Gateway_join">
+      <bpmn:incoming>Flow_shipped</bpmn:incoming>
+      <bpmn:incoming>Flow_billed</bpmn:incoming>
+      <bpmn:outgoing>Flow_to_end</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:endEvent id="EndEvent_done" name="Order complete">
+      <bpmn:incoming>Flow_to_end</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_to_reserve" sourceRef="StartEvent_order" targetRef="Activity_reserve" />
+    <bpmn:sequenceFlow id="Flow_to_apology" sourceRef="Event_timeout" targetRef="Activity_apology" />
+    <bpmn:sequenceFlow id="Flow_to_split" sourceRef="Activity_reserve" targetRef="Gateway_split" />
+    <bpmn:sequenceFlow id="Flow_to_ship" sourceRef="Gateway_split" targetRef="Activity_ship" />
+    <bpmn:sequenceFlow id="Flow_to_bill" sourceRef="Gateway_split" targetRef="Activity_bill" />
+    <bpmn:sequenceFlow id="Flow_shipped" sourceRef="Activity_ship" targetRef="Gateway_join" />
+    <bpmn:sequenceFlow id="Flow_billed" sourceRef="Activity_bill" targetRef="Gateway_join" />
+    <bpmn:sequenceFlow id="Flow_to_end" sourceRef="Gateway_join" targetRef="EndEvent_done" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_order">
+    <bpmndi:BPMNPlane id="Plane_order" bpmnElement="Process_order">
+      <bpmndi:BPMNShape id="Shape_start" bpmnElement="StartEvent_order">
+        <dc:Bounds x="152" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_reserve" bpmnElement="Activity_reserve">
+        <dc:Bounds x="240" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_timeout" bpmnElement="Event_timeout">
+        <dc:Bounds x="272" y="142" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_apology" bpmnElement="Activity_apology">
+        <dc:Bounds x="340" y="220" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_split" bpmnElement="Gateway_split">
+        <dc:Bounds x="395" y="95" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ship" bpmnElement="Activity_ship">
+        <dc:Bounds x="500" y="0" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_bill" bpmnElement="Activity_bill">
+        <dc:Bounds x="500" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_join" bpmnElement="Gateway_join">
+        <dc:Bounds x="655" y="95" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_end" bpmnElement="EndEvent_done">
+        <dc:Bounds x="762" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

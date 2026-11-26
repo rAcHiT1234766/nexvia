@@ -1,0 +1,56 @@
+import { createId } from '@/lib/ids';
+
+import { placeNodes } from '../layout';
+import { nodeConfigFromSpec } from '../nodes/registry';
+import { workflowNodeSchema, type Workflow, type WorkflowEdge } from '../types';
+
+import { listTransitions } from './next';
+import { formatSpecIssues } from './specIssues';
+import { workflowSpecSchema, type WorkflowSpec } from './specSchema';
+
+type FromSpecResult = { ok: true; workflow: Workflow } | { ok: false; errors: string[] };
+
+function edgesFrom({ nodes }: WorkflowSpec): WorkflowEdge[] {
+  return nodes.flatMap((node) =>
+    listTransitions(node).flatMap(([sourceHandle, target]) =>
+      target === null ? [] : [{ id: createId('e'), source: node.id, target, sourceHandle }],
+    ),
+  );
+}
+
+/**
+ * Rebuilds a workflow from an imported spec. Positions come from `layout`, and steps it leaves
+ * out are laid out as Tidy up would. Never throws: a file that doesn't match the spec
+ * returns a readable error for each problem instead.
+ */
+export function fromSpec(input: unknown): FromSpecResult {
+  const parsed = workflowSpecSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, errors: formatSpecIssues(parsed.error) };
+  }
+
+  const spec = parsed.data;
+  const edges = edgesFrom(spec);
+  // Parsing pairs each node's kind with its config type, as createNode does.
+  const nodes = spec.nodes.map((node) =>
+    workflowNodeSchema.parse({
+      id: node.id,
+      kind: node.type,
+      name: node.name,
+      description: node.description,
+      config: nodeConfigFromSpec(node.type, node.config),
+      position: { x: 0, y: 0 },
+    }),
+  );
+
+  return {
+    ok: true,
+    workflow: {
+      id: spec.id,
+      name: spec.name,
+      description: spec.description,
+      nodes: placeNodes({ nodes, edges }, (nodeId) => spec.layout?.[nodeId]),
+      edges,
+    },
+  };
+}
